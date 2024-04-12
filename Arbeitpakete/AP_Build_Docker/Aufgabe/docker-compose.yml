@@ -1,0 +1,52 @@
+##TODO##
+
+version: "3"
+services:
+  angular:
+    container_name: angular
+    build: 
+    depends_on:
+      - 
+    ports:
+      - 
+    image: 
+    restart: unless-stopped
+    environment:
+      API_URL: 
+    networks:
+      - 
+
+  spring-boot:
+    container_name: spring-boot
+    build: 
+    ports:
+      - 
+    image: 
+    environment:
+      spring.datasource.url: 
+      spring.datasource.username: 
+      spring.datasource.password:
+    depends_on:
+      - 
+    restart: unless-stopped
+    networks:
+      - 
+
+  db:
+    container_name: db
+    image: 
+    environment:
+      MYSQL_ROOT_PASSWORD: 
+      MYSQL_DATABASE: 
+      MYSQL_USER: 
+      MYSQL_PASSWORD: 
+    ports:
+      -
+    restart: unless-stopped
+    cap_add:
+      - SYS_NICE
+    networks:
+      - 
+
+networks:
+  docker-spring-angular:
