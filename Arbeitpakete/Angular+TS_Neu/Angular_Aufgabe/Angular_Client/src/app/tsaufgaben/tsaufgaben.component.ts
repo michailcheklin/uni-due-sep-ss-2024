@@ -13,8 +13,7 @@ export class TSAufgabenComponent implements OnInit
    * Es soll die Summe von x und y zurückgegeben werden
    */
   add(x: number, y: number): number {
-  //ToDo
-    return -1;
+    return x + y;
 }
 
   /**
@@ -24,8 +23,10 @@ export class TSAufgabenComponent implements OnInit
    * Ist der String "word" nicht in der Liste enthalten, soll "Nicht gefunden!" zurückgegeben werden.
    */
   returnContainedWord(list: string[], word: string): string {
-    //ToDo
-    return "";
+    if (list.map<string>(value => value.toLowerCase()).includes(word.toLowerCase())) {
+      return word;
+    }
+    return "Nicht gefunden!";
   }
 
   /**
@@ -36,8 +37,39 @@ export class TSAufgabenComponent implements OnInit
    *      Lösung nach: https://leetcode.com/problems/subarray-sum-equals-k/solutions/818583/on-typescript/
    */
   amountOfSubarraySum(list: number[], x: number): number {
-  //ToDo
-    return -1;
+    // let sum = 0;
+    // if (x < 0) {
+    //   return 0;
+    // }
+    // if (x === 1) {
+    //   return 1;
+    // }
+    // for (let i = 0; i < list.length; i++) {
+    //   if (list[i] === 0) {
+    //     continue;
+    //   }
+    //   sum += this.amountOfSubarraySum(list,x-list[i]);
+    // }
+    // return sum;
+    let tail = 0;
+    let head = 1;
+    let total = 0;
+    while (head <= list.length) {
+      let sum = 0;
+      for (let i = tail; i < head;i++) {
+        sum += list[i];
+      }
+      if (sum == x) {
+        total ++;
+      }
+      if (sum > x) {
+        tail = tail + 1;
+      }
+      if (sum <= x) {
+        head = head + 1;
+      }
+    }
+    return total;
 }
 
   /**
@@ -54,8 +86,15 @@ export class TSAufgabenComponent implements OnInit
    *      Lösung nach: https://github.com/eddyhdzg/leetcode-typescript-solutions/blob/master/src/problems/1103-Distribute-Candies-to-People.ts
    */
   handleOutItems(amountOfItems: number, amountOfPeople: number): number[] {
-  //ToDo
-    return [-1]
+    let round = 0;
+    let itemsPerPerson: number[] = new Array<number>(amountOfPeople).fill(0);
+    while (amountOfItems >= 0) {
+      round ++;
+      amountOfItems -= round;
+      itemsPerPerson[(round-1)%amountOfPeople] += round;
+    }
+    itemsPerPerson[(round-1)%amountOfPeople] += amountOfItems;
+    return itemsPerPerson;
 }
 
   /**
