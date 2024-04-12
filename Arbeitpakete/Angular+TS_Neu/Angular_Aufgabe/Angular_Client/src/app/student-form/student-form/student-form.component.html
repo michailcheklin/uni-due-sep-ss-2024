@@ -13,18 +13,21 @@
         <input type="text" [(ngModel)]="student.lastName"
                class="form-control"
                id="lastname"
+               name="lastname"
                placeholder="Nachname"
                required #lastname="ngModel">
         <label for="email">E-Mail</label>
         <input type="text" [(ngModel)]="student.email"
                class="form-control"
                id="email"
+               name="email"
                placeholder="E-Mail"
                required #email="ngModel">
           <label for="subject">Fachrichtung</label>
           <input type="text" [(ngModel)]="student.subject"
                  class="form-control"
                  id="subject"
+                 name="subject"
                  placeholder="Fachrichtung"
                  required #subject="ngModel">
       </div>
