@@ -1,39 +1,40 @@
 <div class="card my-5">
-  <div class="card-body">
-    <form (ngSubmit)="onSubmit()" #studentForm="ngForm">
-      <div class="form-group">
-        <label for="firstname">Vorname</label>
-        <input type="text" [(ngModel)]="student.firstName"
-               class="form-control"
-               id="firstname"
-               name="firstname"
-               placeholder="Vorname"
-               required #firstname="ngModel">
-        <label for="lastname">Nachname</label>
-        <input type="text" [(ngModel)]="student.lastName"
-               class="form-control"
-               id="lastname"
-               name="lastname"
-               placeholder="Nachname"
-               required #lastname="ngModel">
-        <label for="email">E-Mail</label>
-        <input type="text" [(ngModel)]="student.email"
-               class="form-control"
-               id="email"
-               name="email"
-               placeholder="E-Mail"
-               required #email="ngModel">
-          <label for="subject">Fachrichtung</label>
-          <input type="text" [(ngModel)]="student.subject"
-                 class="form-control"
-                 id="subject"
-                 name="subject"
-                 placeholder="Fachrichtung"
-                 required #subject="ngModel">
-      </div>
+    <div class="card-body">
+        <form (ngSubmit)="onSubmit()" #studentForm="ngForm">
+            <div class="form-group">
+                <label for="firstname">Vorname</label>
+                <input type="text" [(ngModel)]="student.firstName"
+                       class="form-control"
+                       id="firstname"
+                       name="firstname"
+                       placeholder="Vorname"
+                       required #firstname="ngModel">
+                <label for="lastname">Nachname</label>
+                <input type="text" [(ngModel)]="student.lastName"
+                       class="form-control"
+                       id="lastname"
+                       name="lastname"
+                       placeholder="Nachname"
+                       required #lastname="ngModel">
+                <label for="email">E-Mail</label>
+                <input type="text" [(ngModel)]="student.email"
+                       class="form-control"
+                       id="email"
+                       name="email"
+                       placeholder="E-Mail"
+                       required #email="ngModel">
+                <label for="subject">Fachrichtung</label>
+                <input type="text" [(ngModel)]="student.subject"
+                       class="form-control"
+                       id="subject"
+                       name="subject"
+                       placeholder="Fachrichtung"
+                       required #subject="ngModel">
+            </div>
 
-      <button type="submit" [disabled]="!studentForm.form.valid"
-              class="btn btn-info">Submit</button>
-    </form>
-  </div>
+            <button type="submit" [disabled]="!studentForm.form.valid"
+                    class="btn btn-info">Submit
+            </button>
+        </form>
+    </div>
 </div>
