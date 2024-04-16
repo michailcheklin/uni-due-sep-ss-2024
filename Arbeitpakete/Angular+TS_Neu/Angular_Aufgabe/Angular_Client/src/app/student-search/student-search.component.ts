@@ -17,10 +17,9 @@ export class StudentSearchComponent {
     }
 
     onSubmit() {
-        this.searchTerm = (document.getElementById("searchTerm") as HTMLInputElement).value;
+
         let tableElement = document.getElementById("resultsTable") as HTMLTableElement;
         let tableDivElement = document.getElementById("tableDiv") as HTMLDivElement;
-
 
         this.getSearchResults().then(
             mergedList => {

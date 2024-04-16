@@ -21,32 +21,23 @@ export class StudentFormComponent {
     onSubmit() {
         //Aufgabe 1
 
-        const vorname = (document.getElementById("firstname") as HTMLInputElement).value,
-            nachname = (document.getElementById("lastname") as HTMLInputElement).value,
-            email = (document.getElementById("email") as HTMLInputElement).value,
-            fachrichtung = (document.getElementById("subject") as HTMLInputElement).value;
-        if (vorname == null || nachname == null || email == null || fachrichtung == null) {
-            console.error("Datenfelder sind null")
-            return;
-        }
-        if (!email.includes("@") || !email.includes(".")) {
+        if (!this.student.email?.includes("@") || !this.student.email?.includes(".")) {
             console.log("Email ungültig");
             alert("Email ist ungültig");
             return;
         }
         console.log("Email-Check erfolgreich")
-        this.student.email = email;
-        this.student.subject = fachrichtung;
-        this.student.lastName = nachname;
-        this.student.firstName = vorname;
 
         this.studentService.save(this.student).subscribe(
-            data => console.log("Data", data),
+            data => {
+                console.log("Data", data);
+                alert("Eintrag erfolgreich")
+            },
             error => {
                 if (error.status === 400 && error.error == "Email already in use") {
                     alert("Email already in use");
                 } else {
-                    console.log(error.error)
+                    console.error(error.error)
                 }
             }
         );
