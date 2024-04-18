@@ -36,20 +36,6 @@ export class TSAufgabenComponent implements OnInit {
      *      Lösung nach: https://leetcode.com/problems/subarray-sum-equals-k/solutions/818583/on-typescript/
      */
     amountOfSubarraySum(list: number[], x: number): number {
-        // let sum = 0;
-        // if (x < 0) {
-        //   return 0;
-        // }
-        // if (x === 1) {
-        //   return 1;
-        // }
-        // for (let i = 0; i < list.length; i++) {
-        //   if (list[i] === 0) {
-        //     continue;
-        //   }
-        //   sum += this.amountOfSubarraySum(list,x-list[i]);
-        // }
-        // return sum;
         let tail = 0;
         let head = 1;
         let total = 0;
@@ -109,43 +95,28 @@ export class TSAufgabenComponent implements OnInit {
      */
     convertToCorrectStringFormat(stringToBeChecked: string): string {
         let level = 0;
-        for (let letter of stringToBeChecked) {
-            if (letter === "(") {
+        let head = 0;
+        while (head <= stringToBeChecked.length) {
+            if (stringToBeChecked[head] == "(") {
                 level++;
             }
-            if (letter === ")") {
+            if (stringToBeChecked[head] == ")") {
+                level--;
+                if (level < 0) {
+                    stringToBeChecked = stringToBeChecked.slice(0, head) + stringToBeChecked.slice(head + 1, stringToBeChecked.length);
+                    level++;
+                    head--;
+                }
+            }
+            head++;
+        }
+        head = stringToBeChecked.length;
+        while (level > 0 && head >= 0) {
+            if (stringToBeChecked[head] == "(") {
+                stringToBeChecked = stringToBeChecked.slice(0, head) + stringToBeChecked.slice(head + 1, stringToBeChecked.length);
                 level--;
             }
-        }
-        console.log(level)
-        let toBeDeleted: number[] = [];
-        if (level > 0) {
-            for (let i = stringToBeChecked.length - 1; i >= 0; i--) {
-                if (level > 0) {
-                    if (stringToBeChecked[i] == "(") {
-                        toBeDeleted.push(i)
-                        level--;
-                    }
-                } else {
-                    break;
-                }
-            }
-        }
-        if (level < 0) {
-            for (let i = 0; i < stringToBeChecked.length; i++) {
-                if (level < 0) {
-                    if (stringToBeChecked[i] == ")") {
-                        toBeDeleted.push(i)
-                        level++;
-                    }
-                } else {
-                    break;
-                }
-            }
-        }
-        toBeDeleted = toBeDeleted.sort()
-        for (let i = 0; i < toBeDeleted.length; i++) {
-            stringToBeChecked = stringToBeChecked.slice(0, toBeDeleted[i] - i) + stringToBeChecked.slice(toBeDeleted[i] - i + 1, stringToBeChecked.length);
+            head--;
         }
         return stringToBeChecked ? stringToBeChecked : "(empty)";
     }
