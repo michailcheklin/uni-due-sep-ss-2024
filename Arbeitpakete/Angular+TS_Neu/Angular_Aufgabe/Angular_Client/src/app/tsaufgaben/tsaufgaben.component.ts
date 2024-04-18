@@ -108,8 +108,46 @@ export class TSAufgabenComponent implements OnInit {
      *      Lösung nach: https://github.com/eddyhdzg/leetcode-typescript-solutions/blob/master/src/problems/1249.Minimum-Remove-to-Make-Valid-Parentheses.ts
      */
     convertToCorrectStringFormat(stringToBeChecked: string): string {
-        //ToDo
-        return "";
+        let level = 0;
+        for (let letter of stringToBeChecked) {
+            if (letter === "(") {
+                level++;
+            }
+            if (letter === ")") {
+                level--;
+            }
+        }
+        console.log(level)
+        let toBeDeleted: number[] = [];
+        if (level > 0) {
+            for (let i = stringToBeChecked.length - 1; i >= 0; i--) {
+                if (level > 0) {
+                    if (stringToBeChecked[i] == "(") {
+                        toBeDeleted.push(i)
+                        level--;
+                    }
+                } else {
+                    break;
+                }
+            }
+        }
+        if (level < 0) {
+            for (let i = 0; i < stringToBeChecked.length; i++) {
+                if (level < 0) {
+                    if (stringToBeChecked[i] == ")") {
+                        toBeDeleted.push(i)
+                        level++;
+                    }
+                } else {
+                    break;
+                }
+            }
+        }
+        toBeDeleted = toBeDeleted.sort()
+        for (let i = 0; i < toBeDeleted.length; i++) {
+            stringToBeChecked = stringToBeChecked.slice(0, toBeDeleted[i] - i) + stringToBeChecked.slice(toBeDeleted[i] - i + 1, stringToBeChecked.length);
+        }
+        return stringToBeChecked ? stringToBeChecked : "(empty)";
     }
 
     solutionTask1: number = 0
