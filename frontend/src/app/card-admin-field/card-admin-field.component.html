@@ -1,0 +1,33 @@
+<div class="admin-field-body">
+  <div class="admin-add-cards-body">
+    <div class="element-body">
+      <h1>Karten hinzufügen</h1>
+      <div class="element-container">
+        <input type="file" class="file-input" (change)="onFileSelected($event)">
+        <div class="admin-upload-file button" (click)="uploadCSV()">
+          Datei hochladen
+        </div>
+      </div>
+
+      <div class="admin-edit-cards-body">
+        <h1>Vorhandene Karten</h1>
+        <div class="element-container">
+          <div class="element-sub-container">
+            <div>Name</div>
+            <div>Angriff</div>
+            <div>Verteidigung</div>
+            <div>Beschreibung</div>
+          </div>
+          @for (card of cards; track card.id) {
+            <div class="element-sub-container">
+              <div>{{ card.name }}</div>
+              <div>{{ card.attack }}</div>
+              <div>{{ card.defense }}</div>
+              <div>{{ card.description }}</div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
