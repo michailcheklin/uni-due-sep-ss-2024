@@ -22,6 +22,10 @@ public class CSVZuKartenParser {
     final Pattern REGEX_FUER_CSV_DATENPFADE = Pattern.compile(".*\\.csv$");
 
     public List<Karte> parseKartenAusCSV (String pfadZurCSV){
+
+        /*
+        * Hierhin werden die erfolgreich eingelesenen Karten gespeichert.
+        * */
         List<Karte> outputList = new ArrayList<>();
 
 
