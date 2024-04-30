@@ -1,10 +1,10 @@
-package com.example.angular_arbeitspaket_server;
+package com.example.backend;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class AngularArbeitsPaketServerApplicationTests {
+class BackendApplicationTests {
 
     @Test
     void contextLoads() {
