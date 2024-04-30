@@ -70,5 +70,9 @@ public class KarteService {
             this.karteRepository.deleteById(karteID);
         }
     }
+    
+    public Karte findKarteByID(long karteID) {
+        return this.karteRepository.findById(karteID).get();
+    }
 
 }
