@@ -1,7 +1,0 @@
-.container{
-    display: flex;
-    padding: 0 16px;
-    max-width: 80%;
-    flex-direction: row;
-    align-items: center;
-}
