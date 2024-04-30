@@ -24,7 +24,18 @@ public class KarteController{
         }
     }
 
-    //TODO Presentation Layer für das Löschen und für die Abfrage einer bestimmten Karte implementieren
 
+    //TODO Presentation Layer für die Abfrage einer bestimmten Karte implementieren
 
+    @DeleteMapping(path = "/delete", produces = "application/json", consumes = "application/json")
+    public ResponseEntity<String> deleteKarteByID(@RequestBody long karteID){
+        Karte zuLoeschendeKarte = this.karteService.findKarteByID(karteID);
+        if( zuLoeschendeKarte != null) {
+            this.karteService.deleteKarteByID(karteID);
+            return new ResponseEntity<>(String.format("Karte %s wurde gelöscht", zuLoeschendeKarte.toString()), HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>("Die zu löschende Karte existiert nicht", HttpStatus.BAD_REQUEST);
+        }
+
+    }
 }
