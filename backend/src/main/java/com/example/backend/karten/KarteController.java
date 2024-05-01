@@ -25,8 +25,6 @@ public class KarteController{
     }
 
 
-    //TODO Presentation Layer für die Abfrage einer bestimmten Karte implementieren
-
     @DeleteMapping(path = "/delete", produces = "application/json", consumes = "application/json")
     public ResponseEntity<String> deleteKarteByID(@RequestBody long karteID){
         Karte zuLoeschendeKarte = this.karteService.findKarteByID(karteID);
@@ -37,5 +35,15 @@ public class KarteController{
             return new ResponseEntity<>("Die zu löschende Karte existiert nicht", HttpStatus.BAD_REQUEST);
         }
 
+    }
+
+
+    @GetMapping(path = "/get", produces = "application/json")
+    public ResponseEntity<String> getKarteByID(@RequestBody long karteID){
+        if(this.karteService.findKarteByID(karteID) != null) {
+            return new ResponseEntity<>(String.format("Karte mit der ID %d: %s", karteID, this.karteService.findKarteByID(karteID).toString()), HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>(String.format("Karte mit der ID %d wurde nicht gefunden", karteID), HttpStatus.BAD_REQUEST);
+        }
     }
 }
