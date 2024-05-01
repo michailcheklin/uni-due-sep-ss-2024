@@ -8,6 +8,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.util.Arrays;
 
 
 @Entity
@@ -186,6 +187,55 @@ public class Karte{
     public String toString(){
         return String.format("Karte [ID:%d, Name:%s, Seltenheit:%s, Angriffspunkte:%.0f, Verteidigungspunkte:%.0f, Beschreibung:%s",
                this.karteID,  this.kartenname, this.seltenheit, this.angriffspunkte, this.verteidigungspunkte, this.beschreibung);
+    }
+
+
+    /*
+    * Zwei Karten sind gleich, wenn alle ihre Parameter übereinstimmen.
+    * */
+    @Override
+    public boolean equals(Object andereKarte){
+
+        /*
+        * Definition: Kein Objekt ist gleich der NULL-Referenz
+        * */
+        if (andereKarte == null){
+            return false;
+        }
+
+        /*
+        * Eine Karte kann niemals gleich einem nicht-Karte-Objekt sein
+        * */
+        if(!(andereKarte instanceof Karte)){
+            return false;
+        }
+
+        /*
+        * Da hier nun ausgeschlossen ist, dass das andere Objekt keine Karte ist
+        * können die Karte-Getter benutzt werden, um die Werte zu vergleichen
+        * */
+        return
+
+                /*
+                * Referenztypen wie String werden mit der equals-Methode verglichen
+                * */
+                this.kartenname.equals(((Karte) andereKarte).getKartenname()) &&
+                this.seltenheit.equals(((Karte) andereKarte).getSeltenheit()) &&
+
+                /*
+                * Doubles können mit "==" verglichen werden
+                * */
+                this.verteidigungspunkte == ((Karte) andereKarte).getVerteidigungspunkte() &&
+                this.angriffspunkte == ((Karte) andereKarte).getAngriffspunkte() &&
+                this.beschreibung.equals(((Karte) andereKarte).getBeschreibung()) &&
+
+                /*
+                * Die Byte-Arrays für die Bilder werden mit Arrays.equals(ArrayA, ArrayB) verglichen
+                * */
+                Arrays.equals(this.kartenbild, ((Karte) andereKarte).getKartenbild());
+
+
+
     }
 
 }
