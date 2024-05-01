@@ -72,11 +72,27 @@ public class CSVZuKartenParser {
         String zeile = "";
         String[] rohdatenDerZeile = null;
 
+
+
         while((zeile = bufferedReader.readLine()) != null){
+
+            /*
+             * Die CSV wird Zeile für Zeile gelesen.
+             * Dabei liegen die Rohdaten als String aus der Zeile vor
+             * */
             rohdatenDerZeile = zeile.split(",");
+
+            /*
+            * Die Rohdaten werden in die entsprechenden Typen
+            * geparst. Strings werden einfach übernommen
+            */
 
             String gelesenerKartenname = rohdatenDerZeile[0];
 
+            /* Für die Seltenheit wird case insensitive
+             * geprüft, ob die Seltenheit im String zu einem der Namen im Enum Seltenheit passt.
+             * Wenn nicht, wird standardweise die Seltenheit "normal" eingesetzt
+             * */
             Seltenheit geleseneSeltenheit = switch (rohdatenDerZeile[1].toLowerCase()){
                 case "selten" -> Seltenheit.SELTEN;
                 /*
@@ -86,10 +102,22 @@ public class CSVZuKartenParser {
                 default -> Seltenheit.NORMAL;
             };
 
+            /*
+            * Wenn die Doubles nicht geparst werden können,
+            * wird eine NumberFormatException geworfen, die von dem Aufrufer behandelt werden muss
+            * Anders als beim Enum Seltenheit ist es schwerer den gewünschten Wert zu vermuten.
+            * Bei Seltenheit hat der Großteil der Karten die Seltenheit "normal".
+            * Bei Zahlenwerten ist dies nicht so einfach.
+            * */
             double geleseneAngriffspunkte = Double.parseDouble(rohdatenDerZeile[2]);
             double geleseneVerteidigungspunkte = Double.parseDouble(rohdatenDerZeile[3]);
 
             String geleseneBeschreibung = rohdatenDerZeile[4];
+
+            /*
+            * Im Konstruktor der Karte-Klasse wird versucht,
+            * aus dem Bildpfad ein Bild einzulesen
+            * */
             String gelesenerBildpfad = rohdatenDerZeile[5];
 
             Karte geleseneKarte = new Karte(
@@ -100,12 +128,6 @@ public class CSVZuKartenParser {
             aktuelleZeilenNummer++;
 
         }
-
-        /*
-        *
-        * TODO Prüfung, ob die Zeilen valide Karten repräsentieren implementieren
-        *
-        * */
 
 
         return new ArrayList<>();
