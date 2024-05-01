@@ -1,4 +1,5 @@
 import com.example.backend.karten.Karte;
+import com.example.backend.karten.Seltenheit;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -26,7 +27,7 @@ public class CSVZuKartenParser {
     final Pattern REGEX_FUER_CSV_DATENPFADE = Pattern.compile(".*\\.csv$");
 
 
-    public List<Karte> parseKartenAusCSV (String pfadZurCSV) throws IOException {
+    public List<Karte> parseKartenAusCSV (String pfadZurCSV) throws IOException, NumberFormatException {
 
 
 
@@ -61,6 +62,44 @@ public class CSVZuKartenParser {
         }
 
 
+
+        /*
+         * Die Zeilennummer wird mitgezählt,
+         * um im Fehlerfall in der Fehlermeldung
+         * die Zeilennummer angeben zu können
+         * */
+        int aktuelleZeilenNummer = 2;
+        String zeile = "";
+        String[] rohdatenDerZeile = null;
+
+        while((zeile = bufferedReader.readLine()) != null){
+            rohdatenDerZeile = zeile.split(",");
+
+            String gelesenerKartenname = rohdatenDerZeile[0];
+
+            Seltenheit geleseneSeltenheit = switch (rohdatenDerZeile[1].toLowerCase()){
+                case "selten" -> Seltenheit.SELTEN;
+                /*
+                * Berücksichtigung von ae = ä
+                * */
+                case "legendaer", "legendär" -> Seltenheit.LEGENDAER;
+                default -> Seltenheit.NORMAL;
+            };
+
+            double geleseneAngriffspunkte = Double.parseDouble(rohdatenDerZeile[2]);
+            double geleseneVerteidigungspunkte = Double.parseDouble(rohdatenDerZeile[3]);
+
+            String geleseneBeschreibung = rohdatenDerZeile[4];
+            String gelesenerBildpfad = rohdatenDerZeile[5];
+
+            Karte geleseneKarte = new Karte(
+                    gelesenerKartenname, geleseneSeltenheit, geleseneAngriffspunkte, geleseneVerteidigungspunkte, geleseneBeschreibung, gelesenerBildpfad
+            );
+
+            outputList.add(geleseneKarte);
+            aktuelleZeilenNummer++;
+
+        }
 
         /*
         *
