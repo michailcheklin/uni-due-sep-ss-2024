@@ -130,7 +130,7 @@ public class CSVZuKartenParser {
         }
 
 
-        return new ArrayList<>();
+        return outputList;
     }
 
 }
