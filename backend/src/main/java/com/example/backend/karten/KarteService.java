@@ -8,12 +8,28 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.util.regex.Pattern;
 
 @Service
 public class KarteService {
 
     @Autowired
     private KarteRepository karteRepository;
+
+    /*
+     * Regex, um zu prüfen, ob der Pfad auf eine Bilddatei zeigt.
+     * .* = beliebige Zeichen vorher
+     * \. = Ein einzelner Punkt
+     *       (Da in Regex der Punkt für ein einzelnes beliebiges Zeichen steht,
+     *       muss man einen Backslash davor setzen, um den literalen Punkt auszudrücken;
+     *       Da der Regex als Java String steht, muss der Backslash nochmal escaped werden,
+     *       da der Backslash selbst ein Escape-Character)
+     * (png|jpg|jpeg) = eine der Endungen PNG, JPG oder JPEG
+     * $ = Erzwingt das Ende des Strings. So ist der Pfad /beispiel/abc.jpg31jijwejjiwjf
+     *       nicht gültig
+     *
+     * */
+    final Pattern REGEX_FUER_BILDDATENPFADE = Pattern.compile(".*\\.(png|jpg|jpeg)$");
 
     public boolean createKarte(String kartenname, Seltenheit seltenheit, double angriffspunkte,
                                double verteidigungspunkte, String beschreibung, String pfadZumKartenbild) {
@@ -27,8 +43,11 @@ public class KarteService {
 
         try{
 
-            //TODO Prüfung des Pfades, ob er auf *.jpg, *.png oder *.jpeg endet implementieren
             //TODO Besprechen, ob weitere Bildformate neben JPG, PNG oder JPEG angenommen werden sollen
+
+            if(!REGEX_FUER_BILDDATENPFADE.matcher(pfadZumKartenbild).find()){
+                throw new IOException("Falsches Format. Erlaubte Formate: PNG, JPG, JPEG");
+            }
 
             BufferedImage bild = ImageIO.read(new File(pfadZumKartenbild));
             ByteArrayOutputStream byteStreamDesBildes = new ByteArrayOutputStream();
@@ -46,13 +65,16 @@ public class KarteService {
             * Deswegen wird false zurückgegeben.
             *
             * Dieses false sorgt dafür, dass im Presentation Layer
-            * ein Response-Entity mit der Fehlermeldung zurückgegeben wird
+            * ein Response-Entity mit der Fehlermeldung zurückgegeben wird.
+            * Da in der Schicht darüber der Fehler mit der JSON-Nachricht
+            * behandelt wird, ist ein alleiniges return false; kein "Schlucken von Exceptions"
             *
             * Aus Mensch-Computer-Interaktion lernte ich, dass eine Fehlermeldung die folgenden der 8 goldenen Regeln besser beachtet:
             * Offer informative feedback, damit der Nutzer weiß, was falsch lief
             * Prevent Errors, um eine kaputte Darstellung zu verhindern
             * und Keep Users in Control, dass man ein neues Bild einsetzen kann
             *
+            * - Michail Cheklin
             * */
             return false;
 
