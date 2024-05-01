@@ -1,3 +1,5 @@
+package com.example.backend;
+
 import com.example.backend.karten.Karte;
 import com.example.backend.karten.Seltenheit;
 
@@ -24,10 +26,10 @@ public class CSVZuKartenParser {
     *       nicht gültig
     *
     * */
-    final Pattern REGEX_FUER_CSV_DATENPFADE = Pattern.compile(".*\\.csv$");
+    final static Pattern REGEX_FUER_CSV_DATENPFADE = Pattern.compile(".*\\.csv$");
 
 
-    public List<Karte> parseKartenAusCSV (String pfadZurCSV) throws IOException, NumberFormatException {
+    public static List<Karte> parseKartenAusCSV (String pfadZurCSV) throws IOException, NumberFormatException {
 
 
 
