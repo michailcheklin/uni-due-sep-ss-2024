@@ -8,7 +8,10 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 import java.util.regex.Pattern;
+
+import com.example.backend.CSVZuKartenParser;
 
 @Service
 public class KarteService {
@@ -101,4 +104,8 @@ public class KarteService {
         }
     }
 
+    public void createKartenAusCSV(String pfadZurCSV) throws IOException, NumberFormatException {
+        List<Karte> karteList = CSVZuKartenParser.parseKartenAusCSV(pfadZurCSV);
+        this.karteRepository.saveAll(karteList);
+    }
 }
