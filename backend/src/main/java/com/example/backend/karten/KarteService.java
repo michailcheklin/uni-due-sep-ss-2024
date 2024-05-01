@@ -41,18 +41,18 @@ public class KarteService {
         } catch (IOException ioException){
 
             /*
-             * TODO Fallback-Verhalten implementieren für den Fall, dass beim Einlesen des Bildes etwas schief läuft
-             * TODO Besprechen, was als Fallback-Verhalten genommen werden soll
-             *     Möglichkeit 1: Es wird ein durchsichtiges 1x1 PNG eingesetzt
-             *     Möglichkeit 2: Es wird ein Ersatzbild, was den Programmdateien beiliegt, eingesetzt
-             *     Möglichkeit 3: Es wird eine Fehlermeldung des Types "Bild konnte nicht eingelesen werden" produziert
-             * */
-
-
-            /*
             * Da ein Fehler beim Einlesen des Kartenbildes auftrat,
             * war das Erstellen der Karte nicht erfolgreich.
-            * Deswegen wird false zurückgegeben
+            * Deswegen wird false zurückgegeben.
+            *
+            * Dieses false sorgt dafür, dass im Presentation Layer
+            * ein Response-Entity mit der Fehlermeldung zurückgegeben wird
+            *
+            * Aus Mensch-Computer-Interaktion lernte ich, dass eine Fehlermeldung die folgenden der 8 goldenen Regeln besser beachtet:
+            * Offer informative feedback, damit der Nutzer weiß, was falsch lief
+            * Prevent Errors, um eine kaputte Darstellung zu verhindern
+            * und Keep Users in Control, dass man ein neues Bild einsetzen kann
+            *
             * */
             return false;
 
