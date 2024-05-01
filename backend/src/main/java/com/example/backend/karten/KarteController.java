@@ -1,10 +1,13 @@
 package com.example.backend.karten;
 
 
+import com.example.backend.CSVZuKartenParser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.io.IOException;
 
 @RequestMapping("/karte")
 @RestController
@@ -45,5 +48,21 @@ public class KarteController{
         } else {
             return new ResponseEntity<>(String.format("Karte mit der ID %d wurde nicht gefunden", karteID), HttpStatus.BAD_REQUEST);
         }
+    }
+
+    @PostMapping(path = "/create-from-csv", produces = "application/json", consumes = "application/json")
+    public ResponseEntity<String> createKartenAusCSV(@RequestBody String pfadZurCSV){
+
+
+        try {
+            this.karteService.createKartenAusCSV(pfadZurCSV);
+        } catch (IOException e) {
+            return new ResponseEntity<>(String.format("Fehler beim Einlesen der CSV: %s", e.getMessage()), HttpStatus.BAD_REQUEST);
+        } catch (NumberFormatException e) {
+            return new ResponseEntity<>("Fehler beim Einlesen der Zahlenwerte", HttpStatus.BAD_REQUEST);
+        }
+
+        return new ResponseEntity<>("Die CSV-Datei wurde erfolgreich geparst", HttpStatus.OK);
+
     }
 }
