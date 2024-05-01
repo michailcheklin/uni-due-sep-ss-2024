@@ -72,7 +72,11 @@ public class KarteService {
     }
 
     public Karte findKarteByID(long karteID) {
-        return this.karteRepository.findById(karteID).get();
+        if(this.karteRepository.findById(karteID).isPresent()){
+            return this.karteRepository.findById(karteID).get();
+        } else {
+            return null;
+        }
     }
 
 }
