@@ -135,7 +135,7 @@ public class CSVZuKartenParser {
                 * um Exceptions Informationen hinzuzufügen
                 * eine valide Methode ist
                 * (s. https://stackoverflow.com/a/4568048)
-                *
+                * 
                 * - Michail Cheklin
                 * */
             } catch (Exception e) {
