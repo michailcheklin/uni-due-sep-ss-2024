@@ -185,7 +185,7 @@ public class Karte{
 
     @Override
     public String toString(){
-        return String.format("Karte [ID:%d, Name:%s, Seltenheit:%s, Angriffspunkte:%.0f, Verteidigungspunkte:%.0f, Beschreibung:%s",
+        return String.format("Karte [ID:%d, Name:%s, Seltenheit:%s, Angriffspunkte:%.0f, Verteidigungspunkte:%.0f, Beschreibung:%s]",
                this.karteID,  this.kartenname, this.seltenheit, this.angriffspunkte, this.verteidigungspunkte, this.beschreibung);
     }
 
