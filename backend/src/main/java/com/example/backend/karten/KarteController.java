@@ -17,11 +17,14 @@ public class KarteController{
     @Autowired
     private KarteService karteService;
 
-    @PostMapping(path = "/create", produces = "application/json", consumes = "application/json")
-    public ResponseEntity<String> createKarte(@RequestBody Karte karte, @RequestBody String pfadZumKartenbild){
-        if(this.karteService.createKarte(karte.getKartenname(), karte.getSeltenheit(),
-                karte.getAngriffspunkte(), karte.getVerteidigungspunkte(), karte.getBeschreibung(), pfadZumKartenbild)){
-            return new ResponseEntity<>(String.format("Karte %s wurde erstellt", karte.toString()), HttpStatus.CREATED);
+
+
+    @PostMapping(path = "/create",   produces = "application/json")
+    public ResponseEntity<String> createKarte(@RequestParam String kartenname, @RequestParam String seltenheit,
+                                              @RequestParam double angriffspunkte, @RequestParam double verteidigungspunkte,
+                                              @RequestParam String beschreibung, @RequestParam String pfadZumBild){
+        if(this.karteService.createKarte(kartenname, Seltenheit.parse(seltenheit), angriffspunkte, verteidigungspunkte, beschreibung, pfadZumBild)){
+            return new ResponseEntity<>("Karte wurde erstellt", HttpStatus.CREATED);
         } else {
             return new ResponseEntity<>("Karte konnte nicht erstellt werden", HttpStatus.BAD_REQUEST);
         }
@@ -29,7 +32,7 @@ public class KarteController{
 
 
     @DeleteMapping(path = "/delete", produces = "application/json", consumes = "application/json")
-    public ResponseEntity<String> deleteKarteByID(@RequestBody long karteID){
+    public ResponseEntity<String> deleteKarteByID(@RequestParam long karteID){
         Karte zuLoeschendeKarte = this.karteService.findKarteByID(karteID);
         if( zuLoeschendeKarte != null) {
             this.karteService.deleteKarteByID(karteID);
@@ -42,7 +45,7 @@ public class KarteController{
 
 
     @GetMapping(path = "/get", produces = "application/json")
-    public ResponseEntity<String> getKarteByID(@RequestBody long karteID){
+    public ResponseEntity<String> getKarteByID(@RequestParam long karteID){
         if(this.karteService.findKarteByID(karteID) != null) {
             return new ResponseEntity<>(String.format("Karte mit der ID %d: %s", karteID, this.karteService.findKarteByID(karteID).toString()), HttpStatus.OK);
         } else {
@@ -50,8 +53,8 @@ public class KarteController{
         }
     }
 
-    @PostMapping(path = "/create-from-csv", produces = "application/json", consumes = "application/json")
-    public ResponseEntity<String> createKartenAusCSV(@RequestBody String pfadZurCSV){
+    @PostMapping(path = "/create-from-csv", produces = "application/json", consumes="text/plain")
+    public ResponseEntity<String> createKartenAusCSV(@RequestParam String pfadZurCSV){
 
 
         try {

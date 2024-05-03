@@ -8,6 +8,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -54,9 +55,19 @@ public class KarteService {
                 throw new IOException("Falsches Format. Erlaubte Formate: PNG, JPG, JPEG");
             }
 
-            BufferedImage bild = ImageIO.read(new File(pfadZumKartenbild));
+            /*
+            * Die Query muss mit /Backend/ beginnen
+            * und danach den Pfad zum resources-Ordner,
+            * wo das Bild liegt, enthalten, um den korrekten Dateipfad zu erhalten.
+            * */
+
+            String berechneterAbsoluterDateipfad =  Paths.get(pfadZumKartenbild).toAbsolutePath().toString();
+            File dateiAmEingegebenenDateipfad = new File(berechneterAbsoluterDateipfad);
+
+
+            BufferedImage bild = ImageIO.read(dateiAmEingegebenenDateipfad);
             ByteArrayOutputStream byteStreamDesBildes = new ByteArrayOutputStream();
-            ImageIO.write(bild, "png", byteStreamDesBildes);
+            ImageIO.write(bild, "jpg", byteStreamDesBildes);
             karte.setKartenbild(byteStreamDesBildes.toByteArray());
 
             this.karteRepository.save(karte);
