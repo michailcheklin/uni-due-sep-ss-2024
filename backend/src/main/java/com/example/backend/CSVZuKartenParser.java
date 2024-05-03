@@ -25,8 +25,10 @@ public class CSVZuKartenParser {
     * $ = Erzwingt das Ende des Strings. So ist der Pfad /beispiel/abc.csv31jijwejjiwjf
     *       nicht gültig
     *
+    * Pattern ist case-insensitive, also wird *.CSV (in Großbuchstaben)
+    * auch akzeptiert
     * */
-    final static Pattern REGEX_FUER_CSV_DATENPFADE = Pattern.compile(".*\\.csv$");
+    final static Pattern REGEX_FUER_CSV_DATENPFADE = Pattern.compile(".*\\.csv$",  Pattern.CASE_INSENSITIVE);
 
 
     public static List<Karte> parseKartenAusCSV (String pfadZurCSV) throws IOException, NumberFormatException {

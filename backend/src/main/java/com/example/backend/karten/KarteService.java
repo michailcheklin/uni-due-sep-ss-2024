@@ -31,8 +31,10 @@ public class KarteService {
      * $ = Erzwingt das Ende des Strings. So ist der Pfad /beispiel/abc.jpg31jijwejjiwjf
      *       nicht gültig
      *
+     * Pattern ist case-insensitive, also wird *.PNG, *.JPG, *.JPEG (in Großbuchstaben)
+     * auch akzeptiert
      * */
-    final Pattern REGEX_FUER_BILDDATENPFADE = Pattern.compile(".*\\.(png|jpg|jpeg)$");
+    final Pattern REGEX_FUER_BILDDATENPFADE = Pattern.compile(".*\\.(png|jpg|jpeg)$", Pattern.CASE_INSENSITIVE);
 
     public boolean createKarte(String kartenname, Seltenheit seltenheit, double angriffspunkte,
                                double verteidigungspunkte, String beschreibung, String pfadZumKartenbild) {
