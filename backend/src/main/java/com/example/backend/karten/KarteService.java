@@ -64,10 +64,20 @@ public class KarteService {
             String berechneterAbsoluterDateipfad =  Paths.get(pfadZumKartenbild).toAbsolutePath().toString();
             File dateiAmEingegebenenDateipfad = new File(berechneterAbsoluterDateipfad);
 
+            /*
+            * Extrahiert das Bildformat, welches durch die Zeichenfolge
+            * nach dem letzten Punkt des Dateipfads definiert wird.
+            * Das Format wird am Dateinamen bestimmt,
+            * um die Methode ImageIO.write mit dem korrekten Format aufzurufen.
+            * Durch die Regex-Prüfung gegen die erlaubten Formate
+            * am Anfang des Lesevorgangs muss hier nur noch
+            * geprüft werden, ob JPG, JPEG oder PNG vorliegt
+            * */
+            String erkannteDateierweiterung = berechneterAbsoluterDateipfad.substring(berechneterAbsoluterDateipfad.lastIndexOf(".")+1).toLowerCase();
 
             BufferedImage bild = ImageIO.read(dateiAmEingegebenenDateipfad);
             ByteArrayOutputStream byteStreamDesBildes = new ByteArrayOutputStream();
-            ImageIO.write(bild, "jpg", byteStreamDesBildes);
+            ImageIO.write(bild, erkannteDateierweiterung, byteStreamDesBildes);
             karte.setKartenbild(byteStreamDesBildes.toByteArray());
 
             this.karteRepository.save(karte);
