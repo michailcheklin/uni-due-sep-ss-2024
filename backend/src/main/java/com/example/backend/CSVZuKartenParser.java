@@ -130,9 +130,11 @@ public class CSVZuKartenParser {
                 aktuelleZeilenNummer++;
 
                 /*
-                * Vorläufige Lösung, wie die Zeilennummer der CSV in die Fehlermeldung eingebunden werden könnte
-                * Dies ist nicht so eine gute Lösung, da die Behandlung jeder Exception ist, eine neue zu werfen
-                * aber mit zusätzlicher Information
+                *
+                * Ich habe herausgefunden, dass das Nesting von Exceptions,
+                * um Exceptions Informationen hinzuzufügen
+                * eine valide Methode ist
+                * (s. https://stackoverflow.com/a/4568048)
                 *
                 * - Michail Cheklin
                 * */
