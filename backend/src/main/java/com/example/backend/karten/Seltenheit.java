@@ -23,7 +23,7 @@ public enum Seltenheit {
         return switch(input){
             case "normal" -> NORMAL;
             case "selten"-> SELTEN;
-            case "legendaer" -> LEGENDAER;
+            case "legendaer", "legendär" -> LEGENDAER;
             default -> NORMAL;
         };
     }
