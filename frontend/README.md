@@ -2,7 +2,7 @@
 
 ## Run the project using Docker
 
-* Clone this repository using `git clone https://git.uni-due.de/sep/sommersemester_2024/gruppe-m-p/gruppe-m.git` (OPTIONAL add ` frontend` or ` backend` to clone a specific branch).
+* Clone this repository using `git clone https://git.uni-due.de/sep/sommersemester_2024/gruppe-m-p/gruppe-m.git` (OPTIONAL add ` -b frontend` or ` -b backend` to clone a specific branch).
 * Use `cd gruppe-m` to enter the cloned project.
 * Use `docker build -t frontend .` to build the docker image.
 * Use `docker run -p 4200:80 --name client --rm frontend-image` to run the image in a container (no confirmation in the terminal will be shown).
