@@ -53,7 +53,7 @@ public class KarteController{
         }
     }
 
-    @PostMapping(path = "/create-from-csv", produces = "application/json", consumes="text/plain")
+    @PostMapping(path = "/create-from-csv", produces = "application/json")
     public ResponseEntity<String> createKartenAusCSV(@RequestParam String pfadZurCSV){
 
 

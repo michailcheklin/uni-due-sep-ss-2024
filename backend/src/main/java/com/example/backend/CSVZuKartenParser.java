@@ -7,6 +7,7 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -53,7 +54,15 @@ public class CSVZuKartenParser {
         * https://www.tutorialspoint.com/how-to-read-the-data-from-a-csv-file-in-java
         * realisiert
         * */
-        File csvDatei = new File(pfadZurCSV);
+
+        /*
+         * Die Query muss mit /Backend/ beginnen
+         * und danach den Pfad zum resources-Ordner,
+         * wo das Bild liegt, enthalten, um den korrekten Dateipfad zu erhalten.
+         * */
+
+        String berechneterAbsoluterDateipfad =  Paths.get(pfadZurCSV).toAbsolutePath().toString();
+        File csvDatei = new File(berechneterAbsoluterDateipfad);
         FileReader fileReader = new FileReader(csvDatei);
         BufferedReader bufferedReader = new BufferedReader(fileReader);
 
