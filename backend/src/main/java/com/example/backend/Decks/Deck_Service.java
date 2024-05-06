@@ -8,7 +8,7 @@ public class Deck_Service {
 
     private final Deck_Repository deckRepository;
 
-    public Deck_ServiceService(Deck_Repository deckRepository) {
+    public Deck_Service(Deck_Repository deckRepository) {
         this.deckRepository = deckRepository;}
 
 
