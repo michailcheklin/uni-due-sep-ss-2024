@@ -1,5 +1,7 @@
 package com.example.backend.Decks;
 
+import jakarta.persistence.*;
+
 public class Deck {
 
     @Id
