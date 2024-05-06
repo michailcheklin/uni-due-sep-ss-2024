@@ -9,6 +9,5 @@ public class Deck {
 
     @Column(name="deckname")
     private String deck;
-
-
+    
 }
