@@ -2,6 +2,7 @@ package com.example.backend.Decks;
 
 import jakarta.persistence.*;
 
+@Entity
 public class Deck {
 
     @Id
