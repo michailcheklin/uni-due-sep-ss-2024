@@ -1,5 +1,8 @@
 package com.example.backend.Benutzer;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
 @Service
 public class Benutzer_Service {
 
