@@ -68,4 +68,9 @@ public class KarteController{
         return new ResponseEntity<>("Die CSV-Datei wurde erfolgreich geparst", HttpStatus.OK);
 
     }
+
+    /*TODO: Eintrittspunkte für das Frontend:
+    *  getAllCards
+    * */
+
 }
