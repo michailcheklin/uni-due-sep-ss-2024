@@ -13,7 +13,7 @@ public class Deck {
     @Column(name="deckname")
     private String deckname;
 
-    protected Deck {}
+    protected Deck () {}
 
     public Deck (String deckname){
         this.deckname = deckname;
