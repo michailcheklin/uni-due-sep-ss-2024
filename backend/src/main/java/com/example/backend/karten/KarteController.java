@@ -32,7 +32,7 @@ public class KarteController{
     }
 
 
-    @DeleteMapping(path = "/delete", produces = "application/json", consumes = "application/json")
+    @DeleteMapping(path = "/delete", produces = "application/json")
     public ResponseEntity<String> deleteKarteByID(@RequestParam long karteID){
         Karte zuLoeschendeKarte = this.karteService.findKarteByID(karteID);
         if( zuLoeschendeKarte != null) {
