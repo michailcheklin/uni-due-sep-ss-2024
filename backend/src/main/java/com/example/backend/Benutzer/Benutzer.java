@@ -17,7 +17,7 @@ public class Benutzer {
     private String passwort;
 
 
-    protected Benutzer{}
+    protected Benutzer () {}
 
     public Benutzer(String benutzername, String passwort) {
         this.benutzername = benutzername;
