@@ -11,6 +11,8 @@ import java.io.IOException;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 import com.example.backend.CSVZuKartenParser;
 
@@ -130,5 +132,10 @@ public class KarteService {
     public void createKartenAusCSV(String pfadZurCSV) throws IOException, NumberFormatException {
         List<Karte> karteList = CSVZuKartenParser.parseKartenAusCSV(pfadZurCSV);
         this.karteRepository.saveAll(karteList);
+    }
+
+    public List<Karte> findAllKarte(){
+        Iterable<Karte> alleKarten = this.karteRepository.findAll();
+        return StreamSupport.stream(alleKarten.spliterator(), false).collect(Collectors.toList());
     }
 }

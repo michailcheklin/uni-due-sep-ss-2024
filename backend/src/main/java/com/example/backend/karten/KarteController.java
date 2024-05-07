@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
+import java.util.List;
 
 @RequestMapping("/karte")
 @RestController
@@ -69,8 +70,20 @@ public class KarteController{
 
     }
 
-    /*TODO: Eintrittspunkte für das Frontend:
-    *  getAllCards
-    * */
+
+
+    @GetMapping(path = "/get-all-cards", produces = "application/json")
+    public ResponseEntity<String> findAllKarte() {
+        List<Karte> alleKarten = this.karteService.findAllKarte();
+        String outputFuerResponseEntity = "";
+
+        for(Karte karte : alleKarten) {
+            outputFuerResponseEntity += karte.toString() + "\n";
+        }
+
+        return new ResponseEntity<>(String.format("Alle Karten:\n%s", outputFuerResponseEntity), HttpStatus.OK);
+
+
+    }
 
 }
