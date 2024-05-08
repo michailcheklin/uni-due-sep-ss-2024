@@ -98,7 +98,17 @@ Use examples liberally, and show the expected output if you can. It's helpful to
   * `/karte/get-all-cards`
   * Keine Parameter
 
-
+#### Noch benötigte Endpunkte
+* Benutzerprofil abfragen
+* Benutzerprofil anlegen
+* Freundesliste abfragen
+* Freundesanfrage annehmen
+* Freundesanfrage ablehnen
+* Freund aus der Liste entfernen
+* Deck abfragen
+* Deck erstellen
+* Deck bearbeiten
+* Deck löschen
 
 ## Support
 Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
