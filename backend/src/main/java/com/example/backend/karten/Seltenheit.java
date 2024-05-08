@@ -16,4 +16,15 @@ public enum Seltenheit {
             * */
         };
     }
+
+    public static Seltenheit parse(String input){
+        input = input.toLowerCase();
+
+        return switch(input){
+            case "normal" -> NORMAL;
+            case "selten"-> SELTEN;
+            case "legendaer", "legendär" -> LEGENDAER;
+            default -> NORMAL;
+        };
+    }
 }

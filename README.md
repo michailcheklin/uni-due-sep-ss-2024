@@ -70,6 +70,36 @@ Within a particular ecosystem, there may be a common way of installing things, s
 ## Usage
 Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
+### Endpunkte aus den Controllern für das Frontend
+
+#### KarteController.java
+* Karte erstellen
+  * `/karte/create`
+  * Parameter
+    * kartenname : Text
+    * seltenheit : Text der Form "normal", "selten", "legendaer" oder "legendär" case insensitive, wobei die letzten beiden Ä=AE berücksichtigen, case insensitive
+    * angriffspunkte : Ganzzahl oder Text "Infinity" (mit großem i, da sonst Double.parseDouble("infinity") einen Fehler ausgibt)
+    * verteidigungspunkte : Ganzzahl oder Text "Infinity" (mit großem i, da sonst Double.parseDouble("infinity") einen Fehler ausgibt)
+    * kartenbeschreibung : Text
+    * pfadZumBild: Text
+* Karte löschen
+  * `/karte/delete`
+  * Parameter
+    * karteID : Ganzzahl
+* Karte anhand ID finden
+  * `/karte/get`
+  * Parameter
+    * karteID : Ganzzahl
+* Karten aus CSV generieren
+  * `/karte/create-from-csv`
+  * Parameter
+    * pfadZurCSV : Text
+* Alle in der Datenbank befindlichen Karten ausgeben
+  * `/karte/get-all-cards`
+  * Keine Parameter
+
+
+
 ## Support
 Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
 
