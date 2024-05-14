@@ -1,0 +1,105 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f2f2f2;
+}
+
+.main {
+    background-color: #ffffff;
+    max-width: 100%;
+    margin: 10px auto;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+    text-align: center;
+    color: #333333;
+}
+
+h3 {
+    text-align: center;
+    color: #666666;
+}
+
+form {
+    margin-top: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    color: #333333;
+}
+
+/* Added styling for the input containers */
+form > div:not(.wrap, .error-container) {
+    border: 2px solid #007bff; /* Blue rectangle around username and password sections */
+    border-radius: 4px;
+    margin-bottom: 15px;
+    padding: 10px;
+}
+
+input[type="text"],
+input[type="password"] {
+    width: 95%;
+    padding: 10px;
+    border: none; /* Removed border to avoid double border with input container */
+    outline: none; /* Removed default input outline */
+}
+
+.wrap {
+    text-align: center;
+}
+
+.fa {
+    border: 2px solid #007bff; /* Blue rectangle around username and password sections */
+    border-radius: 4px;
+    margin-bottom: 15px;
+    padding: 10px;
+}
+
+.error-container {
+    border: 2px solid #b40c0c; /* Dark red rectangle around the error component */
+    margin-top: 5px; /* Add some space above the error message */
+    border-radius: 4px;
+    color: #ffffff;
+    background-color: #f54747; /* Red filling for the error component */
+    padding: 10px;
+    text-align: center; /* Center-align text within the error container */
+}
+
+button {
+    padding: 10px 20px;
+    background-color: #007bff;
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+nav {
+    text-align: center;
+    margin-top: 20px;
+}
+
+nav p {
+    margin-bottom: 10px;
+    color: #666666;
+}
+
+nav a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}

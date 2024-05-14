@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Erstelle ein Konto</title>
+</head>
+<body>
+    <div class="main">
+        <h2>Erstelle ein Konto</h2>
+        <form>
+            <label for="nickname">Nickname:</label>
+            <input
+                type="text"
+                id="nickname"
+                name="nickname"
+                placeholder="Choose for thyself a title, a name that reflects thy essence."
+                required
+                [(ngModel)]="nickname"
+            />
+            <label for="first">Vorname:</label>
+            <input
+                type="text"
+                id="first"
+                name="first"
+                placeholder="Enter thy given name, as known amongst thy peers."
+                required
+                [(ngModel)]="firstname"
+            />
+            <label for="last">Nachname:</label>
+            <input
+                type="text"
+                id="last"
+                name="last"
+                placeholder="Speak thy family name, and let it echo through the annals of time."
+                required
+                [(ngModel)]="lastname"
+            />
+            <label for="birthdate">Geburtsdatum:</label>
+            <input
+                type="text"
+                id="birthdate"
+                name="birthdate"
+				min="1950-01-01"
+				max="2014-12-31"
+                placeholder="Declare the date of thy nativity, the day when thou first entered this world."
+                value=""
+                onfocus="(this.type='date')"
+                onblur="(this.value === '' && (this.type='text'))"
+                required
+                [(ngModel)]="birthdate"
+            />
+            <label for="email">Email:</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Share thy missive address, be it electronic, that we may dispatch tidings hence."
+                required
+                [(ngModel)]="email"
+            />
+            <label for="password">Passwort:</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                pattern="^(?=.*\d)(?=.*[a-zA-Z])(?=.*[^a-zA-Z0-9])\S{8,}$"
+                title="Password must contain at least one number, one alphabet, one symbol, and be at least 8 characters long"
+                placeholder="Forge thy secret word, a secret known to thee alone, lest it fall into hands not meant to wield it."
+                required
+                [(ngModel)]="password"
+            />
+            <label for="repassword">Passwort nochmal eingeben:</label>
+            <input
+                type="password"
+                id="repassword"
+                name="repassword"
+                placeholder="Speak thy secret word anew, for verification and assurance of its veracity."
+                required
+                [(ngModel)]="password_anew"
+            />
+            <div *ngIf="errorMessage" class="error-container">
+                {{errorMessage}}</div>
+            <button (click)="signMeUp(
+                nickname,
+                firstname,
+                lastname,
+                birthdate,
+                email,
+                password,
+                password_anew)">Fertig</button>
+        </form>
+    </div>
+</body>
+</html>
+
+<!-- Code dump
+	
+-->

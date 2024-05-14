@@ -1,0 +1,35 @@
+<div class="element-body">
+  <div class="element-container">
+    <div class="element-sub-container">
+      <nav>
+        <a routerLink="/profile/{{uuid}}" routerLinkActive="active" ariaCurrentWhenActive="page">
+          Profil
+        </a>
+      </nav>
+    </div>
+    <div class="element-sub-container">
+      <nav>
+        <a routerLink="/friends/{{uuid}}" routerLinkActive="active" ariaCurrentWhenActive="page">
+          Freundesliste
+        </a>
+      </nav>
+    </div>
+    <div class="element-sub-container">
+      <nav>
+        <a routerLink="/decks" routerLinkActive="active" ariaCurrentWhenActive="page">
+          Decks
+        </a>
+      </nav>
+    </div>
+    @if (isAdmin) {
+      <div class="element-sub-container">
+        <nav>
+          <a routerLink="/admin" routerLinkActive="active-link" ariaCurrentWhenActive="page">
+            Adminfeld
+          </a>
+        </nav>
+      </div>
+    }
+
+  </div>
+</div>

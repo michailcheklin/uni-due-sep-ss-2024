@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CardAdminFieldComponent } from './card-admin-field.component';
+import { SidebarComponent } from './sidebar.component';
 
-describe('CardAdminFieldComponent', () => {
-  let component: CardAdminFieldComponent;
-  let fixture: ComponentFixture<CardAdminFieldComponent>;
+describe('SidebarComponent', () => {
+  let component: SidebarComponent;
+  let fixture: ComponentFixture<SidebarComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CardAdminFieldComponent]
+      imports: [SidebarComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(CardAdminFieldComponent);
+    fixture = TestBed.createComponent(SidebarComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

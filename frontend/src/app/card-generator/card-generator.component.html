@@ -1,0 +1,26 @@
+<div class="card">
+  <div class="card-background" [ngStyle]="{'background-image':'url(' + getBackgroundImage() + ') '}">
+    <div class="card-image">
+      <img [src]="getCardImage()" alt="Image Loading">
+    </div>
+    <div class="card-stats">
+      <div class="card-stats-defense">
+        🛡️{{ defense }}
+      </div>
+      <div class="card-stats-rarity">
+        {{ "⭐".repeat(rarity) }}
+      </div>
+      <div class="card-stats-offense">
+        {{ attack }}⚔️
+      </div>
+    </div>
+    <div class="card-description">
+      <div class="card-description-title">
+        <h1>{{ title }}</h1>
+      </div>
+      <div class="card-description-text">
+        {{ description }}
+      </div>
+    </div>
+  </div>
+</div>

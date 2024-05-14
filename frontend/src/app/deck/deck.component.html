@@ -1,0 +1,62 @@
+<div class="element-body">
+    <div class="deck-selector">
+        @for (deckid of deckIDs; track deckid; let i = $index) {
+            <div class="element-container" (click)="getDeck(deckid)">Deck {{i+1}}</div>
+        }
+    </div>
+    <div class="element-container">
+        @for (card of allCards; track card.karteID) {
+            <div class="cards">
+                <app-card-generator
+                title={{card.kartenname}}
+                image={{card.pfadZumKartenbild}}
+                seltenheit={{card.seltenheit}}
+                attack={{card.angriffspunkte}}
+                defense={{card.verteidigungspunkte}}
+                description={{card.beschreibung}}
+              ></app-card-generator>
+              @if(deckexists){
+              <button (click)="addCard(card.karteID.toString())">+1</button>
+              }
+              <!-- <div class="counter button">{{getCount(card.id)}}</div> -->
+            </div>
+          }
+    </div>
+    <div class="element-container">
+        @if (deckexists) {
+            <div class="delete-deck" (click)="deleteDeck()">Deck löschen</div>
+            {{deck.name}}
+            @for (card of this.deck.cards; track card.karteID) {
+                <div class="cards">
+                    <app-card-generator
+            title={{card.kartenname}}
+            image={{card.pfadZumKartenbild}}
+            seltenheit={{card.seltenheit}}
+            attack={{card.angriffspunkte}}
+            defense={{card.verteidigungspunkte}}
+            description={{card.beschreibung}}
+          ></app-card-generator>
+          <button (click)="removeCard(card.karteID.toString())">-1</button>
+        </div>
+      }
+    } @else {
+      <div class="emptydeck">
+        <h2>Neues Deck erstellen</h2>
+        <label for="Deckname">
+          Deckname:
+        </label>
+        <div>
+          <input type="text"
+                 id="DeckName"
+                 placeholder="Deckname"
+                 required
+                 #DeckName
+                 [(ngModel)]="deckname"
+                 name="deckname">
+          <button (click)="createDeck()">erstellen</button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+

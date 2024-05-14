@@ -1,52 +1,44 @@
-# Gruppe M
+# Frontend
 
-Das ist ein Test, ob man pushen kann.
+## Run the project using Docker
 
-## Getting started
+* Clone this repository using `git clone https://git.uni-due.de/sep/sommersemester_2024/gruppe-m-p/gruppe-m.git` (OPTIONAL add ` -b frontend` or ` -b backend` to clone a specific branch).
+* Use `cd gruppe-m` to enter the cloned project.
+* Use `docker build -t frontend .` to build the docker image.
+* Use `docker run -p 4200:80 --name client --rm frontend-image` to run the image in a container (no confirmation in the terminal will be shown).
+* In your browser, go to `localhost:4200` to use the application.
+* Use `docker kill client` **in another terminal window** to stop the execution of the container.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Run the project without Docker (for development)
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+* Clone, enter the project (see above)
+* Use `ng s` to start the Angular application as a development server.
+* In your browser, go to `localhost:4200` to use the application.
 
-## Add your files
+<details><summary>Click to expand the automatically generated documentation if needed</summary>
+This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.3.4.
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+## Development server
 
-```
-cd existing_repo
-git remote add origin https://git.uni-due.de/sep/sommersemester_2024/gruppe-m-p/gruppe-m.git
-git branch -M main
-git push -uf origin main
-```
+Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
 
-## Integrate with your tools
+## Code scaffolding
 
-- [ ] [Set up project integrations](https://git.uni-due.de/sep/sommersemester_2024/gruppe-m-p/gruppe-m/-/settings/integrations)
+Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
 
-## Collaborate with your team
+## Build
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
 
-## Test and Deploy
+## Running unit tests
 
-Use the built-in continuous integration in GitLab.
+Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+## Running end-to-end tests
 
-***
+Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
 
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## Further help
 
 ## Suggestions for a good README
 
@@ -131,3 +123,6 @@ For open source projects, say how it is licensed.
 
 ## Project status
 If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+
+To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+</details>
