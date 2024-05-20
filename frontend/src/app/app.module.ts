@@ -21,7 +21,11 @@ import { LoginService } from './service/login.service';
     CommonModule,
     CookieService
   ],
+<<<<<<< HEAD
+  providers: [LoginService, CookieService],
+=======
   providers: [LoginService],
+>>>>>>> origin/main
   bootstrap: [AppComponent]
 })
 export class AppModule { }

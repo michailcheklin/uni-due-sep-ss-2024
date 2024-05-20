@@ -4,7 +4,11 @@
     <div class="element-container">
       <div class="element-sub-container">
         <input type="text" [(ngModel)]="friendSearch" name="friendSearch" placeholder="E-Mail suchen">
+<<<<<<< HEAD
+        <button class="button" (click)="addFriend()"><img src="../../assets/add-user.svg"></button>
+=======
         <div class="button" (click)="addFriend()"><img src="../../assets/add-user.svg"></div>
+>>>>>>> origin/main
       </div>
     </div>
   </div>
@@ -12,6 +16,18 @@
     @for (friend of friendsList; track friend.id) {
       <div class="element-sub-container friend-entry">
         <div class="friend-header">
+<<<<<<< HEAD
+          <p><a routerLink="/profile/{{friend.id}}" routerLinkActive="active" ariaCurrentWhenActive="page">{{ friend.benutzername }}</a></p>
+<!--          <p>{{ friend.isOnline(friend.id) }}</p>-->
+        </div>
+        <div class="button-container">
+          <button class="button blue" (click)="duelFriend(friend.id)">
+            ⚔️
+          </button>
+          <button class="button red" (click)="removeFriend(friend.id)">
+            <img src="../../assets/remove-user.svg">
+          </button>
+=======
           <p>{{ friend.benutzername }}</p>
           <p>{{ friend.isOnline(friend.id) }}</p>
         </div>
@@ -22,6 +38,7 @@
           <div class="button red" (click)="removeFriend(friend.id)">
             <img src="../../assets/remove-user.svg">
           </div>
+>>>>>>> origin/main
         </div>
       </div>
     }
@@ -31,12 +48,21 @@
           <p><b>Anfrage von: </b>{{ friendRequest.benutzername }}</p>
         </div>
         <div class="button-container">
+<<<<<<< HEAD
+          <button class="button green" (click)="acceptFriendRequest(friendRequest.id)">
+            <img src="../../assets/add-user.svg">
+          </button>
+          <button class="button red" (click)="denyFriendRequest(friendRequest.id)">
+            <img src="../../assets/remove-user.svg">
+          </button>
+=======
           <div class="button green" (click)="acceptFriendRequest(friendRequest.id)">
             <img src="../../assets/add-user.svg">
           </div>
           <div class="button red" (click)="denyFriendRequest(friendRequest.id)">
             <img src="../../assets/remove-user.svg">
           </div>
+>>>>>>> origin/main
         </div>
       </div>
     }

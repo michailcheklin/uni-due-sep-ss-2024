@@ -38,9 +38,13 @@ export class CardAdminFieldComponent {
   }
 
   ngOnInit() {
+<<<<<<< HEAD
+    this.refreshCards()
+=======
     this.cardService.getAllCards().subscribe(result => {
       this.all_cards = result;
     });
+>>>>>>> origin/main
     this.uuid = this.cookies.get('UUID');
     this.userService.getUserData(this.uuid).subscribe(user => this.isAdmin = user.isAdmin ?? false);
     if (this.uuid == "666") {
@@ -51,7 +55,14 @@ export class CardAdminFieldComponent {
   //
   uploadCSV() {
     if (this.file) {
+<<<<<<< HEAD
+      this.cardService.sendCSV(this.file).then(value => value.subscribe(httpCode => {
+        console.log(httpCode);
+        this.refreshCards()
+      }));
+=======
       this.cardService.sendCSV(this.file).subscribe(httpCode => console.log(httpCode));
+>>>>>>> origin/main
     } else {
       alert("Ungültige oder keine Datei ausgewählt!")
     }
@@ -62,11 +73,28 @@ export class CardAdminFieldComponent {
     if (Object.values(this.new_card).find(element => element === undefined) !== undefined) {
       return;
     }
+<<<<<<< HEAD
+    this.cardService.sendCard(this.new_card).subscribe(httpCode => {
+      console.log(httpCode);
+      this.refreshCards()
+    });
+  }
+
+  deleteCard(cardID: number): void {
+    this.cardService.deleteCard(cardID).subscribe(_ => this.refreshCards());
+  }
+
+  refreshCards() {
+    this.cardService.getAllCards().subscribe(result => {
+      this.all_cards = result;
+    });
+=======
     this.cardService.sendCard(this.new_card).subscribe(httpCode => console.log(httpCode));
   }
 
   deleteCard(cardID: number): void {
     this.cardService.deleteCard(cardID).subscribe();
+>>>>>>> origin/main
   }
 
   testUpload() {

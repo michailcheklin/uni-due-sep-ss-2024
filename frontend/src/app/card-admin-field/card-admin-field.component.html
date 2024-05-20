@@ -22,7 +22,11 @@
             <input type="text" class="text-input" required #description="ngModel" [(ngModel)]="new_card.beschreibung"
                    name="description" placeholder="Beschreibung">
             <input type="text" class="text-input" required #description="ngModel"
+<<<<<<< HEAD
+                   [(ngModel)]="new_card.dateiname"
+=======
                    [(ngModel)]="new_card.pfadZumKartenbild"
+>>>>>>> origin/main
                    name="image_url" placeholder="Bild-URL">
             <input type="text" class="text-input" required #rarity="ngModel" [(ngModel)]="new_card.seltenheit"
                    name="rarity"
@@ -54,7 +58,11 @@
                     <td>{{ card.verteidigungspunkte }}</td>
                     <td>{{ card.beschreibung }}</td>
                     <td>{{ card.seltenheit }}</td>
+<<<<<<< HEAD
+                    <td>{{ card.dateiname }}</td>
+=======
                     <td>{{ card.pfadZumKartenbild }}</td>
+>>>>>>> origin/main
                     <td>
                       <button (click)="deleteCard(card.karteID)" class="button red">X</button>
                     </td>

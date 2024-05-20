@@ -12,6 +12,25 @@ import {NgOptimizedImage, NgStyle} from "@angular/common";
   styleUrl: './card-generator.component.less'
 })
 export class CardGeneratorComponent {
+<<<<<<< HEAD
+  @Input() image: string = "";
+  @Input() seltenheit: string = "";
+  rarity: number = 0;
+  @Input({transform: numberAttribute}) attack: number = 0;
+  @Input({transform: numberAttribute}) defense: number = 0;
+  @Input() title: string = "";
+  @Input() description: string = "";
+
+  ngOnInit(): void {
+    if (this.seltenheit.toLowerCase() === "normal") {
+      this.rarity = 1;
+    } else if (this.seltenheit.toLowerCase() === "selten") {
+      this.rarity = 2;
+    } else if (this.seltenheit.toLowerCase() == "legendaer") {
+      this.rarity = 3;
+    } else {
+      this.rarity = 0;
+=======
   @Input() image: string = "../../assets/Witch.jpg";
   @Input() seltenheit: string = "Legendär";
   rarity: number = 3;
@@ -27,6 +46,7 @@ export class CardGeneratorComponent {
       this.rarity = 2;
     } else {
       this.rarity = 3;
+>>>>>>> origin/main
     }
   }
 
