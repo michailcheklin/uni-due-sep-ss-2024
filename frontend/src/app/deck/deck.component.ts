@@ -11,30 +11,18 @@ import {Karte} from "../classes/karte";
 @Component({
   selector: 'app-deck',
   standalone: true,
-<<<<<<< HEAD
   imports: [CardGeneratorComponent, FormsModule],
-=======
-  imports: [CardGeneratorComponent, FormsModule, ],
->>>>>>> origin/main
   templateUrl: './deck.component.html',
   styleUrl: './deck.component.less'
 })
 export class DeckComponent implements OnInit {
   deck: Deck = new Deck();
-<<<<<<< HEAD
   allCards: Karte[] = [];
-=======
-  allCards: Karte[] = [new Karte(1, "Test", "Selten", 0, 2, "3", "Witch.jpg"), new Karte(2, "Test2", "Legendär", 0, 2, "3", "Witch.jpg")];
->>>>>>> origin/main
   deckexists: boolean = false;
   uuid: string = "";
   selectedDeck: string = "1";
   deckname: string = "";
-<<<<<<< HEAD
   deckIDs: string [] = [];
-=======
-  deckIDs: string[] = [];
->>>>>>> origin/main
 
   constructor(
     private deckService: DeckServiceService, private cardService: CardService, private cookies: CookieService
@@ -42,7 +30,6 @@ export class DeckComponent implements OnInit {
   }
 
   ngOnInit(): void {
-<<<<<<< HEAD
     this.uuid = this.cookies.get("UUID");
     this.refreshDecks();
     this.cardService.getAllCards().subscribe(cards => this.allCards = cards);
@@ -112,38 +99,6 @@ export class DeckComponent implements OnInit {
         this.deck = deck;
         this.deckexists = true;
         console.log(this.deck);
-=======
-    this.uuid=this.cookies.get("UUID");
-    this.deckService.getFromUser(this.uuid).subscribe(ids => {
-      while (ids.length < 3) {
-        ids.push("NEW")
-      }
-      this.deckIDs = ids;
-      console.log(this.deckIDs);
-    });
-    this.cardService.getAllCards().subscribe(cards => this.allCards = cards);
-    this.getDeck(this.deckIDs[0]);
-  }
-
-  createDeck() {
-    this.deckService.createDeck(this.deckname, this.uuid).subscribe();
-    this.getDeck(this.selectedDeck);
-  }
-
-  deleteDeck() {
-    this.deckService.deleteDeck(this.selectedDeck).subscribe();
-    this.getDeck(this.selectedDeck);
-  }
-  getDeck(deckID: string)  {
-    if (deckID == "NEW") {
-      return;
-    }
-    this.selectedDeck=deckID;
-    this.deckService.getDeck(deckID, this.uuid).subscribe({
-      next: deck => {
-        this.deck = deck;
-        this.deckexists = true;
->>>>>>> origin/main
       },
       error: (err: HttpErrorResponse) => {
         if (err.status !== 0) {
@@ -153,41 +108,25 @@ export class DeckComponent implements OnInit {
 
       }
     })
-<<<<<<< HEAD
     console.log(this.selectedDeck);
     
 
 
-=======
->>>>>>> origin/main
     return;
   }
 
   addCard(cardID: string | undefined): void {
-<<<<<<< HEAD
     if (cardID === undefined) {
       return;
     }
     this.deckService.addCard(this.selectedDeck, cardID).subscribe(() => this.getDeck(this.selectedDeck));
-=======
-    if(cardID ===undefined){
-      return;
-    }
-    this.deckService.addCard(this.selectedDeck, cardID);
-    this.getDeck(this.selectedDeck);
->>>>>>> origin/main
   }
 
   removeCard(cardID: string): void {
     if (cardID === undefined) {
       return;
     }
-<<<<<<< HEAD
     this.deckService.removeCard(this.selectedDeck, cardID).subscribe(() => this.getDeck(this.selectedDeck));
-=======
-    this.deckService.removeCard(this.selectedDeck, cardID);
-    this.getDeck(this.selectedDeck);
->>>>>>> origin/main
   }
 
 

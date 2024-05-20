@@ -3,34 +3,19 @@
     <app-headerbar></app-headerbar>
   </div>
   <div style="display: flex;">
-<<<<<<< HEAD
     <div *ngIf="router?.url !== '/' && router?.url !== '/sign-up'">
       <app-sidebar></app-sidebar>
     </div>
     <div class="embedded-site-container">
-=======
-    <div style="width: 10em" *ngIf="router?.url !== '/' && router?.url !== '/sign-up'">
-      <app-sidebar></app-sidebar>
-    </div>
-    <div class="embedded-site-container"> 
->>>>>>> origin/main
       <router-outlet></router-outlet>
     </div>
   </div>
 </div>
-<<<<<<< HEAD
 
 <!-- Variante für die login und registrierungsseiten-->
 <div *ngIf="router?.url == '/' || router?.url == '/sign-up'">
     <div style="display: flex; justify-content: center; align-items: center; height: 100vh;">
     <div class="embedded-site-container" style="width: 40em; height: 40em; font-size: 16px;">
-=======
-  
-<!-- Variante für die login und registrierungsseiten-->
-<div *ngIf="router?.url == '/' || router?.url == '/sign-up'">
-    <div style="display: flex; justify-content: center; align-items: center; height: 100vh;">
-    <div class="embedded-site-container" style="width: 40em; height: 40em; font-size: 16px;"> 
->>>>>>> origin/main
       <router-outlet></router-outlet>
     </div>
   </div>
@@ -38,8 +23,4 @@
 
 <!-- code dump (because you cannot comment whole lines using a keyboard shortcut, mark the line you want to comment out temporarily and drag it here)
 
-<<<<<<< HEAD
 -->
-=======
--->
->>>>>>> origin/main

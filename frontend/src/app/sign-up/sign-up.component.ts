@@ -3,10 +3,7 @@ import { LoginService } from '../service/login.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { User } from '../classes/user';
-<<<<<<< HEAD
 import { Router } from '@angular/router';
-=======
->>>>>>> origin/main
 
 @Component({
   selector: 'app-sign-up',
@@ -26,11 +23,7 @@ export class SignUpComponent {
   password_anew: string;
   new_user: User;
 
-<<<<<<< HEAD
   constructor(private loginService: LoginService, private router: Router)
-=======
-  constructor(private loginService: LoginService)
->>>>>>> origin/main
   {
     this.errorMessage = '';
     this.nickname = '';
@@ -54,7 +47,6 @@ export class SignUpComponent {
     password_anew: string
   )
   {
-<<<<<<< HEAD
     if (!nickname || !firstname || !lastname || !birthdate || !email || !password || !password_anew)
     {
       this.errorMessage = 'By the saints! All fields must be filled, lest progress be halted. Attend to this matter with haste!';
@@ -116,8 +108,6 @@ export class SignUpComponent {
       return;
     }
 
-=======
->>>>>>> origin/main
     this.new_user.benutzername = nickname;
     this.new_user.vorname = firstname;
     this.new_user.nachname = lastname;
@@ -133,7 +123,6 @@ export class SignUpComponent {
       this.new_user,
       password_anew
     ).subscribe(
-<<<<<<< HEAD
       response =>
         {
           if (response.status === 201)
@@ -142,9 +131,6 @@ export class SignUpComponent {
           }
         }
     ,
-=======
-      response => this.loginService.handleResponse(response),
->>>>>>> origin/main
       error => {this.errorMessage = error;
         setTimeout(() => this.errorMessage = '', 4000);}
     );

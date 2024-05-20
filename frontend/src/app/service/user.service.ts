@@ -17,11 +17,7 @@ export class UserService {
     if (id == "666") {
       return new Observable<User>(subscriber => subscriber.next(new User("666", "Franz")))
     }
-<<<<<<< HEAD
     return this.httpClient.get<User>(this.backend_url + "/benutzer/suchen/" + id);
-=======
-    return this.httpClient.get<User>(this.backend_url + "/user/" + id);
->>>>>>> origin/main
   }
 
   public sendProfilePicture(file: File) {
