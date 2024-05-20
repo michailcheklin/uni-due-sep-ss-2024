@@ -1,37 +1,84 @@
 package com.example.backend.Decks;
 
+
+import com.example.backend.karten.Karte;
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 public class Deck {
-
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    @Column(name="deckID")
-    private long deckID;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "Deck ID")
+    private Long id;
 
-    @Column(name="deckname")
-    private String deckname;
+    @Column(nullable = false, name = "Deckname")
+    private String name;
 
-    protected Deck () {}
+    @ManyToMany
+    @JoinTable(
+            name = "deck_karte",
+            joinColumns = @JoinColumn(name = "deck_id"),
+            inverseJoinColumns = @JoinColumn(name = "karte_id")
+    )
+    //@JoinColumn(name = "deck_id")
+    private List<Karte> deck = new ArrayList<>();
 
-    public Deck (String deckname){
-        this.deckname = deckname;
+    @JoinColumn(name = "benutzer_id", nullable = false)
+    private Long benutzerID;
+
+    public Deck() {
+        deck = new ArrayList<>(); // Initialisierung mit leerer Liste
     }
 
-     public long getDeckID() {
-        return deckID;
-     }
+    public Deck(String name, Long benutzerID) {
+        this(); // Aufruf des leeren Konstruktors zur Initialisierung der Liste
+        this.name = name;
+        this.benutzerID = benutzerID;
+    }
 
-     public void setDeckID(long deckID) {
-        this.deckID = deckID;
-     }
+    public Long getId() {
+        return id;
+    }
 
-     public String getDeckname() {
-        return deckname;
-     }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-     public void setDeckname(String deckname) {
-        this.deckname = deckname;
-     }
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public List<Karte> getKarten() {
+        return deck;
+    }
+
+    public Long getBenutzerID() {
+        return benutzerID;
+    }
+
+    public void setBenutzerID(Long benutzerID) {
+        this.benutzerID = benutzerID;
+    }
+
+
+    /*
+    * Diese Methode wird für den KarteService benötigt,
+    * um bei der Löschung eines Kartentyps den entsprechenden
+    * Kartentyp aus allen Decks anhand seiner Karten-ID auszufiltern.
+    * */
+    public void setKarten(List<Karte> karten) {
+        this.deck = karten;
+    }
+
 }
+
+
+
+
+

@@ -1,5 +1,7 @@
 package com.example.backend.karten;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+
 public enum Seltenheit {
     NORMAL, SELTEN, LEGENDAER;
 
@@ -17,6 +19,12 @@ public enum Seltenheit {
         };
     }
 
+    /*
+    * Die JsonCreator-Annotation wird verwendet, um
+    * einen Parser in die Deserialisierung des JSON-Bodys
+    * zwischenzuschalten, um den Wert an einen Datentypen anzupassen
+    * */
+    @JsonCreator
     public static Seltenheit parse(String input){
         input = input.toLowerCase();
 
