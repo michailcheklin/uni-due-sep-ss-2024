@@ -4,41 +4,30 @@ Die aktuellste Version der Projektmappe ist unter folgendem Link zu finden: [Pro
 
 # Frontend
 
-## Run the project using Docker
+## Run the whole project using Docker (using terminal commands)
 
-* Clone this repository using `git clone https://git.uni-due.de/sep/sommersemester_2024/gruppe-m-p/gruppe-m.git` (OPTIONAL add ` -b frontend` or ` -b backend` to clone a specific branch).
+* Clone this repository using `git clone https://git.uni-due.de/sep/sommersemester_2024/gruppe-m-p/gruppe-m.git`.
 * Use `cd gruppe-m` to enter the cloned project.
-* Use `docker build -t frontend .` to build the docker image.
-* Use `docker run -p 4200:80 --name client --rm frontend-image` to run the image in a container (no confirmation in the terminal will be shown).
+* Use `docker compose up` to start the project.
 * In your browser, go to `localhost:4200` to use the application.
-* Use `docker kill client` **in another terminal window** to stop the execution of the container.
+* Use ctrl+C in the terminal to stop the components.
 
-## Run the project without Docker (for development)
+## Run a particular part using Docker (mainly for testing)
+
+* Clone, enter the project (see above)
+* Use `cd frontend` or `cd backend` to enter the directory you want to test.
+* Use `docker build -t frontend-image .` or `docker build -t backend-image .` to build the docker image.
+* For the frontend, use `docker run -p 4200:80 --name client --rm frontend-image` to run the image in a container (no confirmation in the terminal will be shown).
+* For the backend, use `docker run -p 8080:8080 --name server --rm backend-image` to run the image in a container.
+* Use ctrl+C in the terminal to stop the components.
+
+## Run the frontend without Docker (for development)
 
 * Clone, enter the project (see above)
 * Use `ng s` to start the Angular application as a development server.
 * In your browser, go to `localhost:4200` to use the application.
 
-
-## Development server
-
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
-
-## Code scaffolding
-
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
-
-## Build
-
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
-
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+# Andere Notizen:
 
 ### Endpunkte aus den Controllern für das Frontend
 
