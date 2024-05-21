@@ -78,13 +78,9 @@ public class Deck_Service {
         }
     }
 
-
-
-
-
-
     public void entferneKarteAusDeck(Deck deck, long karteId) {
         deck.getKarten().removeIf(karte -> karte.getKarteID() == karteId);
+        deckRepository.save(deck);
     }
 
     public void loescheDeck(long id) {

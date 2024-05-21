@@ -23,6 +23,10 @@ export class UserService {
   public sendProfilePicture(file: File) {
     //let formData = new FormData();
     //formData.append("file", file);
-    return this.httpClient.post<File>(this.backend_url, file)
+    return this.httpClient.post(this.backend_url, file)
+  }
+
+  public changeProfilePicture(path: string, id: string) {
+    return this.httpClient.post(this.backend_url + "/benutzer/profilbild/" + id + "?profilBildPfad=" + path, {}, {responseType: "text"});
   }
 }

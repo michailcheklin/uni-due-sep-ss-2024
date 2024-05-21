@@ -1,10 +1,11 @@
 <div class="element-bodyC">
     <div class="deck-selector">
-        @for (deckid of deckIDs; track deckid; let i = $index) {
-            <div class="element-container" (click)="getDeck(deckid)">Deck {{i+1}}</div>
-        }
+        <div class="button-div" (click)="selectDeck(0)">Deck 1</div>
+        <div class="button-div" (click)="selectDeck(1)">Deck 2</div>
+        <div class="button-div" (click)="selectDeck(2)">Deck 3</div>
     </div>
-    <div class="element-container all-cards">
+    <div class="element-containerD">
+      <div class="all-cards">
         @for (card of allCards; track card.karteID) {
             <div class="cards">
                 <app-card-generator
@@ -16,32 +17,40 @@
                 description={{card.beschreibung}}
                 ></app-card-generator>
               @if(deckexists){
+                @if(this.decks[selectedDeck].karten.length<30){
               <button (click)="addCard(card.karteID.toString())">+1</button>
+                } 
               }
-              <!-- <div class="counter button">{{getCount(card.id)}}</div> -->
             </div>
           }
+      </div>
     </div>
-    <div class="element-container">
+    <div class="element-containerD">
         @if (deckexists) {
-          <div class="element-sub-container">
+          <div class="element-sub-containerD"> 
+            <div class="links">        
+            <div class="name-box"><h2>{{decks[selectedDeck].name}}</h2></div>
+            <div class="count">{{decks[selectedDeck].karten.length}}/30</div>
+            </div>
             <div class="button-div" (click)="deleteDeck()">Deck löschen</div>
-            <div><h2>{{deck.name}}</h2></div>
           </div>
-
-            @for (card of this.deck.cards; track card.karteID) {
-                <div class="cards">
+          <p></p>
+          <br>
+          <div class="all-cards">
+            @for (card of this.decks[selectedDeck].karten; track card.karteID) {
+                <div class="cards">                 
                     <app-card-generator
-            title={{ card.kartenname }}
-            image={{ card.dateiname }}
-            seltenheit={{ card.seltenheit }}
-            attack={{ card.angriffspunkte }}
-            defense={{ card.verteidigungspunkte }}
-            description={{ card.beschreibung }}
-          ></app-card-generator>
-          <button (click)="removeCard(card.karteID.toString())">-1</button>
-        </div>
-      }
+                      title={{card.kartenname}}
+                      image={{card.dateiname}}
+                      seltenheit={{card.seltenheit}}
+                      attack={{card.angriffspunkte}}
+                      defense={{card.verteidigungspunkte}}
+                      description={{card.beschreibung}}
+                    ></app-card-generator>
+                    <button (click)="removeCard(card.karteID.toString())">-1</button>
+                  </div>              
+              } 
+          </div>
     } @else {
       <div class="emptydeck">
         <h2>Neues Deck erstellen</h2>

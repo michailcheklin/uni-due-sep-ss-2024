@@ -21,10 +21,10 @@ import {FormsModule} from "@angular/forms";
 })
 export class ProfileComponent {
   pictureEditVisible = false;
-  id: string = "";
   userData: User = new User("1", "Testuser");
   profilePicture: File | null = null;
-  imageStyleData = {"background-image": "url(../../assets/Witch.jpg)"};
+  imageStyleData = {"background-image": ""};
+  selectedImage: number = 0;
 
   constructor(
     private userService: UserService,
@@ -34,11 +34,21 @@ export class ProfileComponent {
   }
 
   ngOnInit() {
-    let uuid = this.route.snapshot.paramMap.get('id') ?? this.cookies.get("UUID") ?? '';
-    this.userService.getUserData(uuid).subscribe(data => {
-      this.userData = data;
-    });
-    this.imageStyleData["background-image"] = `url(${this.getProfilePicture()})`
+    this.refreshInfo()
+  }
+
+  changeProfilePicture(): void {
+    this.selectedImage = (this.selectedImage + 1) % 3;
+    let bildpfad = this.selectImage(this.selectedImage);
+    this.userService.changeProfilePicture(bildpfad, this.userData.id ?? "-1").subscribe(() => this.refreshInfo());
+  }
+
+  getValidPath() {
+    if (this.userData.profilBildPfad == null) {
+      return "No_PP.jpg"
+    } else {
+      return this.userData.profilBildPfad;
+    }
   }
 
   uploadProfilePicture(event: Event) {
@@ -49,12 +59,31 @@ export class ProfileComponent {
     }
   }
 
-  getProfilePicture() {
-    return "../../assets/Witch.jpg";
+  refreshInfo() {
+    let id = this.route.snapshot.paramMap.get('id') ?? this.cookies.get("UUID") ?? '';
+    this.userService.getUserData(id).subscribe(data => {
+      this.userData = data;
+      this.imageStyleData["background-image"] = `url(${"../../assets/" + this.userData.profilBildPfad})`;
+    });
+
   }
 
   openFile() {
     console.log("Dialog geöffnet" + this.userData)
     document.querySelector("input")?.click();
   }
+
+  selectImage(n: number): string {
+    switch (n) {
+      case 0:
+        return "No_PP.jpg";
+      case 1:
+        return "Witch.jpg";
+      case 2:
+        return "Peasant.jpg";
+      default:
+        return "No_PP.jpg";
+    }
+  }
+
 }

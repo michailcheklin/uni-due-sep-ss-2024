@@ -1,6 +1,7 @@
 package com.example.backend.Benutzer;
 
 
+import com.example.backend.Decks.Deck_Service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +19,8 @@ public class Benutzer_Controller {
     private Benutzer_Service benutzerService;
     @Autowired
     AuthentificationService authenticationService;
+    @Autowired
+    private Deck_Service deck_Service;
 
 
     @PostMapping(path = "/registrieren", produces = "application/json", consumes = "application/json")
@@ -70,6 +73,17 @@ public class Benutzer_Controller {
     public ResponseEntity<?> alleBenutzer() {
         List<Benutzer> benutzerListe = benutzerService.alleBenutzer();
         return ResponseEntity.ok(benutzerListe);
+    }
+
+    @PostMapping(path = "/profilbild/{id}", produces = "application/json", consumes = "application/json")
+    public ResponseEntity<?> profilbild(@RequestParam String profilBildPfad, @PathVariable("id") long id) {
+        try {
+            benutzerService.profilbild(profilBildPfad, id);
+            System.out.println("Profilbild wurde geändert");
+            return ResponseEntity.ok().build();
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
     }
 }
 

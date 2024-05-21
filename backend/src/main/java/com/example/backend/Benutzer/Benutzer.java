@@ -3,6 +3,7 @@ package com.example.backend.Benutzer;
 import com.example.backend.Decks.Deck;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.util.HashSet;
@@ -46,11 +47,13 @@ public class Benutzer {
     @Column(nullable = false)
     private int verificationCode;
 
+    private String profilBildPfad;
+
+    private boolean isFriendListPrivate = false;
     public Benutzer() {
     }
 
-    public Benutzer(String benutzername, String vorname, String nachname, String email, LocalDate geburtsdatum, String passwort, boolean isAdmin) {
-        this();
+    public Benutzer(String benutzername, String vorname, String nachname, String email, LocalDate geburtsdatum, String passwort, boolean isAdmin, String profilBildPfad) {
         this.benutzername = benutzername;
         this.vorname = vorname;
         this.nachname = nachname;
@@ -146,6 +149,8 @@ public class Benutzer {
     @JsonIgnore
     private Set<Benutzer> friendList = new HashSet<>();
 
+
+
     @ManyToMany(mappedBy = "friendList")
     @JsonBackReference
     private Set<Benutzer> friends = new HashSet<>();
@@ -153,12 +158,16 @@ public class Benutzer {
     @ManyToMany
     @JoinTable(
             name = "friend_requests",
-            joinColumns = @JoinColumn(name = "receiver_id"),
-            inverseJoinColumns = @JoinColumn(name = "sender_id")
+            joinColumns = @JoinColumn(name = "sender_id"),
+            inverseJoinColumns = @JoinColumn(name = "receiver_id")
     )
+
+             @JsonIgnore
     private Set<Benutzer> sentFriendRequests = new HashSet<>();
 
     @ManyToMany(mappedBy = "sentFriendRequests")
+    @JsonBackReference
+             @JsonIgnore
     private Set<Benutzer> receivedFriendRequests = new HashSet<>();
 
     public Set<Benutzer> getFriendList() {
@@ -191,5 +200,20 @@ public class Benutzer {
 
     public void setSentFriendRequests(Set<Benutzer> sentFriendRequests) {
         this.sentFriendRequests = sentFriendRequests;
+    }
+
+    public String getProfilBildPfad() {
+        return profilBildPfad;
+    }
+
+    public void setProfilBildPfad(String profilBildPfad) {
+        this.profilBildPfad = profilBildPfad;
+    }
+    public boolean isFriendListPrivate() {
+        return isFriendListPrivate;
+    }
+
+    public void setFriendListPrivate(boolean friendListPrivate) {
+        isFriendListPrivate = friendListPrivate;
     }
 }

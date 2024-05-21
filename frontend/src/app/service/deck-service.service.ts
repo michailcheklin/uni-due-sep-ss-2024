@@ -12,33 +12,33 @@ export class DeckServiceService {
   constructor(private httpClient: HttpClient) {
   }
 
-  public getDeck(id: string): Observable<Deck> {
+  public getDeck(id: number): Observable<Deck> {
     return this.httpClient.get<Deck>(this.backend_url+"/decks/finde/"+id);
   }
 
   public createDeck(name: string, uuid: string) {
-
-    return this.httpClient.post<Deck>(this.backend_url+"/decks/erstellen/"+uuid, name);
+    return this.httpClient.post<Deck>(this.backend_url+"/decks/erstellen/"+uuid+"?name="+name, {});
+    
   }
 
-  public deleteDeck(deckID: string) {
+  public deleteDeck(deckID: number) {
 
     return this.httpClient.delete(this.backend_url+"/decks/loescheDeck/"+deckID);
   }
 
-  public addCard(deckID: string, cardID: string) {
+  public addCard(deckID: number, cardID: string) {
     
     return this.httpClient.post(this.backend_url+"/decks/hinzufuegen/"+deckID+"/"+cardID,{});
   }
 
-  public removeCard(deckID: string, cardID: string| undefined) {
+  public removeCard(deckID: number, cardID: string) {
     
     return this.httpClient.delete(this.backend_url+"/decks/entfernen/"+deckID+"/"+cardID);
   }
 
-  public getFromUser(uuid: string | undefined) {
+  public getFromUser(uuid: string) {
     
-    return this.httpClient.get<string[]>(this.backend_url+"/decks/UserDecks/"+uuid);
+    return this.httpClient.get<Deck[]>(this.backend_url+"/decks/UserDecks/"+uuid);
   }
 
 

@@ -1,19 +1,35 @@
 <div class="element-body">
   <div class="friend-list-header">
-    <h1>Freunde</h1>
-    <div class="element-container">
-      <div class="element-sub-container">
-        <input type="text" [(ngModel)]="friendSearch" name="friendSearch" placeholder="E-Mail suchen">
-        <button class="button" (click)="addFriend()"><img src="../../assets/add-user.svg"></button>
-      </div>
+    <div class="box">
+      <h1>Freunde</h1>
+      @if (uuid === id) {
+        @if (friendListVisible) {
+          <button class="button blue" (click)="changeVisibility()">😳</button>
+        } @else {
+          <button class="button blue" (click)="changeVisibility()">😴</button>
+        }
+      }
+
     </div>
+    @if (uuid === id) {
+      <div class="element-container">
+        <div class="element-sub-container">
+          <input type="text" [(ngModel)]="friendSearch" name="friendSearch" placeholder="E-Mail suchen">
+          <button class="button" (click)="addFriend()"><img src="../../assets/add-user.svg"></button>
+        </div>
+      </div>
+    }
   </div>
   <div class="element-container friend-list">
+    @if (friendsList.length === 0) {
+      <p>Keine Freunde vorhanden</p>
+    }
     @for (friend of friendsList; track friend.id) {
       <div class="element-sub-container friend-entry">
         <div class="friend-header">
-          <p><a routerLink="/profile/{{friend.id}}" routerLinkActive="active" ariaCurrentWhenActive="page">{{ friend.benutzername }}</a></p>
-<!--          <p>{{ friend.isOnline(friend.id) }}</p>-->
+          <p><a routerLink="/profile/{{friend.id}}" routerLinkActive="active"
+                ariaCurrentWhenActive="page">{{ friend.benutzername }}</a></p>
+          <!--          <p>{{ friend.isOnline(friend.id) }}</p>-->
         </div>
         <div class="button-container">
           <button class="button blue" (click)="duelFriend(friend.id)">
@@ -25,20 +41,26 @@
         </div>
       </div>
     }
-    @for (friendRequest of friendRequests; track friendRequest.id) {
-      <div class="element-sub-container friend-entry">
-        <div class="friend-header">
-          <p><b>Anfrage von: </b>{{ friendRequest.benutzername }}</p>
+    @if (uuid === id) {
+      @if (friendRequests.length === 0) {
+        <p>Keine ausstehenden Freundschaftsanfragen</p>
+      }
+      @for (friendRequest of friendRequests; track friendRequest.id) {
+        <div class="element-sub-container friend-entry">
+          <div class="friend-header">
+            <p><b>Anfrage von: </b>{{ friendRequest.benutzername }}</p>
+          </div>
+          <div class="button-container">
+            <button class="button green" (click)="acceptFriendRequest(friendRequest.id)">
+              <img src="../../assets/add-user.svg">
+            </button>
+            <button class="button red" (click)="denyFriendRequest(friendRequest.id)">
+              <img src="../../assets/remove-user.svg">
+            </button>
+          </div>
         </div>
-        <div class="button-container">
-          <button class="button green" (click)="acceptFriendRequest(friendRequest.id)">
-            <img src="../../assets/add-user.svg">
-          </button>
-          <button class="button red" (click)="denyFriendRequest(friendRequest.id)">
-            <img src="../../assets/remove-user.svg">
-          </button>
-        </div>
-      </div>
+      }
     }
+
   </div>
 </div>

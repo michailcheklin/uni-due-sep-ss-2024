@@ -5,6 +5,7 @@ import com.example.backend.Benutzer.AuthentificationService;
 import com.example.backend.Benutzer.Benutzer;
 import com.example.backend.Benutzer.Benutzer_Repository;
 
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -27,7 +28,7 @@ public class FriendsListService {
         this.userRepository = userRepository;
     }
 
-
+@Transactional
     public void friendRequestAccepted(Long senderId, Long receiverId) {
         Benutzer sender = findUserById(senderId);
         Benutzer receiver = findUserById(receiverId);
@@ -37,9 +38,14 @@ public class FriendsListService {
             receiverFriends.add(sender);
             receiver.setFriendList(receiverFriends);
             sender.getFriendList().add(receiver);
+            receiver.getReceivedFriendRequests().remove(sender);
         } else {
+            receiver.getReceivedFriendRequests().remove(sender);
+            userRepository.save(receiver);
             sender.getFriendList().add(receiver);
             receiver.getFriendList().add(sender);
+
+
         }
 
         userRepository.save(sender);
@@ -78,9 +84,14 @@ public class FriendsListService {
         }
 
     }
-
-
-
+    @Transactional
+    public void updateFriendListPrivacy(Long userId, boolean isPrivate) {
+        Benutzer user = userRepository.findById(userId).orElse(null);
+        if (user != null) {
+            user.setFriendListPrivate(isPrivate);
+            userRepository.save(user);
+        }
+    }
 
 
 }

@@ -9,6 +9,7 @@ export class User {
   leaderboardPunkte: number | undefined
   sepCoins: number | undefined
   isAdmin: boolean | undefined;
+  profilBildPfad: string | undefined;
 
   constructor(id: string | undefined, nickname: string | undefined) {
     this.id = id;

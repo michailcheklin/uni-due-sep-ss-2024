@@ -26,11 +26,7 @@ public class FriendsListController {
         this.friendsListService = friendsListService;
     }
 
-    @GetMapping("/friendsList/getList/{userId}")
-    public ResponseEntity<List<Benutzer>> getFriendsList(@PathVariable Long userId) {
-        List<Benutzer> friends = friendsListService.findFriends(userId);
-        return ResponseEntity.ok(friends);
-    }
+
     @CrossOrigin("*")
     @PostMapping("/friendsList/{receiverId}/accepted/{senderId}")
     public ResponseEntity<Map <String, String>> acceptFriendRequest(@PathVariable("receiverId") Long receiverId,
@@ -63,6 +59,54 @@ public class FriendsListController {
     public void removeFriend(@PathVariable Long userID, @PathVariable Long friendId) {
         friendsListService.removeFriend(userID, friendId);
     }
+
+    @GetMapping("/admin/friendsList/getList/{userId}")
+    public ResponseEntity<List<Benutzer>> getFriendsListByAdmin(@PathVariable Long userId) {
+        List<Benutzer> friends = friendsListService.findFriends(userId);
+        return ResponseEntity.ok(friends);
+    }
+
+    @PutMapping("/friendsList/{userId}/privacy")
+    public ResponseEntity<?> updateFriendListPrivacy(@PathVariable Long userId, @RequestBody Map<String, Boolean> request) {
+        Boolean isPrivate = request.get("isPrivate");
+        if (isPrivate == null) {
+            return ResponseEntity.badRequest().body("Request body should contain 'isPrivate' field.");
+        }
+
+        friendsListService.updateFriendListPrivacy(userId, isPrivate);
+
+        return ResponseEntity.ok().build();
+    }
+    @GetMapping("/friendsList/getAllFriends/{userId}")
+    public ResponseEntity<List<Benutzer>> getFriendsList(@PathVariable Long userId) {
+        List<Benutzer> friends = friendsListService.findFriends(userId);
+        return ResponseEntity.ok(friends);
+    }
+
+
+
+
+    @GetMapping("/friendsList/getList/{userId}")
+    public ResponseEntity<List<Benutzer>> getFriendsList1(
+            @PathVariable Long userId,
+            @RequestParam Long senderId) {
+
+        Benutzer user = friendsListService.getUserById(userId);
+        Benutzer sender = friendsListService.getUserById(senderId);
+
+        // Check if the friend list is private
+        if (user.isFriendListPrivate()) {
+            // If the requester is not the user themselves or not an admin, deny access
+            if (!sender.getId().equals(user.getId()) && !sender.getIsAdmin()) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+            }
+        }
+
+        List<Benutzer> friends = friendsListService.findFriends(userId);
+        return ResponseEntity.ok(friends);
+    }
+
+
 
 //kommentar
 }

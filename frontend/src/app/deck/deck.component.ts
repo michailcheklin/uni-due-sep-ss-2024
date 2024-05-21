@@ -16,13 +16,12 @@ import {Karte} from "../classes/karte";
   styleUrl: './deck.component.less'
 })
 export class DeckComponent implements OnInit {
-  deck: Deck = new Deck();
   allCards: Karte[] = [];
   deckexists: boolean = false;
   uuid: string = "";
-  selectedDeck: string = "1";
+  selectedDeck: number = 0;
   deckname: string = "";
-  deckIDs: string [] = [];
+  decks: Deck[] = [];
 
   constructor(
     private deckService: DeckServiceService, private cardService: CardService, private cookies: CookieService
@@ -38,67 +37,43 @@ export class DeckComponent implements OnInit {
   }
 
   refreshDecks() {
-    this.deckService.getFromUser(this.uuid).subscribe({next: ids => {
-      this.deckIDs = ids;
-      console.log(this.deckIDs);
-    },
-  error: err => {
-    let i = 0;
-    while (this.deckIDs.length < 3) {
-      this.deckIDs.push(i.toString());
-      i --;
-    }
-    this.getDeck(this.deckIDs[0]);
-    console.log(err);
-  },
-  complete: () => {
-    console.log(this.deckIDs,this.deckIDs.length);
-    let i = 0;
-      while (this.deckIDs.length < 3) {
-        this.deckIDs.push(i.toString());
-        i --;
-      }
-      this.getDeck(this.deckIDs[0]);
+    this.deckService.getFromUser(this.uuid).subscribe(decks => {
+      this.decks = decks;
+      this.selectDeck(0);
+      console.log(this.decks);
+    });
   }
-  });
+
+  selectDeck(id:number) {
+    this.selectedDeck = id;
+    if (this.decks.length < this.selectedDeck + 1) {
+      this.deckexists = false;
+      return;
+    }
+    this.getDeck();
   }
 
   createDeck() {
     this.deckService.createDeck(this.deckname, this.uuid).subscribe(deck => {
-      this.deck = deck;
-      console.log(this.findIndexOf(this.deckIDs,this.selectedDeck))
-      this.deckIDs[this.deckIDs.findIndex(index => this.selectedDeck == index)] = this.deck.id?.toString() ?? "";
-      this.selectedDeck = this.deck.id?.toString() ?? "";
-      console.log(this.deck,this.selectedDeck);
-      this.deckexists = true;
-      
-      console.log(this.deckIDs)
-      // this.deckIDs.push(this.deck.id?.toString() ?? "");
+      this.decks[this.selectedDeck] = deck;
+      this.getDeck();
     });
-    //this.getDeck(this.selectedDeck);
-  }
-
-  findIndexOf(array: string[], searchTerm: string) {
-    for (let i = 0; i < array.length; i++) {
-      console.log(i,array[i],searchTerm);
-      if (array[i] == searchTerm) {
-        return i
-      }
-    }
-    return -1
   }
 
   deleteDeck() {
-    this.deckService.deleteDeck(this.selectedDeck).subscribe(() => this.getDeck(this.selectedDeck));
+    this.deckService.deleteDeck(this.decks[this.selectedDeck].id).subscribe(() => this.getDeck());
   }
 
-  getDeck(deckID: string) {
-    this.selectedDeck = deckID;
+  getDeck() {
+    let deckID = this.decks[this.selectedDeck].id
+    if (deckID < 0) {
+      return;
+    }
     this.deckService.getDeck(deckID).subscribe({
       next: deck => {
-        this.deck = deck;
+        this.decks[this.selectedDeck] = deck;
         this.deckexists = true;
-        console.log(this.deck);
+        console.log(this.decks[this.selectedDeck]);
       },
       error: (err: HttpErrorResponse) => {
         if (err.status !== 0) {
@@ -117,16 +92,21 @@ export class DeckComponent implements OnInit {
 
   addCard(cardID: string | undefined): void {
     if (cardID === undefined) {
+      console.log("kot");
       return;
     }
-    this.deckService.addCard(this.selectedDeck, cardID).subscribe(() => this.getDeck(this.selectedDeck));
+    this.deckService.addCard(this.decks[this.selectedDeck].id, cardID).subscribe(() => {
+      this.getDeck();
+      console.log(this.decks);
+    });
+    // console.log(this.decks[this.selectedDeck].cards.length);
   }
 
   removeCard(cardID: string): void {
     if (cardID === undefined) {
       return;
     }
-    this.deckService.removeCard(this.selectedDeck, cardID).subscribe(() => this.getDeck(this.selectedDeck));
+    this.deckService.removeCard(this.decks[this.selectedDeck].id, cardID).subscribe(() => this.getDeck());
   }
 
 

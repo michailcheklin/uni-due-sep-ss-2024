@@ -1,61 +1,63 @@
 <div class="profile-view-container">
-  <div class="profile-view-sidebar">
-    <div class="profile-picture" [ngStyle]="imageStyleData"></div>
-    <div class="element-body">
-      <input type="file" accept="image/*" style="display: none" (change)="uploadProfilePicture($event)">
-      <h2>Profilbild</h2>
-      <button class="button green" (click)="openFile()">
-        ✏️
-      </button>
-    </div>
-    <div class="element-body">
-      <h2>Menü</h2>
-      <div class="element-container profile-sidebar-menu">
-        <div class="element-sub-container">
-          Ansicht
+    <div class="profile-view-sidebar">
+        <div class="profile-picture">
+            <img [src]="'../../assets/'+getValidPath()">
         </div>
-        <div class="element-sub-container">
-          <a routerLink="/friends/{{userData.id}}">Freundesliste</a>
+        <div class="element-body">
+            <input type="file" accept="image/*" style="display: none" (change)="uploadProfilePicture($event)">
+            <h2>Profilbild</h2>
+            <button class="button green" (click)="changeProfilePicture()">
+                ✏️
+            </button>
         </div>
-      </div>
+        <div class="element-body">
+            <h2>Menü</h2>
+            <div class="element-container profile-sidebar-menu">
+                <div class="element-sub-container">
+                    Ansicht
+                </div>
+                <div class="element-sub-container">
+                    <a routerLink="/friends/{{userData.id}}">Freundesliste</a>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
-  <div class="element-body profile-view-main">
-    <h2>Ansicht</h2>
-    <div class="element-container profile-submenu">
-      <div class="element-sub-container">
-        <table>
-          <tr>
-            <th>Benutzername</th>
-            <td>{{ userData.benutzername }}</td>
-          </tr>
-          <tr>
-            <th>Vorname</th>
-            <td>{{ userData.vorname }}</td>
-          </tr>
-          <tr>
-            <th>Nachname</th>
-            <td>{{ userData.nachname }}</td>
-          </tr>
-          <tr>
-            <th>E-Mail</th>
-            <td>{{ userData.email }}</td>
-          </tr>
-          <tr>
-            <th>Geburtsdatum</th>
-            <td>{{ userData.geburtsdatum }}</td>
-          </tr>
-          <tr>
-            <th>Leaderboard-Punkte</th>
-            <td>{{ userData.leaderboardPunkte }}</td>
-          </tr>
-          <tr>
-            <th>SEP-Coins</th>
-            <td>{{ userData.sepCoins }}</td>
-          </tr>
-        </table>
-      </div>
+    <div class="element-body profile-view-main">
+        <h2>Ansicht</h2>
+        <div class="element-container profile-submenu">
+            <div class="element-sub-container">
+                <table>
+                    <tr>
+                        <th>Benutzername</th>
+                        <td>{{ userData.benutzername }}</td>
+                    </tr>
+                    <tr>
+                        <th>Vorname</th>
+                        <td>{{ userData.vorname }}</td>
+                    </tr>
+                    <tr>
+                        <th>Nachname</th>
+                        <td>{{ userData.nachname }}</td>
+                    </tr>
+                    <tr>
+                        <th>E-Mail</th>
+                        <td>{{ userData.email }}</td>
+                    </tr>
+                    <tr>
+                        <th>Geburtsdatum</th>
+                        <td>{{ userData.geburtsdatum }}</td>
+                    </tr>
+                    <tr>
+                        <th>Leaderboard-Punkte</th>
+                        <td>{{ userData.leaderboardPunkte }}</td>
+                    </tr>
+                    <tr>
+                        <th>SEP-Coins</th>
+                        <td>{{ userData.sepCoins }}</td>
+                    </tr>
+                </table>
+            </div>
 
+        </div>
     </div>
-  </div>
 </div>

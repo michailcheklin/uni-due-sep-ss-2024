@@ -2,11 +2,11 @@ import {Karte} from "./karte";
 
 export class Deck {
 
-  id: number | undefined;
-  name: String | undefined;
+  id: number = -1;
+  name: String = "";
   //cards: [card_id: number, count: number, max_count: number] | undefined;
   //cards: {[card_id: string]: number} | undefined;
-  cards: Karte[] | undefined;
+  karten: Karte[] = [];
 
   // [["1",5],["3",1],["7",2]]
   // {"1":5,"3":1,...}

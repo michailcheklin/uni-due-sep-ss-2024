@@ -31,8 +31,30 @@ public class FriendRequestController {
         return ResponseEntity.ok("Friend request sent successfully");
     }
     @GetMapping("/friendsList/getRequests/{userId}")
-    public ResponseEntity<Set<Benutzer>> getFriendRequests(@PathVariable Long userId) {
-        Set<Benutzer> requests = friendRequestService.getFriendRequests(userId);
+    public ResponseEntity<Set<Long>> getFriendRequests(@PathVariable Long userId) {
+        Set<Long> requests = friendRequestService.getFriendRequests1(userId);
         return ResponseEntity.ok(requests);
     }
+
+
+
+    @PostMapping("/declineRequest")
+    public ResponseEntity<String> declineFriendRequest(@RequestParam("receiverId") Long receiverId, @RequestParam("userId") Long userId) {
+        try {
+            friendRequestService.declineFriendRequest(receiverId, userId);
+            return ResponseEntity.ok("Friend request declined successfully.");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+
+
+
+
+
+
+
+
+
 }

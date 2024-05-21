@@ -6,7 +6,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/decks")
@@ -16,9 +15,9 @@ public class Deck_Controller {
     private Deck_Service deckService;
 
     @PostMapping(path = "/erstellen/{userId}", produces = "application/json", consumes = "application/json")
-    public ResponseEntity<Deck> erstelleDeck(@RequestBody Map<String, String> jsonbody, @PathVariable("userId") long userId) {
-        String name = jsonbody.get("name");
-        if( name != null) {
+    public ResponseEntity<Deck> erstelleDeck(@RequestParam String name, @PathVariable("userId") long userId) {
+
+        if(name != null) {
             Deck erstelltesDeck = deckService.erstelleDeck(name, userId);
             return ResponseEntity.status(HttpStatus.CREATED).body(erstelltesDeck);
         } else {
