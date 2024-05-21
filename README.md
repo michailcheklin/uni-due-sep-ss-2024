@@ -2,8 +2,6 @@
 
 Die aktuellste Version der Projektmappe ist unter folgendem Link zu finden: [Projektmappe](https://docs.google.com/document/d/109HpytbThrLukJO15OG2yhk_yxIXg7RPACCgMRIwTaI/edit?usp=sharing)
 
-# Frontend
-
 ## Run the whole project using Docker (using terminal commands)
 
 * Clone this repository using `git clone https://git.uni-due.de/sep/sommersemester_2024/gruppe-m-p/gruppe-m.git`.
@@ -28,6 +26,10 @@ Die aktuellste Version der Projektmappe ist unter folgendem Link zu finden: [Pro
 * In your browser, go to `localhost:4200` to use the application.
 
 # Andere Notizen:
+
+### Super Eingaben:
+* Passwort: peppapig
+* 2FA Code: 111111
 
 ### Endpunkte aus den Controllern für das Frontend
 
