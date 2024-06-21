@@ -1,0 +1,21 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-BackendApplication<Backend>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.example.backend.BackendApplication",
+            "projectName": "Backend",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        },
+        {
+            "type": "node-terminal",
+            "name": "Run Script: ng",
+            "request": "launch",
+            "command": "npm run ng serve",
+            "cwd": "${workspaceFolder}\\frontend"
+        }
+    ]
+}
