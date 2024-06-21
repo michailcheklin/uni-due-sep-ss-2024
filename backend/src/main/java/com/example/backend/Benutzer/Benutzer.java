@@ -1,5 +1,6 @@
 package com.example.backend.Benutzer;
 
+import com.example.backend.Lootboxen.UserInternalInfo;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
@@ -96,9 +97,13 @@ public class Benutzer implements Serializable{
         this.sepCoins = 500;
         this.isAdmin = isAdmin;
         this.onlineStatus = OnlineStatus.OFFLINE;
+        this.userInternalInfo = new UserInternalInfo(this);
     }
 
 
+    @Getter
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    private UserInternalInfo userInternalInfo;
 
     @Setter
     @Getter
