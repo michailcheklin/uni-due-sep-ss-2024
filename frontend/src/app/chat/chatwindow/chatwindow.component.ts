@@ -45,8 +45,8 @@ export class ChatwindowComponent {
 
   selectChat(chatId:String){
     this.selectedChat= chatId;
-    console.log("Vor intervall")
-    setInterval(() => console.log("Getting messsages for "+chatId), 1000);
+   // console.log("Vor intervall")
+   // setInterval(() => console.log("Getting messsages for "+chatId), 1000);
   }
 
   refreshChat(chatId: String){
