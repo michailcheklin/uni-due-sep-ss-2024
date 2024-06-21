@@ -40,10 +40,7 @@ export class ChatwindowComponent {
 
   ngOnInit() {
     this.uuid = this.cookies.get('UUID');
-    this.refreshChatList();
-    
-      
-      
+    this.refreshChatList();    
   }
 
   selectChat(chatId:String){

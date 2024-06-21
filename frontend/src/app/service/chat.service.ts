@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ChatRoom } from '../classes/chat';
 import { Messages } from '../classes/messages';
@@ -18,7 +18,7 @@ export class ChatService {
   }
 
   public sendMessage(chatRoomId: String, uuid: String, message: String){
-    return this.httpClient.post("http://"+ this.backend_url + "sendMessage/"+ chatRoomId + "?sessionId=" + uuid + "&message=" + message, {});
+    return this.httpClient.post<String>("http://"+ this.backend_url + "sendMessage/"+ chatRoomId + "?sessionId=" + uuid + "&message=" + message, {});
   }
 
   public fetchChatRoom(chatRoomId: String, uuid: String){
@@ -26,14 +26,14 @@ export class ChatService {
   }
 
   public createNewChat(chatName: String, uuid: String, participants: number[]){
-    return this.httpClient.post("http://"+ this.backend_url + "create/"+ chatName + "/" + uuid, {participants});
+    return this.httpClient.post<String>("http://"+ this.backend_url + "create/"+ chatName + "/" + uuid, participants, {});
   }
 
   public editMessage(messageId: String, uuid: String, newMessage: String){
-    return this.httpClient.post("http://"+ this.backend_url + "editMessage/" + messageId + "?sessionId=" + uuid + "&newMessage=" + newMessage , {}) ;
+    return this.httpClient.post<String>("http://"+ this.backend_url + "editMessage/" + messageId + "?sessionId=" + uuid + "&newMessage=" + newMessage , {}) ;
   }
 
   public deleteMessage(messageId: String, uuid: String){
-    return this.httpClient.post("http://"+ this.backend_url + "deleteMessage/" + messageId + "&sessionId=" + uuid, {});
+    return this.httpClient.post<String>("http://"+ this.backend_url + "deleteMessage/" + messageId + "?sessionId=" + uuid, {});
   }
 }
