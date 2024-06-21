@@ -10,6 +10,8 @@ export class User {
   sepCoins: number;
   isAdmin: boolean;
   profilBildPfad: string;
+  onlineStatus: string | undefined;
+  leaderboardplatz: number | undefined
 
   constructor(id: string, nickname: string) {
     this.id = id;

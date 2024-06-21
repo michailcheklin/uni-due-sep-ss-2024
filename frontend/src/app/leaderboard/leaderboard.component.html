@@ -1,0 +1,33 @@
+<div class="element-body">
+  <div class="leaderboard-header">Leaderboard</div>
+
+  <div class="element-container">
+    <div class="element-sub-container">
+      <form>
+        <input #searchbox type="search" id="search-box" placeholder="Nach Benutzer suchen..." (input)="onSearchInput($event)">
+      </form>
+    </div>
+  </div>
+
+  <div class="element-container">
+    <div class="horizontal-grid-container">
+      <div *ngFor="let item of displayitems" class="element-sub-container">
+        <div class="vertical-grid-container">
+          <p>{{item[0]}}</p>
+          <p>{{item[1]}}</p>
+          <p>{{item[2]}}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="element-container">
+    <div class="element-sub-container">
+      <button #zurueckblaetternButton id="zurueckblaettern-button" (click)="umblaettern('zurück')">◀</button>
+      <div #angezeigtePlaetzeLabel id="angezeigte-plaetze">Plätze 1-10</div>
+      <button #vorblaetternButton id="vorblaettern-button" (click)="umblaettern('vor')">▶</button>
+    </div>
+  </div>
+
+
+</div>

@@ -1,5 +1,6 @@
 package com.example.backend.GenericWebSocket;
 
+import lombok.Getter;
 import com.example.backend.Benutzer.Benutzer;
 import com.example.backend.Benutzer.Benutzer_Service;
 import com.example.backend.Decks.Deck_Service;
@@ -16,7 +17,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class GSocketService {
 
-    public final BiMap<Long, String> userIdToSessionId = HashBiMap.create();
+    @Getter
+    private final BiMap<Long, String> userIdToSessionId = HashBiMap.create();
+
 
     GSocketHandler gSocketHandler;
 

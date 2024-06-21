@@ -85,5 +85,43 @@ public class Benutzer_Controller {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
         }
     }
+
+    @PostMapping(path = "/setze-benutzeronlinestatus/{id}", produces = "application/json", consumes = "application/json")
+    public ResponseEntity<?> setzeBenutzerOnlineStatus(@RequestParam String neuerStatus, @PathVariable("id") long id) {
+        try {
+            OnlineStatus onlineStatus = OnlineStatus.parse(neuerStatus);
+            this.benutzerService.setzeBenutzerOnlineStatus(onlineStatus, id);
+            System.out.println("Onlinestatus wurde geändert: " + onlineStatus + " bei User ID: " + id);
+            return ResponseEntity.ok("");
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
+    }
+
+    @PostMapping(path="/gebe-leaderboard-punkte/", produces = "application/json", consumes = "application/json")
+    public ResponseEntity<?> gebeLeaderboardpunkte(@RequestBody BelohnungsAnfrageObjekt belohnungsAnfrageObjekt){
+        try {
+            long empfaengerId = belohnungsAnfrageObjekt.getEmpfaengerId();
+            int hoeheDerBelohnung = belohnungsAnfrageObjekt.getHoeheDerBelohnung();
+
+            this.benutzerService.gebeLeaderboardpunkte(empfaengerId, hoeheDerBelohnung);
+            return ResponseEntity.status(HttpStatus.CREATED).body("Belohnung erfolgreich vergeben");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
+    }
+
+    @PostMapping(path="/gebe-sepcoins/", produces = "application/json", consumes = "application/json")
+    public ResponseEntity<?> gebeSEPCoins(@RequestBody BelohnungsAnfrageObjekt belohnungsAnfrageObjekt){
+        try {
+            long empfaengerId = belohnungsAnfrageObjekt.getEmpfaengerId();
+            int hoeheDerBelohnung = belohnungsAnfrageObjekt.getHoeheDerBelohnung();
+
+            this.benutzerService.gebeSEPCoins(empfaengerId, hoeheDerBelohnung);
+            return ResponseEntity.status(HttpStatus.CREATED).body("Belohnung erfolgreich vergeben");
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
+    }
 }
 

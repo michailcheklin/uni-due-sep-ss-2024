@@ -4,5 +4,7 @@ public enum GSocketMessageType {
     DUELL_REQUEST,
     DUELL_ACCEPT,
     DUELL_REJECT,
-    HELLO
+    HELLO,
+    USER_ONLINE,
+    USER_OFFLINE,
 }

@@ -1,6 +1,8 @@
 package com.example.backend.GenericWebSocket;
 
 
+import com.example.backend.Benutzer.Benutzer_Service;
+import com.example.backend.Benutzer.OnlineStatus;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.NonNull;
@@ -19,6 +21,9 @@ public class GSocketHandler extends TextWebSocketHandler {
     private final Map<String, WebSocketSession> idToActiveSession = new HashMap<>();
 
     private final GSocketService gSocketService;
+
+    @Autowired
+    private Benutzer_Service benutzerService;
 
     @Autowired
     public GSocketHandler(GSocketService gSocketService) {
@@ -43,6 +48,9 @@ public class GSocketHandler extends TextWebSocketHandler {
                 break;
             case HELLO:
                 gSocketService.onHello(session.getId(), gmsg.content);
+                long userID = this.gSocketService.getUserIdToSessionId().inverse().get(session.getId());
+                this.benutzerService.findeBenutzerById(userID).setOnlineStatus(OnlineStatus.ONLINE);
+                broadcastMessage(new GSocketMessage(GSocketMessageType.USER_ONLINE, String.valueOf(userID)));
                 break;
             default:
                 System.out.println("Unknown message type: " + gmsg.type);
@@ -58,11 +66,14 @@ public class GSocketHandler extends TextWebSocketHandler {
     @Override
     public void afterConnectionClosed(WebSocketSession session, @NonNull CloseStatus closeStatus) throws Exception {
         System.out.println("Disconnected on session " + session.getId() + " with close status " + closeStatus);
+        long userID = this.gSocketService.getUserIdToSessionId().inverse().get(session.getId());
+        this.benutzerService.setzeBenutzerOnlineStatus(OnlineStatus.OFFLINE, userID);
         try {
             idToActiveSession.remove(session.getId()).close();
         } catch (Exception e) {
             System.out.println("Exception while removing session " + session.getId());
         }
+        broadcastMessage(new GSocketMessage(GSocketMessageType.USER_OFFLINE, String.valueOf(userID)));
         super.afterConnectionClosed(session, closeStatus);
     }
 
@@ -100,6 +111,12 @@ public class GSocketHandler extends TextWebSocketHandler {
             } catch (IOException e) {
                 System.out.println("Exception while sending DuellMessage to session " + session.getId() + "\n" + e);
             }
+        }
+    }
+
+    public void broadcastMessage(GSocketMessage message) {
+        for (WebSocketSession session : idToActiveSession.values()) {
+            sendMessage(session, message);
         }
     }
 }

@@ -1,11 +1,11 @@
-import { Component } from '@angular/core';
-import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
-import { LoginService } from './../service/login.service';
-import { Router } from '@angular/router';
-import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
-import { CookieService } from 'ngx-cookie-service';
-
+import {Component} from '@angular/core';
+import {Router, RouterLink, RouterLinkActive, RouterOutlet} from '@angular/router';
+import {LoginService} from './../service/login.service';
+import {FormsModule} from '@angular/forms';
+import {CommonModule} from '@angular/common';
+import {CookieService} from 'ngx-cookie-service';
+import {UserService} from "../service/user.service";
+import {UserOnlineStatusMessageType} from "../classes/user-online-status-message";
 
 
 @Component(
@@ -27,7 +27,8 @@ export class LoginComponent
   errorMessage: string;
   show2FA: boolean;
 
-  constructor(private loginService: LoginService, private router: Router, private biscuits:CookieService)
+  constructor(private loginService: LoginService, private router: Router, private biscuits:CookieService,
+              private userService:UserService)
   {
     this.username = '';
     this.password = '';
@@ -36,7 +37,7 @@ export class LoginComponent
     this.errorMessage = '';
     this.show2FA = false;
   }
-  
+
   loginCheck(username: string, password: string)
   {
     this.loginService.loginCheck_S(username, password).subscribe(
@@ -55,7 +56,7 @@ export class LoginComponent
       }
     );
   }
-  
+
   verify2FA(verificationCode: string) {
     this.loginService.verify2FA_S(this.uid, verificationCode).subscribe(
       response =>
@@ -65,6 +66,7 @@ export class LoginComponent
             this.biscuits.set("UUID", this.uid.toString(), undefined, "/");
             console.log("user in");
             this.router.navigate(['/friends']);
+            this.userService.setOnlineStatus(this.uid, UserOnlineStatusMessageType.EINGELOGGT).subscribe();
           }
           else
           {

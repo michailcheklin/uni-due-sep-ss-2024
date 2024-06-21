@@ -1,8 +1,24 @@
 package com.example.backend.Benutzer;
 
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.collect.BiMap;
+import com.google.common.collect.HashBiMap;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.socket.TextMessage;
+import org.springframework.web.socket.WebSocketSession;
+
+import java.io.IOException;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.List;
 
@@ -10,10 +26,75 @@ import java.util.List;
 @Service
 public class Benutzer_Service {
 
+    private final BiMap<Long, String> userIDtoSessionID = HashBiMap.create();
+
+    BenutzerOnlineStatusMessageHandler messageHandler;
+
     @Autowired
     private Benutzer_Repository benutzerRepository;
 
-        public Benutzer registriereBenutzer(Benutzer benutzer) {
+    @Autowired
+    public Benutzer_Service(@Lazy @Qualifier("messageHandlerBenutzerOnlineStatus") BenutzerOnlineStatusMessageHandler messageHandler){
+        this.messageHandler = messageHandler;
+    }
+
+    public void handleBenutzerOnlineStatusMessage(BenutzerOnlineMessage msg, WebSocketSession session)
+            throws NoSuchElementException, JsonProcessingException{
+
+        /*
+        * Versuche Nachrichtentyp zuzuordnen
+        * */
+        JsonNode root = new ObjectMapper().readTree("{}");
+        try {
+            root = new ObjectMapper().readTree(msg.content);
+        } catch (JsonProcessingException e) {
+            System.out.println(e.getMessage());
+            try {
+                session.sendMessage(new TextMessage("Ungültiger JSON-Content: \n" + msg.content));
+            } catch (IOException e1) {
+                System.out.println("Error Sending Error");
+                System.out.println(e1.getMessage());
+            }
+            System.out.println("Error Processing JSON:" + msg.content);
+            return;
+        }
+
+        /*
+        * Mache Aktionen basierend auf den Nachrichtentypen
+        * */
+        switch(msg.type){
+            case EINGELOGGT -> {
+                System.out.println("Jemand hat sich eingeloggt: " + msg.content);
+
+                long userID = Long.valueOf(msg.content);
+                String sessionID = session.getId();
+
+                Benutzer benutzer = this.benutzerRepository.findById(userID);
+                benutzer.setOnlineStatus(OnlineStatus.ONLINE);
+                this.benutzerRepository.save(benutzer);
+
+                this.userIDtoSessionID.put(userID, sessionID);
+            }
+            case AUSGELOGGT -> {
+                System.out.println("Jemand hat sich augeloggt: " + msg.content);
+                this.userIDtoSessionID.remove(Long.valueOf(msg.content), session.getId());
+            }
+            case DUELL_BEIGETRETEN -> {
+                System.out.println("Jemand ist einem Duell beigetreten: " + msg.content);
+            }
+            case DUELL_VERLASSEN -> {
+                System.out.println("Jemand hat ein Duell verlassen: " + msg.content);
+            }
+        }
+
+
+    }
+
+    private void onLogin(){
+
+    }
+
+    public Benutzer registriereBenutzer(Benutzer benutzer) {
             Benutzer existierenderBenutzer = benutzerRepository.findByBenutzername(benutzer.getBenutzername());
             if (existierenderBenutzer != null) {
                 throw new RuntimeException("Benutzername bereits vergeben");
@@ -56,5 +137,31 @@ public class Benutzer_Service {
         catch (RuntimeException e) {
             throw new RuntimeException("Benutzer nicht gefunden");
         }
+    }
+
+    public void gebeLeaderboardpunkte(long id, int leaderboardpunktbelohnung) {
+        try{
+            Benutzer benutzer = benutzerRepository.findById(id);
+            benutzer.setLeaderboardPunkte(Math.max(0, benutzer.getLeaderboardPunkte() + leaderboardpunktbelohnung));
+            benutzerRepository.save(benutzer);
+        } catch (RuntimeException e) {
+            throw new RuntimeException("Benutzer nicht gefunden");
+        }
+    }
+
+    public void gebeSEPCoins(long id, int sepCoinBelohnung) {
+        try{
+            Benutzer benutzer = benutzerRepository.findById(id);
+            benutzer.setSepCoins(benutzer.getSepCoins() + sepCoinBelohnung);
+            benutzerRepository.save(benutzer);
+        } catch (RuntimeException e) {
+            throw new RuntimeException("Benutzer nicht gefunden");
+        }
+    }
+
+    public void setzeBenutzerOnlineStatus(OnlineStatus neuerStatus, long id) {
+        Benutzer benutzer = this.benutzerRepository.findById(id);
+        benutzer.setOnlineStatus(neuerStatus);
+        benutzerRepository.save(benutzer);
     }
 }

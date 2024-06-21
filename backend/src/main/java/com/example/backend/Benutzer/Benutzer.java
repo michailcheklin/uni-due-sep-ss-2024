@@ -1,52 +1,77 @@
 package com.example.backend.Benutzer;
 
-import com.example.backend.Decks.Deck;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 
 @Entity
-public class Benutzer {
+public class Benutzer implements Serializable{
+
     @Id
+    @Setter
+    @Getter
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Setter
+    @Getter
     @Column(nullable = false, unique = true)
     private String benutzername;
 
+    @Setter
+    @Getter
     @Column(nullable = false)
     private String vorname;
 
+    @Setter
+    @Getter
     @Column(nullable = false)
     private String nachname;
 
+    @Setter
+    @Getter
     @Column(nullable = false, unique = true)
     private String email;
 
+    @Setter
+    @Getter
     @Column(nullable = false)
     private LocalDate geburtsdatum;
 
+    @Setter
+    @Getter
     @Column(nullable = false)
     private String passwort;
 
+    @Setter
+    @Getter
     @Column(nullable = false)
     private int leaderboardPunkte;
 
+    @Setter
+    @Getter
     @Column(nullable = false)
     private int sepCoins;
 
+    @Setter
     @Column(nullable = false)
     private boolean isAdmin;
 
+    @Setter
+    @Getter
     @Column(nullable = false)
     private int verificationCode;
 
+    @Setter
+    @Getter
     private String profilBildPfad;
 
     private boolean isFriendListPrivate = false;
@@ -63,87 +88,21 @@ public class Benutzer {
         this.leaderboardPunkte = 0;
         this.sepCoins = 500;
         this.isAdmin = isAdmin;
+        this.onlineStatus = OnlineStatus.OFFLINE;
     }
 
 
-    public Long getId() {
-        return id;
-    }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getBenutzername() {
-        return benutzername;
-    }
-
-    public void setBenutzername(String benutzername) {
-        this.benutzername = benutzername;
-    }
-
-    public String getVorname() {
-        return vorname;
-    }
-
-    public void setVorname(String vorname) {
-        this.vorname = vorname;
-    }
-
-    public String getNachname() {
-        return nachname;
-    }
-
-    public void setNachname(String nachname) {
-        this.nachname = nachname;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public LocalDate getGeburtsdatum() {
-        return geburtsdatum;
-    }
-
-    public void setGeburtsdatum(LocalDate geburtsdatum) {
-        this.geburtsdatum = geburtsdatum;
-    }
-
-    public String getPasswort() {
-        return passwort;
-    }
-
-    public void setPasswort(String passwort) {
-        this.passwort = passwort;
-    }
-
-    public int getLeaderboardPunkte() {
-        return leaderboardPunkte;
-    }
-
-    public void setLeaderboardPunkte(int leaderboardPunkte) {
-        this.leaderboardPunkte = leaderboardPunkte;
-    }
-
-    public int getSepCoins() {
-        return sepCoins;
-    }
-
-    public void setSepCoins(int sepCoins) {
-        this.sepCoins = sepCoins;
-    }
+    @Setter
+    @Getter
+    @Enumerated(EnumType.STRING)
+    private OnlineStatus onlineStatus ;
 
     public boolean getIsAdmin() {return isAdmin; }
 
-    public void setIsAdmin(boolean isAdmin) {this.isAdmin = isAdmin; }
 
-
-
+    @Setter
+    @Getter
     @ManyToMany
     @JoinTable(name = "user_friends", joinColumns = @JoinColumn(name = "friend_id"), inverseJoinColumns = @JoinColumn(name = "user_id"))
     @JsonIgnore
@@ -155,6 +114,8 @@ public class Benutzer {
     @JsonBackReference
     private Set<Benutzer> friends = new HashSet<>();
 
+    @Setter
+    @Getter
     @ManyToMany
     @JoinTable(
             name = "friend_requests",
@@ -162,53 +123,16 @@ public class Benutzer {
             inverseJoinColumns = @JoinColumn(name = "receiver_id")
     )
 
-             @JsonIgnore
+    @JsonIgnore
     private Set<Benutzer> sentFriendRequests = new HashSet<>();
 
+    @Setter
+    @Getter
     @ManyToMany(mappedBy = "sentFriendRequests")
     @JsonBackReference
-             @JsonIgnore
+    @JsonIgnore
     private Set<Benutzer> receivedFriendRequests = new HashSet<>();
 
-    public Set<Benutzer> getFriendList() {
-        return friendList;
-    }
-
-    public void setFriendList(Set<Benutzer> friendList) {
-        this.friendList = friendList;
-    }
-
-    public int getVerificationCode() {
-        return verificationCode;
-    }
-
-    public void setVerificationCode(int verificationCode) {
-        this.verificationCode = verificationCode;
-    }
-
-    public Set<Benutzer> getReceivedFriendRequests() {
-        return receivedFriendRequests;
-    }
-
-    public void setReceivedFriendRequests(Set<Benutzer> receivedFriendRequests) {
-        this.receivedFriendRequests = receivedFriendRequests;
-    }
-
-    public Set<Benutzer> getSentFriendRequests() {
-        return sentFriendRequests;
-    }
-
-    public void setSentFriendRequests(Set<Benutzer> sentFriendRequests) {
-        this.sentFriendRequests = sentFriendRequests;
-    }
-
-    public String getProfilBildPfad() {
-        return profilBildPfad;
-    }
-
-    public void setProfilBildPfad(String profilBildPfad) {
-        this.profilBildPfad = profilBildPfad;
-    }
     public boolean isFriendListPrivate() {
         return isFriendListPrivate;
     }
@@ -216,4 +140,5 @@ public class Benutzer {
     public void setFriendListPrivate(boolean friendListPrivate) {
         isFriendListPrivate = friendListPrivate;
     }
+
 }

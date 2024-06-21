@@ -1,6 +1,5 @@
 import {NgModule} from '@angular/core';
 import {RouterModule, Routes} from '@angular/router';
-import {LoginComponent} from './login/login.component';
 import {SignUpComponent} from './sign-up/sign-up.component';
 import {FriendsListComponent} from "./friends-list/friends-list.component";
 import {DeckComponent} from './deck/deck.component';
@@ -9,6 +8,8 @@ import {ProfileComponent} from "./profile/profile.component";
 import {DuellComponent} from "./duell/duell.component";
 import { LootboxenComponent } from './lootboxen/lootboxen.component';
 import { ChatComponent } from './chat/chat.component';
+import { LoginComponent } from './login/login.component';
+import {LeaderboardComponent} from "./leaderboard/leaderboard.component";
 
 export const routes: Routes = [
   {path: '', component: LoginComponent},
@@ -21,7 +22,8 @@ export const routes: Routes = [
   {path: 'profile', component: ProfileComponent},
   {path: 'duell', component: DuellComponent},
   {path: 'lootboxen', component: LootboxenComponent},
-  {path: 'chats', component: ChatComponent}
+  {path: 'chats', component: ChatComponent},
+  {path: 'leaderboard', component: LeaderboardComponent}
 ];
 
 @NgModule({
