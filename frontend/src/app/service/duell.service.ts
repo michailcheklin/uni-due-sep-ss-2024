@@ -39,6 +39,10 @@ export class DuellService {
     return this.connection$
   }
 
+  public disconnect(): void {
+    
+  }
+
   public sendMessage(msg: DuellMessage) {
     this.webSocketSubject.next(msg);
   }

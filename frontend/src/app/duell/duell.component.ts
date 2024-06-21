@@ -31,6 +31,8 @@ export class DuellComponent implements OnInit {
   sacrificedCards: number[] = [];
   timer: number = 120;
   timeInterval;
+  cardDrawn: boolean = false;
+  cardPlayed: boolean = false;
 
   constructor(private duellService: DuellService, private cookies: CookieService, public dialog: MatDialog, private deckService: DeckServiceService) {
     this.duellService.connect().subscribe(msg => this.handleMessage(<DuellMessage>msg));
@@ -106,20 +108,26 @@ export class DuellComponent implements OnInit {
 
   playCard(cardID: number) {
     if (!this.isMyTurn()) return;
+    if (this.ownCards.length > 4) return;
+    if (this.cardPlayed) return;
     let cardIndex = this.cardsOnHand.findIndex(card => card.karteID == cardID);
     let card = this.cardsOnHand[cardIndex];
     console.log(card)
-    if (Karte.calculateRarity(card.seltenheit) > this.cardsSacrificed + 1) {
+    if (Karte.calculateRarity(card.seltenheit) > this.cardsSacrificed && card.seltenheit.toLowerCase() != "normal") {
       console.log("Es wurden zu wenig Karten für diese Seltenheitsstufe geopfert")
       return;
     }
     this.sendMessage(DuellMessageType.PLAY_CARD, {"cardID": cardID, "sacrificedCards": this.sacrificedCards});
     this.ownCards.push(card);
     this.cardsOnHand.splice(cardIndex, 1);
+    this.cardPlayed = true;
   }
 
   drawCard() {
+    if (!this.isMyTurn()) return;
+    if (this.cardDrawn) return;
     this.sendMessage(DuellMessageType.DRAW_CARD, "");
+    this.cardDrawn = true;
   }
 
   attackCard(cardID: number) {
@@ -128,6 +136,7 @@ export class DuellComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       console.log(result);
       this.sendMessage(DuellMessageType.ATTACK_CARD, {"attackID": Number(result), "cardID": cardID})
+      this.endTurn()
     })
   }
 
@@ -138,6 +147,7 @@ export class DuellComponent implements OnInit {
       console.log(result);
       this.sendMessage(DuellMessageType.ATTACK_PLAYER, {"cardID": Number(result)})
       this.enemyHP -= this.ownCards.find(card => card.karteID == result)?.angriffspunkte ?? 0;
+      this.endTurn()
     })
   }
 
@@ -162,10 +172,22 @@ export class DuellComponent implements OnInit {
     if (!this.isMyTurn()) return;
     this.cardsSacrificed = 0;
     this.timer = 120;
+    this.cardDrawn = false;
+    this.cardPlayed = false;
+    this.sacrificedCards = [];
     this.sendMessage(DuellMessageType.END_TURN, {"player": this.uuid, "duellID": this.duellID})
   }
 
+  endDuel() {
+    if (this.timeInterval) {
+      clearInterval(this.timeInterval);
+    }
+    this.sendMessage(DuellMessageType.ENDDUEL, { player: this.uuid, duellID: this.duellID });
+    this.duellService.disconnect();
+  }
+
   forfeit() {
+    this.endDuel()
     this.sendMessage(DuellMessageType.FORFEIT, "")
   }
 

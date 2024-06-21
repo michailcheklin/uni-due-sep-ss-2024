@@ -1,5 +1,19 @@
 package com.example.backend.Duell;
 
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.NoSuchElementException;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.socket.TextMessage;
+import org.springframework.web.socket.WebSocketSession;
+
 import com.example.backend.Benutzer.Benutzer_Repository;
 import com.example.backend.Benutzer.Benutzer_Service;
 import com.example.backend.GenericWebSocket.GSocketMessage;
@@ -13,19 +27,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.context.annotation.Lazy;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.socket.TextMessage;
-import org.springframework.web.socket.WebSocketSession;
-
-import java.io.IOException;
-import java.util.Arrays;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.NoSuchElementException;
 
 @Service
 public class DuellService {
@@ -305,7 +306,7 @@ public class DuellService {
                 sendToPlayer(duell, new DuellMessage(DuellMessageType.DBG, "Spielfeld voll"));
             }
             if (karte.getSeltenheit() != Seltenheit.NORMAL) {
-                int requiredSacrifices = (karte.getSeltenheit() == Seltenheit.SELTEN) ? 1 : 2;
+                int requiredSacrifices = (karte.getSeltenheit() == Seltenheit.SELTEN) ? 2 : 3;
 
                 if (sacrificeKartenList.size() != requiredSacrifices) {
                     sendToPlayer(duell, new DuellMessage(DuellMessageType.DBG, "Ungültige Anzahl an zu opfernden Karten " + Arrays.toString(sacrificeKarten)));

@@ -5,7 +5,7 @@
   
   @for(chat of chatlist; track chat.chatRoomId){
       <div class="element-sub-container friend-entry">
-          <div class="friend-header">
+          <div class="button-div" (click)="selectChat(chat.chatRoomId)">
               {{chat.chatName}}      
           </div>
         </div>
@@ -14,13 +14,15 @@
 </div>
 <div class="block">
 <div class="element-sub-containerC">
-  @for(message of messages; track message.chatRoomId){
+  @for(message of messages; track message.messageId){
     <div>
       {{message.senderId}}:{{message.message}}
     </div>
     <div>
-      <button (click)="editMessage()">✏️</button>
-      <button (click)="deleteMessage()">🗑️</button>
+      @if(message.read ===false){
+      <button (click)="editMessage(message.messageId)">✏️</button>
+      <button (click)="deleteMessage(message.messageId)">🗑️</button>
+      }
     </div>
     
   }
@@ -30,13 +32,10 @@
 <div class="element-sub-containerC">
   <div>
     <label for="text">Message Text: </label>
-    <input type="text" name="text" [(ngModel)]="text" />
+    <input type="text" name="text" [(ngModel)]="newMessage" />
   </div>
   
-  <button (click)="sendMessage()"
-    
-    [disabled]="text.trim().length == 0 || sender.trim().length == 0"
-  >
+  <button (click)="sendMessage()" [disabled]="newMessage.trim().length == 0 || sender.trim().length == 0">
     Send message
   </button>
 </div>
