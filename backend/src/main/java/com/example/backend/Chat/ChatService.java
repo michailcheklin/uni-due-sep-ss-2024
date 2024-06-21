@@ -127,9 +127,9 @@ public class ChatService {
 
     public boolean createChatRoom(String chatName, int[] participants, String sessionId) {
         var accId = sessionRepository.findSessionsBySessionID(sessionId).getAccID();
-        //  if (!Benutzer_Repository.existsById(accId)) {
-         //   return false;
-       // }
+         if (!userRepository.existsById(accId)) {
+            return false;
+        }
         for (int participant : participants) {
             if (!userRepository.existsById((long) participant)) return false;
         }
