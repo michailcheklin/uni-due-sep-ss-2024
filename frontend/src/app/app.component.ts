@@ -41,7 +41,7 @@ export class AppComponent implements OnInit{
     console.log(`Benutzer mit ID ${this.uuid} loggte sich aus`);
     debugger;
 
-    this.cookies.delete("UUID");
+    
   }
 
 
