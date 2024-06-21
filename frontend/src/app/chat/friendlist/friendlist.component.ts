@@ -16,7 +16,7 @@ import { ChatRoom } from '../../classes/chat';
 })
 export class FriendlistComponent implements OnInit {
 [x: string]: any;
-  friendsList: User[]=[new User("1", "kot"),new User("2", "kot2"),new User("3", "kot3"),new User("4", "kot4")];
+  friendsList: User[]=[new User("1", "friend"),new User("2", "friend2"),new User("3", "friend3"),new User("4", "friend4")];
   uuid: string="";
   id: string="";
   chat: ChatRoom;
