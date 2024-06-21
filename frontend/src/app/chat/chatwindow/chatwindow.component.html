@@ -5,7 +5,7 @@
   
   @for(chat of chatlist; track chat.chatRoomId){
       <div class="element-sub-container friend-entry">
-          <div class="button-div" (click)="selectChat(chat.chatRoomId)">
+          <div class="button-div" (click)="refreshChat(chat.chatRoomId)">
               {{chat.chatName}}      
           </div>
         </div>

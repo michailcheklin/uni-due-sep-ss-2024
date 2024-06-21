@@ -43,11 +43,11 @@ export class ChatwindowComponent {
     this.refreshChatList();    
   }
 
-  selectChat(chatId:String){
-    this.selectedChat= chatId;
-   // console.log("Vor intervall")
-   // setInterval(() => console.log("Getting messsages for "+chatId), 1000);
-  }
+    //selectChat(chatId:String){
+    // this.selectedChat= chatId;
+    // console.log("Vor intervall")
+    // setInterval(() => console.log("Getting messsages for "+chatId), 1000);
+    // }
 
   refreshChat(chatId: String){
     
