@@ -1,7 +1,10 @@
 package com.example.backend.Benutzer;
 
+import com.example.backend.Lootboxen.UserInternalInfo;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,9 +16,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.List;
 
-
 @Entity
-public class Benutzer implements Serializable{
+public class Benutzer implements Serializable {
 
     @Id
     @Setter
@@ -82,10 +84,12 @@ public class Benutzer implements Serializable{
     @Setter
     @ElementCollection
     private List<Integer> chatlist;
+
     public Benutzer() {
     }
 
-    public Benutzer(String benutzername, String vorname, String nachname, String email, LocalDate geburtsdatum, String passwort, boolean isAdmin, String profilBildPfad) {
+    public Benutzer(String benutzername, String vorname, String nachname, String email, LocalDate geburtsdatum,
+            String passwort, boolean isAdmin, String profilBildPfad) {
         this.benutzername = benutzername;
         this.vorname = vorname;
         this.nachname = nachname;
@@ -96,17 +100,22 @@ public class Benutzer implements Serializable{
         this.sepCoins = 500;
         this.isAdmin = isAdmin;
         this.onlineStatus = OnlineStatus.OFFLINE;
+        this.userInternalInfo = new UserInternalInfo(this);
     }
 
-
+    @Getter
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    @JsonManagedReference
+    private UserInternalInfo userInternalInfo;
 
     @Setter
     @Getter
     @Enumerated(EnumType.STRING)
-    private OnlineStatus onlineStatus ;
+    private OnlineStatus onlineStatus;
 
-    public boolean getIsAdmin() {return isAdmin; }
-
+    public boolean getIsAdmin() {
+        return isAdmin;
+    }
 
     @Setter
     @Getter
@@ -115,8 +124,6 @@ public class Benutzer implements Serializable{
     @JsonIgnore
     private Set<Benutzer> friendList = new HashSet<>();
 
-
-
     @ManyToMany(mappedBy = "friendList")
     @JsonBackReference
     private Set<Benutzer> friends = new HashSet<>();
@@ -124,11 +131,7 @@ public class Benutzer implements Serializable{
     @Setter
     @Getter
     @ManyToMany
-    @JoinTable(
-            name = "friend_requests",
-            joinColumns = @JoinColumn(name = "sender_id"),
-            inverseJoinColumns = @JoinColumn(name = "receiver_id")
-    )
+    @JoinTable(name = "friend_requests", joinColumns = @JoinColumn(name = "sender_id"), inverseJoinColumns = @JoinColumn(name = "receiver_id"))
 
     @JsonIgnore
     private Set<Benutzer> sentFriendRequests = new HashSet<>();

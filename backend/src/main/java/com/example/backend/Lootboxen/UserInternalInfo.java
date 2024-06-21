@@ -5,19 +5,19 @@ import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 import com.example.backend.karten.Karte;
-
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.example.backend.Benutzer.Benutzer;
-
-
 
 @Entity
 public class UserInternalInfo {
-    
+
     @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long userId;
 
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "user_id", referencedColumnName = "id")
+    @JsonBackReference
     private Benutzer user;
 
     private int bronzeBoxes;
@@ -26,7 +26,9 @@ public class UserInternalInfo {
 
     @ManyToMany(cascade = CascadeType.ALL)
     private List<Karte> collectedCards = new ArrayList<>();
-    public UserInternalInfo() {}
+
+    public UserInternalInfo() {
+    }
 
     public UserInternalInfo(Benutzer user) {
         this.user = user;
