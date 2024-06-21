@@ -82,14 +82,14 @@ public class Benutzer implements Serializable {
 
     @Getter
     @Setter
-    @ElementCollection
-    private List<Integer> chatlist;
+
+    private int[] chatList;
 
     public Benutzer() {
     }
 
     public Benutzer(String benutzername, String vorname, String nachname, String email, LocalDate geburtsdatum,
-            String passwort, boolean isAdmin, String profilBildPfad) {
+                    String passwort, boolean isAdmin, String profilBildPfad) {
         this.benutzername = benutzername;
         this.vorname = vorname;
         this.nachname = nachname;
@@ -152,10 +152,10 @@ public class Benutzer implements Serializable {
     }
 
     public int[] getChatList() {
-        return this.chatlist.stream().mapToInt(i -> i).toArray();
+        return chatList;
     }
 
-    public void setChatList(int[] updatedChatList) {
-        this.chatlist = Arrays.stream(updatedChatList).boxed().toList();
+    public void setChatList(int[] chatList) {
+        this.chatList = chatList;
     }
 }

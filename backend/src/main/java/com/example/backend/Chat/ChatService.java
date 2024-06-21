@@ -124,51 +124,45 @@ public class ChatService {
         messageRepository.deleteById(messageId);
         return true;
     }
-
     public boolean createChatRoom(String chatName, int[] participants, String sessionId) {
+
         var accId = sessionRepository.findSessionsBySessionID(sessionId).getAccID();
-         if (!userRepository.existsById(accId)) {
+        if (!userRepository.existsById(accId)){
             return false;
         }
-        for (int participant : participants) {
-            if (!userRepository.existsById((long) participant)) return false;
+        for (int i = 0; i < participants.length; i++) {
+            if (!userRepository.existsById((long) participants[i])) return false;
         }
-
         ChatRoom chatRoom = new ChatRoom();
-        int creatorId = accId.intValue();
+        //sessionRepository.findSessionsBySessionID(sessionId).getAccID().intValue();
+        int creatorId = sessionRepository.findSessionsBySessionID(sessionId).getAccID().intValue();;
         boolean addCreator = true;
-        for (int participant : participants) {
-            if (participant == creatorId) {
-                addCreator = false;
-                break;
-            }
+        for (int i = 0; i < participants.length; i++) {
+            if(participants[i] == creatorId) addCreator = false;
         }
-
-        int[] participantsList = addCreator ? new int[participants.length + 1] : new int[participants.length];
-        System.arraycopy(participants, 0, participantsList, 0, participants.length);
-        if (addCreator) participantsList[participants.length] = creatorId;
+        int[] participantsList = addCreator?new int [participants.length+1]:new int[participants.length];
+        for(int i = 0; i < participants.length; i++){
+            participantsList[i] = participants[i];
+        }
+        if(addCreator) participantsList[participants.length] = creatorId;
 
         chatRoom.setChatName(chatName);
         chatRoom.setParticipantList(participantsList);
         chatRoomRepository.save(chatRoom);
 
-        for (int participantId : participantsList) {
-            Optional<Benutzer> user = Optional.ofNullable(userRepository.findById((long) participantId));
-            if (user.isPresent()) {
-                Benutzer benutzer = user.get();
-                int[] chatList = Optional.ofNullable(benutzer.getChatList()).orElse(new int[0]);
-                int[] updatedChatList = new int[chatList.length + 1];
-                System.arraycopy(chatList, 0, updatedChatList, 0, chatList.length);
-                updatedChatList[chatList.length] = chatRoom.getChatRoomId().intValue();
-                benutzer.setChatList(updatedChatList);
-                userRepository.save(benutzer);
-            } else {
-                // Handle the case where the user is not found
-                return false;
+        for (int i = 0; i < participantsList.length; i++){
+            Optional<Benutzer> user = Optional.ofNullable(userRepository.findById((long) participantsList[i]));
+            int[] chatList = Optional.ofNullable(user.get().getChatList()).orElse( new int[0]);
+            int[] updatedChatList = new int[chatList.length+1];
+
+            for (int j = 0; j < chatList.length; j++){
+                updatedChatList[j] = chatList[j];
             }
+            updatedChatList[chatList.length] = chatRoom.getChatRoomId().intValue();
+            user.get().setChatList(updatedChatList);
+            userRepository.save(user.get());
         }
         return true;
     }
-
-}
+   }
 
