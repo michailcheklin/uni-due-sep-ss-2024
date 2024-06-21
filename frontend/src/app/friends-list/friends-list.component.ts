@@ -89,13 +89,6 @@ export class FriendsListComponent implements OnInit {
 
     }
 
-    duelFriend(friendId: string | undefined) {
-        if (!friendId) {
-            return;
-        }
-        this.friendsService.initiateDuel(this.uuid, friendId).subscribe();
-    }
-
     acceptFriendRequest(id: string | undefined) {
         console.log(id)
         if (!id) {
