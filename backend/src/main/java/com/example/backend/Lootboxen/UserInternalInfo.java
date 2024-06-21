@@ -14,7 +14,6 @@ import com.example.backend.Benutzer.Benutzer;
 public class UserInternalInfo {
     
     @Id
-    @GeneratedValue(strategy= GenerationType.AUTO)
     private Long userId;
 
     @OneToOne(cascade = CascadeType.ALL)
