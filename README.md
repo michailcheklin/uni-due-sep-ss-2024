@@ -36,13 +36,15 @@ Die aktuellste Version der Projektmappe ist unter folgendem Link zu finden: [Pro
 #### KarteController.java
 * Karte erstellen
   * `/karte/create`
-  * Parameter
-    * kartenname : Text
-    * seltenheit : Text der Form "normal", "selten", "legendaer" oder "legendär" case insensitive, wobei die letzten beiden Ä=AE berücksichtigen, case insensitive
-    * angriffspunkte : Ganzzahl oder Text "Infinity" (mit großem i, da sonst Double.parseDouble("infinity") einen Fehler ausgibt)
-    * verteidigungspunkte : Ganzzahl oder Text "Infinity" (mit großem i, da sonst Double.parseDouble("infinity") einen Fehler ausgibt)
-    * kartenbeschreibung : Text
-    * pfadZumBild: Text
+  * JSON-Body-Format-Beispiel (Es müssen immer diese 6 Keys befüllt werden)
+    {
+    "kartenname":"Ein Test",
+    "seltenheit":"Normal",
+    "angriffspunkte":200,
+    "verteidigungspunkte":100,
+    "beschreibung":"Dies ist ein Test.",
+    "dateiname":"20240424_071834.jpg"
+    }
 * Karte löschen
   * `/karte/delete`
   * Parameter
@@ -53,8 +55,11 @@ Die aktuellste Version der Projektmappe ist unter folgendem Link zu finden: [Pro
     * karteID : Ganzzahl
 * Karten aus CSV generieren
   * `/karte/create-from-csv`
-  * Parameter
-    * pfadZurCSV : Text
+  * JSON-Body-Format-Beispiel
+    {
+    "inhaltDerCSV":"Name,Seltenheit,Angriffspunkte,Verteidigungspunkte,Beschreibung,Bild\nEin Test,Legendär,100,200,Dies ist ein Test,20240424_164939.jpg\nA test,Selten,Infinity,200,This is a test,20240417_071455.jpg\nEen test,Normal,1000,288,Het is een test,20240410_165254.jpg"
+    }
+  * Zeilenumbrüche müssen im JSON-Body mit \n oder \r\n angegeben werden
 * Alle in der Datenbank befindlichen Karten ausgeben
   * `/karte/get-all-cards`
   * Keine Parameter

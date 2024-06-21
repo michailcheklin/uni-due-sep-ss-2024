@@ -1,6 +1,8 @@
 package com.example.backend.karten;
 
+import jakarta.persistence.Lob;
 import jakarta.persistence.*;
+import lombok.Setter;
 
 @Entity
 public class Karte {
@@ -10,6 +12,7 @@ public class Karte {
     @Column(name = "karteID")
     private long karteID;
 
+    @Setter
     @Column(name = "kartenname")
     private String kartenname;
 
@@ -43,9 +46,11 @@ public class Karte {
     @Column(name = "verteidigungspunkte")
     private double verteidigungspunkte;
 
+    @Setter
     @Column(name = "beschreibung")
     private String beschreibung;
 
+    @Setter
     @Lob
     @Column(name = "dateiname")
     private String dateiname;
@@ -103,10 +108,6 @@ public class Karte {
     }
 
 
-    public void setKartenname(String kartenname) {
-        this.kartenname = kartenname;
-    }
-
     public void setSeltenheit(Seltenheit seltenheit) {
         this.seltenheit = seltenheit;
     }
@@ -117,14 +118,6 @@ public class Karte {
 
     public void setVerteidigungspunkte(double verteidigungspunkte) {
         this.verteidigungspunkte = verteidigungspunkte;
-    }
-
-    public void setBeschreibung(String beschreibung) {
-        this.beschreibung = beschreibung;
-    }
-
-    public void setDateiname(String dateiname) {
-        this.dateiname = dateiname;
     }
 
 

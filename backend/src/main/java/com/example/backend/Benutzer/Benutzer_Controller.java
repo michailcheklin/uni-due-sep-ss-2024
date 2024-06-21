@@ -16,7 +16,7 @@ import java.util.Map;
 @RequestMapping("/benutzer")
 public class Benutzer_Controller {
     @Autowired
-    private Benutzer_Service benutzerService;
+    Benutzer_Service benutzerService;
     @Autowired
     AuthentificationService authenticationService;
     @Autowired
@@ -124,4 +124,3 @@ public class Benutzer_Controller {
         }
     }
 }
-

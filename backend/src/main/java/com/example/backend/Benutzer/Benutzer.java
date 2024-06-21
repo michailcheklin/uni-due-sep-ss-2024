@@ -8,8 +8,10 @@ import lombok.Setter;
 
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.List;
 
 
 @Entity
@@ -75,6 +77,11 @@ public class Benutzer implements Serializable{
     private String profilBildPfad;
 
     private boolean isFriendListPrivate = false;
+
+    @Getter
+    @Setter
+    @ElementCollection
+    private List<Integer> chatlist;
     public Benutzer() {
     }
 
@@ -141,4 +148,11 @@ public class Benutzer implements Serializable{
         isFriendListPrivate = friendListPrivate;
     }
 
+    public int[] getChatList() {
+        return this.chatlist.stream().mapToInt(i -> i).toArray();
+    }
+
+    public void setChatList(int[] updatedChatList) {
+        this.chatlist = Arrays.stream(updatedChatList).boxed().toList();
+    }
 }

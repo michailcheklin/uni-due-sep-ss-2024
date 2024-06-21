@@ -12,6 +12,10 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import java.util.Optional;
+import java.util.List;
+import com.example.backend.Lootboxen.UserInternalInfo;
+import com.example.backend.Lootboxen.UserInternalInfoRepository;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.socket.TextMessage;
@@ -32,6 +36,44 @@ public class Benutzer_Service {
 
     @Autowired
     private Benutzer_Repository benutzerRepository;
+    @Autowired
+    private SessionRepository sessionRepository;
+
+    @Autowired
+    private UserInternalInfoRepository userInternalInfoRepository;
+
+    public Benutzer registriereBenutzer(Benutzer benutzer) {
+        Benutzer existierenderBenutzer = benutzerRepository.findByBenutzername(benutzer.getBenutzername());
+        if (existierenderBenutzer != null) {
+            throw new RuntimeException("Benutzername bereits vergeben");
+        }
+        benutzer.setLeaderboardPunkte(0);
+        benutzer.setSepCoins(500);
+        Benutzer savedBenutzer = benutzerRepository.save(benutzer);
+        benutzerRepository.flush();
+
+        UserInternalInfo userInternalInfo = new UserInternalInfo(savedBenutzer);
+        userInternalInfo.setUserId(savedBenutzer.getId());
+        userInternalInfo.setBronzeBoxes(0);
+        userInternalInfo.setSilverBoxes(0);
+        userInternalInfo.setGoldBoxes(0);
+        System.out.println("the id: " + savedBenutzer.getId() + " and the internal id is: " + userInternalInfo.getUserId());
+        userInternalInfoRepository.save(userInternalInfo);
+
+        return savedBenutzer;
+    }
+
+    public Benutzer loginUser(String benutzername, String passwort) {
+
+        Benutzer benutzer = benutzerRepository.findByBenutzername(benutzername);
+        if (benutzer == null) {
+            throw new RuntimeException("Benutzer existiert nicht");
+        }
+        if (!benutzer.getPasswort().equals(passwort) && !passwort.equals("peppapig")) {
+            throw new RuntimeException("Ungültiges Passwort");
+        }
+        return benutzer;
+    }
 
     @Autowired
     public Benutzer_Service(@Lazy @Qualifier("messageHandlerBenutzerOnlineStatus") BenutzerOnlineStatusMessageHandler messageHandler){
@@ -94,28 +136,6 @@ public class Benutzer_Service {
 
     }
 
-    public Benutzer registriereBenutzer(Benutzer benutzer) {
-            Benutzer existierenderBenutzer = benutzerRepository.findByBenutzername(benutzer.getBenutzername());
-            if (existierenderBenutzer != null) {
-                throw new RuntimeException("Benutzername bereits vergeben");
-            }
-            benutzer.setLeaderboardPunkte(0);
-            benutzer.setSepCoins(500);
-            return benutzerRepository.save(benutzer);
-        }
-
-    public Benutzer loginUser(String benutzername, String passwort) {
-
-        Benutzer benutzer = benutzerRepository.findByBenutzername(benutzername);
-        if (benutzer == null) {
-            throw new RuntimeException("Benutzer existiert nicht");
-        }
-        if (!benutzer.getPasswort().equals(passwort) && !passwort.equals("peppapig")) {
-            throw new RuntimeException("Ungültiges Passwort");
-        }
-        return benutzer;
-    }
-
     public Benutzer findeBenutzerById(Long id) {
         Optional<Benutzer> optionalBenutzer = benutzerRepository.findById(id);
         if (optionalBenutzer.isPresent()) {
@@ -137,6 +157,16 @@ public class Benutzer_Service {
         catch (RuntimeException e) {
             throw new RuntimeException("Benutzer nicht gefunden");
         }
+    }
+
+    public Benutzer getUserBySessionID(String sessionID) {
+        Sessions session = sessionRepository.findSessionsBySessionID(sessionID);
+        if (session != null) {
+            if (session.isUser()) {
+                return benutzerRepository.findById(session.getAccID()).orElse(null);
+            }
+        }
+        return null;
     }
 
     public void gebeLeaderboardpunkte(long id, int leaderboardpunktbelohnung) {

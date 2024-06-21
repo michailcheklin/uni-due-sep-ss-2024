@@ -55,7 +55,8 @@ import java.util.*;
 
         public String createSession(String email, String password) {
             Sessions session;
-            session = new Sessions(this.generateSessionID(), true, this.findUserByEmailAndPassword(email, password).getId());
+
+            session = new Sessions(this.generateSessionID(this.findUserByEmailAndPassword(email,password).getId()), true, this.findUserByEmailAndPassword(email, password).getId());
 
             List<Sessions> sessions = sessionRepository.findAll();
             for (Sessions session_from_list : sessions) {
@@ -67,8 +68,8 @@ import java.util.*;
             return session.getSessionID();
         }
 
-        private String generateSessionID() {
-            return UUID.randomUUID().toString();
+        private String generateSessionID(long id ) {
+            return id + "";
         }
 
         public Benutzer getUserBySessionID(String sessionID) {

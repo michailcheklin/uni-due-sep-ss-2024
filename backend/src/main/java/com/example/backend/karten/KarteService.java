@@ -36,9 +36,7 @@ public class KarteService {
 
     public void deleteKarteByID(long karteID) {
 
-        if(this.karteRepository.findById(karteID).isPresent()){
-            this.karteRepository.deleteById(karteID);
-        }
+
 
         /*
         * Bei allen Decks der Datenbank werden nur die Karten belassen,
@@ -49,6 +47,10 @@ public class KarteService {
             List<Karte> aktuelleKartenDesDecks = deck.getKarten();
             List<Karte> gefilterteKarten = aktuelleKartenDesDecks.stream().filter(karte -> karte.getKarteID() != karteID).collect(Collectors.toList());
             deck.setKarten(gefilterteKarten);
+        }
+
+        if(this.karteRepository.findById(karteID).isPresent()){
+            this.karteRepository.deleteById(karteID);
         }
     }
 
