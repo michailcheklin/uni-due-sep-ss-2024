@@ -1,0 +1,16 @@
+<div class="element-container friend-list">
+    <h1> Freunde </h1>
+    <br>
+    @for(friend of friendsList; track friend.id){
+        <div class="element-sub-container friend-entry">
+            <div class="friend-header">
+                <input type="checkbox" [value]="friend.id" (change)="onCheckboxChange($event, friend.id)" />
+                {{ friend.benutzername }}       
+            </div>
+          </div>
+    }
+    <input type="text" required #chatName="ngModel" [(ngModel)]="chat.chatName" name="chatName" placeholder="chatName">
+    <button (click)="createNewChat()">Chat erstellen</button>
+   
+</div>
+

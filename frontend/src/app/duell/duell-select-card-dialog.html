@@ -1,0 +1,14 @@
+<h2 mat-dialog-title>Wähle die Karte deines Vertrauens</h2>
+<mat-dialog-content>
+@for (card of data; track card.karteID) {
+  <div class="card-container" [mat-dialog-close]="card.karteID">
+  <app-card-generator
+    title={{card.kartenname}}
+    image={{card.dateiname}}
+    seltenheit={{card.seltenheit}}
+    attack={{card.angriffspunkte}}
+    defense={{card.verteidigungspunkte}}
+    description={{card.beschreibung}}
+  ></app-card-generator></div>
+}
+</mat-dialog-content>>

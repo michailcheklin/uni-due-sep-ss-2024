@@ -1,1 +1,70 @@
-<button class="button green" (click)="sendTestMessage()">Test</button>
+<div class="element-body">
+  <div class="hp-container" (click)="attackPlayer()">
+    Gegnerische Lebenspunkte: {{ enemyHP }}
+  </div>
+  <div class="element-container">
+    <div class="card-container">
+      @for (card of enemyCards; track card.karteID) {
+        <div (click)="attackCard(card.karteID)">
+          <app-card-generator
+            title={{card.kartenname}}
+            image={{card.dateiname}}
+            seltenheit={{card.seltenheit}}
+            attack={{card.angriffspunkte}}
+            defense={{card.verteidigungspunkte}}
+            description={{card.beschreibung}}
+          ></app-card-generator>
+        </div>
+      }
+    </div>
+    <button class="button red align-right" (click)="forfeit()">Aufgeben</button>
+    <div class="element-sub-container align-right">{{ timer }}</div>
+  </div>
+  <div class="element-container">
+    <div class="card-container">
+      @for (card of ownCards; track card.karteID) {
+        <div (click)="sacrificeCard(card.karteID)">
+          <app-card-generator
+            title={{card.kartenname}}
+            image={{card.dateiname}}
+            seltenheit={{card.seltenheit}}
+            attack={{card.angriffspunkte}}
+            defense={{card.verteidigungspunkte}}
+            description={{card.beschreibung}}
+          ></app-card-generator>
+        </div>
+      }
+    </div>
+    <div class="align-right">
+      <button class="button red" (click)="endTurn()">Zug Beenden</button>
+    </div>
+  </div>
+  <div class="text-container">
+    <div class="hp-container">
+      Eigene Lebenspunkte: {{ ownHP }}
+    </div>
+    <div>
+      Karten geopfert: {{ cardsSacrificed }}
+    </div>
+  </div>
+
+  <div class="element-container">
+    <div class="card-container">
+      @for (card of cardsOnHand; track card.karteID) {
+        <div (click)="playCard(card.karteID)">
+          <app-card-generator
+            title={{card.kartenname}}
+            image={{card.dateiname}}
+            seltenheit={{card.seltenheit}}
+            attack={{card.angriffspunkte}}
+            defense={{card.verteidigungspunkte}}
+            description={{card.beschreibung}}
+          ></app-card-generator>
+        </div>
+      }
+    </div>
+    <div class="align-right">
+      <button class="button blue" (click)="drawCard()">Karte ziehen</button>
+    </div>
+  </div>
+</div>

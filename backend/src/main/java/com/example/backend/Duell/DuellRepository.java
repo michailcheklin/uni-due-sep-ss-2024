@@ -1,11 +1,16 @@
 package com.example.backend.Duell;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public interface DuellRepository extends JpaRepository<Duell, Long> {
-    // Spezifische Methoden für die Duell-Datenbankoperationen, falls erforderlich
+
+    @Query("SELECT d FROM Duell d WHERE d.benutzerA = :userId OR d.benutzerB = :userId")
+    Duell findByUserId(@Param("userId") long userId);
+
 }
 
 

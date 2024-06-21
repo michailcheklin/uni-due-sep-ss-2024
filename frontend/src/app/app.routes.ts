@@ -7,6 +7,8 @@ import {DeckComponent} from './deck/deck.component';
 import {CardAdminFieldComponent} from "./card-admin-field/card-admin-field.component";
 import {ProfileComponent} from "./profile/profile.component";
 import {DuellComponent} from "./duell/duell.component";
+import { LootboxenComponent } from './lootboxen/lootboxen.component';
+import { ChatComponent } from './chat/chat.component';
 
 export const routes: Routes = [
   {path: '', component: LoginComponent},
@@ -18,6 +20,8 @@ export const routes: Routes = [
   {path: 'profile/:id', component: ProfileComponent},
   {path: 'profile', component: ProfileComponent},
   {path: 'duell', component: DuellComponent},
+  {path: 'lootboxen', component: LootboxenComponent},
+  {path: 'chats', component: ChatComponent}
 ];
 
 @NgModule({

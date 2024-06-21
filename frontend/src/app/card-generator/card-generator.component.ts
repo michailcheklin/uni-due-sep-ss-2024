@@ -1,5 +1,6 @@
 import {Component, Input, numberAttribute} from '@angular/core';
 import {NgOptimizedImage, NgStyle} from "@angular/common";
+import {Karte} from "../classes/karte";
 
 @Component({
   selector: 'app-card-generator',
@@ -21,15 +22,7 @@ export class CardGeneratorComponent {
   @Input() description: string = "";
 
   ngOnInit(): void {
-    if (this.seltenheit.toLowerCase() === "normal") {
-      this.rarity = 1;
-    } else if (this.seltenheit.toLowerCase() === "selten") {
-      this.rarity = 2;
-    } else if (this.seltenheit.toLowerCase() == "legendaer") {
-      this.rarity = 3;
-    } else {
-      this.rarity = 0;
-    }
+    this.rarity = Karte.calculateRarity(this.seltenheit);
   }
 
   getCardImage() {

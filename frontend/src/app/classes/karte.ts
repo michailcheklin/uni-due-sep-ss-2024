@@ -16,4 +16,16 @@ export class Karte {
     this.beschreibung = beschreibung;
     this.dateiname = pfadZumKartenbild;
   }
+
+  static calculateRarity(seltenheit: string) {
+    if (seltenheit.toLowerCase() === "normal") {
+      return 1;
+    } else if (seltenheit.toLowerCase() === "selten") {
+      return 2;
+    } else if (seltenheit.toLowerCase() == "legendaer") {
+      return 3;
+    } else {
+      return 0;
+    }
+  }
 }

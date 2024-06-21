@@ -7,6 +7,7 @@ import {CookieService} from 'ngx-cookie-service';
 import {FormsModule} from '@angular/forms';
 import {HttpErrorResponse} from '@angular/common/http';
 import {Karte} from "../classes/karte";
+import { UserInternalInfoService } from '../service/user-internal-info.service';
 
 @Component({
   selector: 'app-deck',
@@ -16,7 +17,7 @@ import {Karte} from "../classes/karte";
   styleUrl: './deck.component.less'
 })
 export class DeckComponent implements OnInit {
-  allCards: Karte[] = [];
+  allCards: Karte[] = [];  // Aktualisiert, damit nur die Karten zurückgegeben sind, die ein Nutzer besitzt
   deckexists: boolean = false;
   uuid: string = "";
   selectedDeck: number = 0;
@@ -24,16 +25,18 @@ export class DeckComponent implements OnInit {
   decks: Deck[] = [];
 
   constructor(
-    private deckService: DeckServiceService, private cardService: CardService, private cookies: CookieService
-  ) {
-  }
+    private deckService: DeckServiceService, 
+    private cardService: CardService, 
+    private cookies: CookieService,
+    private internalInfo: UserInternalInfoService
+    ) { }
 
   ngOnInit(): void {
     this.uuid = this.cookies.get("UUID");
     this.refreshDecks();
-    this.cardService.getAllCards().subscribe(cards => this.allCards = cards);
-    
-    
+    this.internalInfo.getUserInternalInfo(this.uuid).pipe().subscribe(userInternalInfo => {
+      this.allCards = userInternalInfo.collectedCards;
+    });  
   }
 
   refreshDecks() {

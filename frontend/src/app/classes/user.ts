@@ -1,20 +1,29 @@
 export class User {
-  id: string | undefined;
-  benutzername: string | undefined;
-  vorname: string | undefined;
-  nachname: string | undefined;
-  email: string | undefined;
-  geburtsdatum: Date | undefined;
-  passwort: string | undefined;
-  leaderboardPunkte: number | undefined
-  sepCoins: number | undefined
-  isAdmin: boolean | undefined;
-  profilBildPfad: string | undefined;
+  id: string;
+  benutzername: string;
+  vorname: string;
+  nachname: string;
+  email: string;
+  geburtsdatum: Date;
+  passwort: string;
+  leaderboardPunkte: number;
+  sepCoins: number;
+  isAdmin: boolean;
+  profilBildPfad: string;
 
-  constructor(id: string | undefined, nickname: string | undefined) {
+  constructor(id: string, nickname: string) {
     this.id = id;
     this.benutzername = nickname;
-  }
+    this.vorname = ""
+    this.nachname = ""
+    this.email = ""
+    this.geburtsdatum = new Date()
+    this.passwort = ""
+    this.leaderboardPunkte = 0
+    this.sepCoins = 0
+    this.isAdmin = false
+    this.profilBildPfad = ""
+    }
 
   isOnline(id: string | undefined): string {
     //TODO

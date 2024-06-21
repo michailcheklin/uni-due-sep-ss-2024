@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lootbox Opener</title>
+    <link rel="stylesheet" href="lootboxen.component.css">
+</head>
+<body>
+    <div class="sidebar">
+        <label for="meh">Buy a box</label>
+        <div class="shop-item" (click)="buyBox('bronze')">Buy Bronze Box</div>
+        <div class="shop-item" (click)="buyBox('silver')">Buy Silver Box</div>
+        <div class="shop-item" (click)="buyBox('gold')">Buy Gold Box</div>
+    </div>
+    <div class="main-content">
+        <div class="button-container">
+            <div class="big-button red" id="bronze-btn" (click)="openBox('bronze')">Open Bronze Box (0)</div>
+            <div class="big-button blue" id="silver-btn" (click)="openBox('silver')">Open Silver Box (0)</div>
+            <div class="big-button green" id="gold-btn" (click)="openBox('gold')">Open Gold Box (0)</div>
+        </div>
+        <div class="box-display" id="box-display">
+            <div class="all-cards">
+                <div *ngFor="let card of receivedCards">
+                    <div class="cards">
+                        <app-card-generator
+                        title={{card.kartenname}}
+                        image={{card.dateiname}}
+                        seltenheit={{card.seltenheit}}
+                        attack={{card.angriffspunkte}}
+                        defense={{card.verteidigungspunkte}}
+                        description={{card.beschreibung}}
+                        ></app-card-generator>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+<!-- 
+    
+    <p>Select a box to open</p>
+-->

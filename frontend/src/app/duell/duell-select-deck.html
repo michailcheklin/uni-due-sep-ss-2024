@@ -1,0 +1,6 @@
+<h2 mat-dialog-title>Wähle das Deck deiner Wahl</h2>
+<mat-dialog-content>
+  @for (deck of data; track deck.id) {
+    <div [mat-dialog-close]="deck.id">{{ deck.name }}</div>
+  }
+</mat-dialog-content>

@@ -4,12 +4,14 @@ import {FormsModule} from "@angular/forms";
 import {UserService} from "../service/user.service";
 import {CookieService} from "ngx-cookie-service";
 import {Karte} from "../classes/karte";
+import {SlicePipe} from "@angular/common";
 
 @Component({
   selector: 'app-card-admin-field',
   standalone: true,
   imports: [
-    FormsModule
+    FormsModule,
+    SlicePipe
   ],
   templateUrl: './card-admin-field.component.html',
   styleUrl: './card-admin-field.component.less'

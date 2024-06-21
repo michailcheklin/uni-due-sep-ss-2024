@@ -52,7 +52,7 @@
                     <td>{{ card.kartenname }}</td>
                     <td>{{ card.angriffspunkte }}</td>
                     <td>{{ card.verteidigungspunkte }}</td>
-                    <td>{{ card.beschreibung }}</td>
+                    <td>{{ (card.beschreibung.length > 30) ? (card.beschreibung | slice:0:30) + "..." : (card.beschreibung) }}</td>
                     <td>{{ card.seltenheit }}</td>
                     <td>{{ card.dateiname }}</td>
                     <td>

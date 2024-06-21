@@ -1,19 +1,203 @@
-import {Component} from '@angular/core';
+import {Component, Inject, OnInit} from '@angular/core';
 import {DuellService} from "../service/duell.service";
+import {DuellMessage, DuellMessageType} from "../classes/duell-message";
+import {CookieService} from "ngx-cookie-service";
+import {Karte} from "../classes/karte";
+import {CardGeneratorComponent} from "../card-generator/card-generator.component";
+import {MAT_DIALOG_DATA, MatDialog, MatDialogClose, MatDialogContent, MatDialogTitle,} from '@angular/material/dialog';
+import {Deck} from "../classes/deck";
+import {DeckServiceService} from "../service/deck-service.service";
 
 @Component({
   selector: 'app-duell',
   standalone: true,
-  imports: [],
+  imports: [
+    CardGeneratorComponent
+  ],
   templateUrl: './duell.component.html',
   styleUrl: './duell.component.less'
 })
-export class DuellComponent {
-  constructor(private webSS: DuellService) {
-    this.webSS.CardSocket$.subscribe(msg => console.log(msg));
+export class DuellComponent implements OnInit {
+  uuid: string = "-1";
+  sessionID: string = "-1"
+  enemyHP: number = 50;
+  ownHP: number = 50;
+  turn = "-1";
+  enemyCards: Karte[] = [] //[new Karte(1, "Testkarte1", "Selten", 10, 10, "Test", "")];
+  ownCards: Karte[] = []//[new Karte(2, "Testkarte1", "Selten", 10, 10, "Test", "")];
+  cardsOnHand: Karte[] = []
+  duellID = 1
+  cardsSacrificed = 0;
+  sacrificedCards: number[] = [];
+  timer: number = 120;
+  timeInterval;
+
+  constructor(private duellService: DuellService, private cookies: CookieService, public dialog: MatDialog, private deckService: DeckServiceService) {
+    this.duellService.connect().subscribe(msg => this.handleMessage(<DuellMessage>msg));
+    this.timeInterval = setInterval(() => {
+      if (this.timer > 0) {
+        this.timer--;
+        if (this.timer == 10 && this.isMyTurn()) {
+          console.log("Nur noch weniger als 10 Sekunden übrig")
+        }
+      } else {
+        console.log("Timer zuende")
+        clearTimeout(this.timeInterval);
+        if (this.isMyTurn()) {
+          this.forfeit()
+        }
+      }
+    }, 1000)
   }
 
-  sendTestMessage(): void {
-    this.webSS.webSocketSubject.next("Hallo Test")
+  ngOnInit() {
+    this.uuid = this.cookies.get("UUID");
+    this.duellService.getRunningDuell(this.uuid).subscribe(response => {
+      if (response == "false") {
+        this.deckService.getFromUser(this.uuid).subscribe(decks => {
+          this.dialog.open(DuellSelectDeckDialog, {data: decks, disableClose: true}).afterClosed().subscribe(deckID => {
+            if (deckID == undefined) deckID = decks[0];
+            this.duellService.sendSelectedDeck(this.uuid, deckID).subscribe(result => console.log(result));
+          });
+        });
+      }
+    })
+    if (this.turn == "-1") {
+      this.duellService.getTurn(this.uuid).subscribe(result => this.turn = String(result));
+    }
+
+  }
+
+  public handleMessage(msg: DuellMessage): void {
+    console.log("Message received: ", msg);
+    switch (msg.type) {
+      case DuellMessageType.HELLO:
+        this.sendMessage(DuellMessageType.HELLO, this.uuid);
+        this.sessionID = msg.content;
+        break;
+      case DuellMessageType.END_TURN:
+        this.timer = 120;
+        this.turn = msg.content;
+        break;
+      case DuellMessageType.DRAW_CARD:
+        this.cardsOnHand.push(JSON.parse(msg.content))
+        break;
+      case DuellMessageType.PLAY_CARD:
+        this.enemyCards.push(JSON.parse(msg.content))
+        break;
+      case DuellMessageType.ATTACK_CARD:
+        const card: Karte = JSON.parse(msg.content);
+        const indexInOwnArray = this.ownCards.findIndex(otherCard => otherCard.karteID === card.karteID);
+        if (card.verteidigungspunkte < 0) {
+          this.ownCards.splice(indexInOwnArray, 1);
+        } else {
+          this.ownCards[indexInOwnArray] = card;
+        }
+        this.endTurn();
+        break;
+      case DuellMessageType.ATTACK_PLAYER:
+        this.ownHP = JSON.parse(msg.content);
+        break;
+      case DuellMessageType.SACRIFICE_CARD:
+        const enemyCard: Karte = JSON.parse(msg.content);
+        this.enemyCards.splice(this.enemyCards.findIndex(anyCard => anyCard.karteID == enemyCard.karteID), 1);
+    }
+  }
+
+  playCard(cardID: number) {
+    if (!this.isMyTurn()) return;
+    let cardIndex = this.cardsOnHand.findIndex(card => card.karteID == cardID);
+    let card = this.cardsOnHand[cardIndex];
+    console.log(card)
+    if (Karte.calculateRarity(card.seltenheit) > this.cardsSacrificed + 1) {
+      console.log("Es wurden zu wenig Karten für diese Seltenheitsstufe geopfert")
+      return;
+    }
+    this.sendMessage(DuellMessageType.PLAY_CARD, {"cardID": cardID, "sacrificedCards": this.sacrificedCards});
+    this.ownCards.push(card);
+    this.cardsOnHand.splice(cardIndex, 1);
+  }
+
+  drawCard() {
+    this.sendMessage(DuellMessageType.DRAW_CARD, "");
+  }
+
+  attackCard(cardID: number) {
+    if (!this.isMyTurn()) return;
+    const dialogRef = this.dialog.open(DuellSelectCardDialog, {data: this.ownCards, disableClose: true})
+    dialogRef.afterClosed().subscribe(result => {
+      console.log(result);
+      this.sendMessage(DuellMessageType.ATTACK_CARD, {"attackID": Number(result), "cardID": cardID})
+    })
+  }
+
+  attackPlayer() {
+    if (!this.isMyTurn()) return;
+    const dialogRef = this.dialog.open(DuellSelectCardDialog, {data: this.ownCards, disableClose: true})
+    dialogRef.afterClosed().subscribe(result => {
+      console.log(result);
+      this.sendMessage(DuellMessageType.ATTACK_PLAYER, {"cardID": Number(result)})
+      this.enemyHP -= this.ownCards.find(card => card.karteID == result)?.angriffspunkte ?? 0;
+    })
+  }
+
+  sacrificeCard(cardID: number) {
+    if (!this.isMyTurn()) return;
+    if ((this.cardsSacrificed > 2)) return;
+    console.log("Sacrificing Card")
+    this.cardsSacrificed++;
+    this.sacrificedCards.push(cardID)
+    this.sendMessage(DuellMessageType.SACRIFICE_CARD, {"cardID": cardID});
+    let cardIndex = this.ownCards.findIndex(card => card.karteID == cardID);
+    this.ownCards.splice(cardIndex, 1);
+    console.log(this.ownCards, cardIndex)
+  }
+
+  isMyTurn(): boolean {
+    console.log("PlayerID of Turn: ", this.turn, "This PlayerID: ", this.uuid)
+    return this.turn == this.uuid;
+  }
+
+  endTurn() {
+    if (!this.isMyTurn()) return;
+    this.cardsSacrificed = 0;
+    this.timer = 120;
+    this.sendMessage(DuellMessageType.END_TURN, {"player": this.uuid, "duellID": this.duellID})
+  }
+
+  forfeit() {
+    this.sendMessage(DuellMessageType.FORFEIT, "")
+  }
+
+  sendMessage(type: DuellMessageType, msg: string | object) {
+    const duellMsg = new DuellMessage(type, msg)
+    console.log("Sending Message: ", duellMsg)
+    this.duellService.sendMessage(duellMsg)
+  }
+
+
+}
+
+@Component({
+  selector: 'duell-select-card-dialog',
+  templateUrl: 'duell-select-card-dialog.html',
+  styleUrl: 'duell.component.less',
+  standalone: true,
+  imports: [MatDialogTitle, MatDialogContent, CardGeneratorComponent, MatDialogClose],
+})
+export class DuellSelectCardDialog {
+  constructor(@Inject(MAT_DIALOG_DATA) public data: Karte[]) {
+  }
+}
+
+@Component({
+  selector: 'duell-select-deck',
+  templateUrl: 'duell-select-deck.html',
+  styleUrl: 'duell.component.less',
+  standalone: true,
+  imports: [MatDialogTitle, MatDialogContent, CardGeneratorComponent, MatDialogClose],
+})
+export class DuellSelectDeckDialog {
+  constructor(@Inject(MAT_DIALOG_DATA) public data: Deck[]) {
   }
 }

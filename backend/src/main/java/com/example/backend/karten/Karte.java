@@ -1,6 +1,5 @@
 package com.example.backend.karten;
 
-import jakarta.persistence.Lob;
 import jakarta.persistence.*;
 
 @Entity
@@ -55,7 +54,7 @@ public class Karte {
     }
 
     public Karte(String kartenname, Seltenheit seltenheit, double angriffspunkte,
-                 double verteidigungspunkte, String beschreibung, String dateiname){
+                 double verteidigungspunkte, String beschreibung, String dateiname) {
 
         this.kartenname = kartenname;
         this.seltenheit = seltenheit;
@@ -64,6 +63,15 @@ public class Karte {
         this.beschreibung = beschreibung;
         this.dateiname = dateiname;
 
+    }
+
+    public Karte clone() {
+        try {
+            return (Karte) super.clone();
+        } catch (CloneNotSupportedException e) {
+            System.out.println(e.getMessage());
+        }
+        return null;
     }
 
     public long getKarteID() {
@@ -115,8 +123,8 @@ public class Karte {
         this.beschreibung = beschreibung;
     }
 
-    public void setDateiname(String dateiname){
-            this.dateiname = dateiname;
+    public void setDateiname(String dateiname) {
+        this.dateiname = dateiname;
     }
 
 

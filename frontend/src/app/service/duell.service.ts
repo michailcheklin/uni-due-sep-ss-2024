@@ -1,22 +1,67 @@
 import {Injectable} from '@angular/core';
-import {webSocket} from 'rxjs/webSocket'
+import {webSocket} from 'rxjs/webSocket';
+import {Observable, retry} from "rxjs";
+import {DuellMessage} from "../classes/duell-message";
+import {HttpClient} from "@angular/common/http";
 
 @Injectable({
   providedIn: 'root'
 })
 export class DuellService {
-  private backend_url: string = "ws://localhost:8080/duell/";
+  private backend_url: string = "localhost:8080/duell/";
+  private reconDelay = 5000;
+  private reconAttempts = 10;
 
-  public webSocketSubject = webSocket(this.backend_url + "socket");
-  public CardSocket$ = this.webSocketSubject.multiplex(
-    () => ({subscribe: "CardPlayed"}),
-    () => ({unsubscribe: "CardPlayed"}),
-    (msg: any) => msg.type === "CardPlayed"
-  )
+  private webSocketSubject;
+  private connection$: Observable<any>;
 
-  //public webSocket: Observable<string> = this.webSocketSubject.asObservable();
+  constructor(private httpClient: HttpClient) {
+    this.webSocketSubject = webSocket("ws://" + this.backend_url + "socket");
+    this.connection$ = this.createConnection();
+  }
 
-  updateInterval(interval: number) {
-    this.webSocketSubject.next(JSON.stringify(interval));
+  createConnection(): Observable<any> {
+    return new Observable(observer => {
+      this.webSocketSubject.pipe(
+        retry({count: this.reconAttempts, delay: this.reconDelay})
+      ).subscribe({
+        next: (message) => observer.next(message),
+        error: (error) => observer.error(error),
+        complete: () => observer.complete()
+      });
+    })
+  }
+
+  public connect(): Observable<any> {
+    if (!this.connection$) {
+      this.connection$ = this.createConnection()
+    }
+    return this.connection$
+  }
+
+  public sendMessage(msg: DuellMessage) {
+    this.webSocketSubject.next(msg);
+  }
+
+  public initializeDuell(userAId: string, userBId: string) {
+    return this.httpClient.post(`http://${this.backend_url}start?userAId=${userAId}&userBId=${userBId}`, {}, {responseType: "text"});
+  }
+
+  public sendDuellRequest(userAId: string, userBId: string) {
+    //TODO
+    return this.httpClient.post("http://" + this.backend_url + "sendDuellRequest?userAId=" + userAId + "&userBId=" + userBId, {}, {responseType: "text"})
+  }
+
+  public sendSelectedDeck(userID: string, deckID: number) {
+    return this.httpClient.post("http://" + this.backend_url + "selectDeck/" + userID, deckID, {responseType: "text"});
+  }
+
+  public getRunningDuell(userID: string) {
+    return this.httpClient.get("http://" + this.backend_url + "running/" + userID, {responseType: "text"});
+  }
+
+
+  public getTurn(userID: string) {
+    return this.httpClient.get<string>("http://" + this.backend_url + "turn/" + userID);
   }
 }

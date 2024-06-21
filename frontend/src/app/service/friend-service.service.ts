@@ -13,8 +13,8 @@ export class FriendServiceService {
     this.backend_url = "http://localhost:8080";
   }
 
-  public getAllFriends(uuid: string, senderID: string): Observable<User[]> {
-    return this.httpClient.get<User[]>(this.backend_url + "/friendsList/getList/" + uuid + "?senderId=" + senderID);
+  public getAllFriends(idOfUser: string, senderID: string): Observable<User[]> {
+    return this.httpClient.get<User[]>(this.backend_url + "/friendsList/getList/" + idOfUser + "?senderId=" + senderID);
     // return new Observable<User[]>((subscriber) => {
     //     subscriber.next([new User("0", "Gustaf"), new User("1", "Franziskus"), new User("2","Josef")]);
     //     subscriber.complete();
