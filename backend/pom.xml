@@ -80,16 +80,16 @@
 
 
     <build>
+        <finalName>Backend-0.0.1-SNAPSHOT</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
-                    <finalName>Backend-0.0.1-SNAPSHOT</finalName>
                     <outputDirectory>./src/</outputDirectory>
-
                     <excludes>
                         <exclude>
+
                             <groupId>org.projectlombok</groupId>
                             <artifactId>lombok</artifactId>
                         </exclude>
