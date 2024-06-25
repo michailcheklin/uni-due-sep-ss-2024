@@ -1,11 +1,13 @@
 package com.example.backend.Duell;
 
 import com.example.backend.karten.Karte;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @Entity
@@ -45,6 +47,16 @@ public class Duell {
     @OneToMany(fetch = FetchType.EAGER)
     private List<Karte> benutzerBDeck = new ArrayList<>();
 
+    @JsonIgnore
+    @Getter
+    @ElementCollection
+    private List<Integer> duellstatistikBenutzerA;
+
+    @JsonIgnore
+    @Getter
+    @ElementCollection
+    private List<Integer> duellstatistikBenutzerB;
+
 
     protected Duell() {
     }
@@ -55,6 +67,39 @@ public class Duell {
         this.lifePointsA = 50.00;
         this.lifePointsB = 50.00;
         this.isRunning = true;
+
+        /*
+        * Die Duellstatistiken werden im Duell gespeichert nach Abwägung verschiedener Lösungen:
+        * A - Duellstatistikobjekt mit Variablen für jeden Statistikparameter
+        *       Problem: viel zu viele Variablennamen
+        * B - Alle Duellstatistikparameter als eine Int-Liste speichern, wobei der Gewinnstatus als Zahl
+        *       wie beim Schach (1-0 wenn A gewonnen hat) ausgedrückt wird
+        *       Problem: Komplexere Berechnung zur Zuordnung, was zu Benutzer A und was zu Benutzer B gehört
+        *
+        * Entscheidung für Speicherung der Statistiken pro beteiligten Benutzer (Mittellösung aus A und B)
+        * Da hier immer 2 Benutzer an einem Duell beteiligt sind, ist kein 2D-Int-Array nötig
+        *
+        * Indexe zu Statistikparameter
+        * 0 - Gewinnstatus (gewonnen/verloren)
+        * 1 - Erhaltene SEP-Coins
+        * 2 - Erhaltene Leaderboardpunkte
+        * 3 - Schaden verursacht
+        * 4 - Legendäre Karten gespielt
+        * 5 - Seltene Karten gespielt
+        * 6 - Normale Karten gespielt
+        * 7 - Legendäre Karten geopfert
+        * 8 - Seltene Karten geopfert
+        * 9 - Normale Karten geopfert
+        *
+        * */
+
+        Integer[] initArrrayFuerDuellstatistikBenutzerA = new Integer[10];
+        Arrays.fill(initArrrayFuerDuellstatistikBenutzerA, 0);
+        this.duellstatistikBenutzerA = Arrays.asList(initArrrayFuerDuellstatistikBenutzerA);
+
+        Integer[] initArrrayFuerDuellstatistikBenutzerB = new Integer[10];
+        Arrays.fill(initArrrayFuerDuellstatistikBenutzerB, 0);
+        this.duellstatistikBenutzerB = Arrays.asList(initArrrayFuerDuellstatistikBenutzerB);
     }
 
     public Long getDuellId() {
