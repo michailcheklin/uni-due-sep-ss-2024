@@ -453,4 +453,33 @@ public class DuellService {
         duellRepository.save(duell);
         return true;
     }
+
+
+    public void updateStatistik(DuellstatistikUpdateAnfrageObjekt duellstatistikUpdateAnfrageObjekt){
+        Duell duell = duellRepository.findById(duellstatistikUpdateAnfrageObjekt.getDuellID()).get();
+
+        String ausgewaehlterBenutzerBuchstabe = duellstatistikUpdateAnfrageObjekt.getBenutzer().toUpperCase();
+        int schluessel = duellstatistikUpdateAnfrageObjekt.getSchluessel();
+        int erhoehung = duellstatistikUpdateAnfrageObjekt.getErhoehung();
+
+        int aktuellerWert;
+        List<Integer> zuBearbeitendeStatistik;
+
+        switch(ausgewaehlterBenutzerBuchstabe) {
+            case "A":
+                zuBearbeitendeStatistik = duell.getDuellstatistikBenutzerA();
+                aktuellerWert = zuBearbeitendeStatistik.get(schluessel);
+                zuBearbeitendeStatistik.set(schluessel, aktuellerWert + erhoehung);
+                duell.setDuellstatistikBenutzerA(zuBearbeitendeStatistik);
+                break;
+            case "B":
+                zuBearbeitendeStatistik = duell.getDuellstatistikBenutzerA();
+                aktuellerWert = zuBearbeitendeStatistik.get(schluessel);
+                zuBearbeitendeStatistik.set(schluessel, aktuellerWert + erhoehung);
+                duell.setDuellstatistikBenutzerB(zuBearbeitendeStatistik);
+                break;
+        }
+
+        this.duellRepository.save(duell);
+    }
 }

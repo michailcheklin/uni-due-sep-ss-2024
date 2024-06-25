@@ -119,5 +119,47 @@ public class DuellController {
         return ResponseEntity.ok(duell.getBenutzerB());
 
     }
+
+
+
+    @PostMapping("/update-statistik")
+    public ResponseEntity<?> updateStatistik(@RequestBody DuellstatistikUpdateAnfrageObjekt duellstatistikUpdateAnfrageObjekt){
+
+        try {
+
+            /*
+             * Prüfe, ob Duell existiert
+             */
+            long duellID = duellstatistikUpdateAnfrageObjekt.getDuellID();
+            Duell duell = duellService.getDuelById(duellID);
+
+            if (duell == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Duell nicht gefunden mit ID " + duellID);
+            }
+
+            /*
+            * Prüfe, ob man A oder B bei der Auswahl der Spalte eingegeben hat
+            * */
+            String benutzerbuchstabe = duellstatistikUpdateAnfrageObjekt.getBenutzer().toUpperCase().substring(0, 1);
+            if (!"AB".contains(benutzerbuchstabe)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Ungültigen Benutzerbuchstaben eingegeben: Gültige Benutzerbuchstaben: A, B");
+            }
+
+            /*
+            * Prüfe, ob der Index des Schlüssels zwischen 0 und 9 liegt (Pro Nutzer hat die Statistik 10 Items)
+            * */
+            int schluessel = duellstatistikUpdateAnfrageObjekt.getSchluessel();
+            if(!(schluessel >= 0 && schluessel <= 10)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Zu aktualisierende Statistik-Item-Nr. muss einen Wert im Bereich 0..9 haben");
+            }
+
+            this.duellService.updateStatistik(duellstatistikUpdateAnfrageObjekt);
+            return ResponseEntity.ok().body("Statistik erfolgreich aktualisiert");
+
+
+        }catch(Exception e){
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
+    }
 }
 
