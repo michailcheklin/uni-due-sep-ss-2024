@@ -47,12 +47,12 @@ public class Duell {
     @OneToMany(fetch = FetchType.EAGER)
     private List<Karte> benutzerBDeck = new ArrayList<>();
 
-    @JsonIgnore
+    @Setter
     @Getter
     @ElementCollection
     private List<Integer> duellstatistikBenutzerA;
 
-    @JsonIgnore
+    @Setter
     @Getter
     @ElementCollection
     private List<Integer> duellstatistikBenutzerB;
