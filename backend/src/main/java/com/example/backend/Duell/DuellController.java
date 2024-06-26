@@ -156,7 +156,7 @@ public class DuellController {
 
     @PostMapping(value = "/update-statistik", consumes = "application/json", produces = "application/json")
     public ResponseEntity<?> updateStatistik(@RequestBody DuellstatistikUpdateAnfrageObjekt duellstatistikUpdateAnfrageObjekt){
-
+        System.out.println("Received request to update the stats: " + duellstatistikUpdateAnfrageObjekt.toString());
         try {
 
             /*
@@ -186,7 +186,7 @@ public class DuellController {
             }
 
             this.duellService.updateStatistik(duellstatistikUpdateAnfrageObjekt);
-            return ResponseEntity.ok().body("Statistik erfolgreich aktualisiert");
+            return ResponseEntity.ok().body(duellstatistikUpdateAnfrageObjekt);
 
 
         }catch(Exception e){

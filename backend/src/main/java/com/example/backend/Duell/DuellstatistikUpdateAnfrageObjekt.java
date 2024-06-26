@@ -1,7 +1,9 @@
 package com.example.backend.Duell;
 
 import lombok.Getter;
+import lombok.ToString;
 
+@ToString
 @Getter
 public class DuellstatistikUpdateAnfrageObjekt {
     private long duellID;
