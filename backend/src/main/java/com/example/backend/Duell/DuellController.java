@@ -1,5 +1,6 @@
 package com.example.backend.Duell;
 
+import com.example.backend.Benutzer.Benutzer_Service;
 import com.example.backend.Decks.Deck_Service;
 import com.example.backend.GenericWebSocket.GSocketService;
 import com.example.backend.karten.Karte;
@@ -25,6 +26,9 @@ public class DuellController {
 
     @Autowired
     private Deck_Service deckService;
+
+    @Autowired
+    private Benutzer_Service benutzerService;
 
     @PostMapping("/start")
     public ResponseEntity<String> startDuell(@RequestParam("userAId") long benutzerAId, @RequestParam("userBId") long benutzerBId) {
@@ -120,6 +124,34 @@ public class DuellController {
 
     }
 
+
+    @GetMapping("/get-statistik")
+    public ResponseEntity<?> getStatistik(@RequestParam long duellID, @RequestParam String benutzerbuchstabe) {
+        /*
+         * Prüfe, ob Duell existiert
+         */
+        Duell duell = duellService.getDuelById(duellID);
+
+        if (duell == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Duell nicht gefunden mit ID " + duellID);
+        }
+
+        /*
+         * Prüfe, ob man A oder B bei der Auswahl der Spalte eingegeben hat
+         * */
+        if (!"AB".contains(benutzerbuchstabe)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Ungültigen Benutzerbuchstaben eingegeben: Gültige Benutzerbuchstaben: A, B");
+        }
+
+        List<Integer> duelStats = switch(benutzerbuchstabe){
+            case "A" -> duell.getDuellstatistikBenutzerA();
+            case "B" -> duell.getDuellstatistikBenutzerB();
+            default -> null;
+        };
+
+        return ResponseEntity.ok(duelStats);
+
+    }
 
 
     @PostMapping("/update-statistik")
