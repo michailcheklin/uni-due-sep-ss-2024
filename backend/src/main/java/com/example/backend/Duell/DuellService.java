@@ -473,7 +473,7 @@ public class DuellService {
                 duell.setDuellstatistikBenutzerA(zuBearbeitendeStatistik);
                 break;
             case "B":
-                zuBearbeitendeStatistik = duell.getDuellstatistikBenutzerA();
+                zuBearbeitendeStatistik = duell.getDuellstatistikBenutzerB();
                 aktuellerWert = zuBearbeitendeStatistik.get(schluessel);
                 zuBearbeitendeStatistik.set(schluessel, aktuellerWert + erhoehung);
                 duell.setDuellstatistikBenutzerB(zuBearbeitendeStatistik);

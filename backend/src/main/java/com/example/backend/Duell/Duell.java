@@ -93,13 +93,15 @@ public class Duell {
         *
         * */
 
-        Integer[] initArrrayFuerDuellstatistikBenutzerA = new Integer[10];
-        Arrays.fill(initArrrayFuerDuellstatistikBenutzerA, 0);
-        this.duellstatistikBenutzerA = Arrays.asList(initArrrayFuerDuellstatistikBenutzerA);
 
-        Integer[] initArrrayFuerDuellstatistikBenutzerB = new Integer[10];
-        Arrays.fill(initArrrayFuerDuellstatistikBenutzerB, 0);
-        this.duellstatistikBenutzerB = Arrays.asList(initArrrayFuerDuellstatistikBenutzerB);
+        this.duellstatistikBenutzerA = new ArrayList<>();
+        this.duellstatistikBenutzerB = new ArrayList<>();
+
+        for(int i=0; i<10; i++){
+            this.duellstatistikBenutzerA.add(0);
+            this.duellstatistikBenutzerB.add(0);
+        }
+
     }
 
     public Long getDuellId() {
