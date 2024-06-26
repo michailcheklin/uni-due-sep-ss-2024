@@ -13,6 +13,8 @@ import {CookieService} from "ngx-cookie-service";
 import {DuelStats} from "../classes/duel-stats";
 import {DuelStatsService} from "../service/duel-stats.service";
 import {ActivatedRoute, Router} from "@angular/router";
+import {DuellService} from "../service/duell.service";
+import {UserService} from "../service/user.service";
 
 @Component({
   templateUrl: "./duel-stats.component.html",
@@ -24,7 +26,8 @@ import {ActivatedRoute, Router} from "@angular/router";
 export class DuelStatsComponent implements OnInit{
 
 
-  duelstats:DuelStats|null = null;
+  duelstatsBenutzerA:number[] = new Array(10).fill(0);
+  duelstatsBenutzerB:number[] = new Array(10).fill(0);
   uuid: string = "";
   selectedID:number = -1;
 
@@ -51,7 +54,12 @@ export class DuelStatsComponent implements OnInit{
       }
 
 
-      this.duelstatsservice.getDuellStats(this.selectedID).subscribe(duelstats => this.duelstats = duelstats);
+      this.duelstatsservice.getDuellStats(this.selectedID, "A")
+        .subscribe((duelstats: number[]) => this.duelstatsBenutzerA = duelstats);
+      this.duelstatsservice.getDuellStats(this.selectedID, "B")
+        .subscribe((duelstats: number[]) => this.duelstatsBenutzerB = duelstats);
+
+
     });
 
   }
