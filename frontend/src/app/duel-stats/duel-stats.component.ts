@@ -53,15 +53,27 @@ export class DuelStatsComponent implements OnInit{
         this.selectedID = +id;
       }
 
-
-      this.duelstatsservice.getDuellStats(this.selectedID, "A")
-        .subscribe((duelstats: number[]) => this.duelstatsBenutzerA = duelstats);
-      this.duelstatsservice.getDuellStats(this.selectedID, "B")
-        .subscribe((duelstats: number[]) => this.duelstatsBenutzerB = duelstats);
-
-
     });
 
+    this.refreshStats();
+
+  }
+
+  refreshStats():void{
+    this.duelstatsservice.getDuellStats(this.selectedID, "A")
+      .subscribe((duelstats: number[]) => this.duelstatsBenutzerA = duelstats);
+    this.duelstatsservice.getDuellStats(this.selectedID, "B")
+      .subscribe((duelstats: number[]) => this.duelstatsBenutzerB = duelstats);
+
+  }
+
+
+
+  //Quelle für Integer-RNG: https://stackoverflow.com/a/1527820
+   getRandomInt(min:number, max:number):number {
+    min = Math.ceil(min);
+    max = Math.floor(max);
+    return Math.floor(Math.random() * (max - min + 1)) + min;
   }
 
 }
