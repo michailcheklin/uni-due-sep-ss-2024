@@ -67,13 +67,4 @@ export class DuelStatsComponent implements OnInit{
 
   }
 
-
-
-  //Quelle für Integer-RNG: https://stackoverflow.com/a/1527820
-   getRandomInt(min:number, max:number):number {
-    min = Math.ceil(min);
-    max = Math.floor(max);
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-  }
-
 }
