@@ -154,7 +154,7 @@ public class DuellController {
     }
 
 
-    @PostMapping("/update-statistik")
+    @PostMapping(value = "/update-statistik", consumes = "application/json", produces = "application/json")
     public ResponseEntity<?> updateStatistik(@RequestBody DuellstatistikUpdateAnfrageObjekt duellstatistikUpdateAnfrageObjekt){
 
         try {
