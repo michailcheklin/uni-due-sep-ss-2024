@@ -211,6 +211,32 @@ export class DuellComponent implements OnInit {
     this.sacrificedCards.push(cardID)
     this.sendMessage(DuellMessageType.SACRIFICE_CARD, { "cardID": cardID });
     let cardIndex = this.ownCards.findIndex(card => card.karteID == cardID);
+    debugger;
+    let card = this.ownCards[cardIndex]
+    debugger;
+    let schluessel = 9;
+    debugger;
+    switch(card.seltenheit.toUpperCase()){
+      case "LEGENDAER":
+        schluessel = 7;
+        break;
+      case "SELTEN":
+        schluessel = 8;
+        break;
+    }
+    let benutzerbuchstabe = this.getBenutzerBuchstabe(+this.uuid);
+    debugger;
+    this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, schluessel, 1) .subscribe(
+      response => {
+        console.log("Update successful", response);
+        debugger;
+      },
+      error => {
+        console.error("Error updating duel stats", error);
+        debugger;
+      }
+    );
+
     this.ownCards.splice(cardIndex, 1);
     console.log(this.ownCards, cardIndex)
   }
