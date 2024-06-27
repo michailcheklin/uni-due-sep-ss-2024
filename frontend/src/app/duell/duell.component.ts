@@ -7,6 +7,7 @@ import { CardGeneratorComponent } from "../card-generator/card-generator.compone
 import { MAT_DIALOG_DATA, MatDialog, MatDialogClose, MatDialogContent, MatDialogTitle, } from '@angular/material/dialog';
 import { Deck } from "../classes/deck";
 import { DeckServiceService } from "../service/deck-service.service";
+import {DuelStatsService} from "../service/duel-stats.service";
 
 @Component({
   selector: 'app-duell',
@@ -36,7 +37,9 @@ export class DuellComponent implements OnInit {
   hasAttacked: boolean = false;
   participants: number[] = []
 
-  constructor(private duellService: DuellService, private cookies: CookieService, public dialog: MatDialog, private deckService: DeckServiceService) {
+  constructor(private duellService: DuellService, private cookies: CookieService,
+              public dialog: MatDialog, private deckService: DeckServiceService,
+              private duelstatsService:DuelStatsService) {
     this.duellService.connect().subscribe(msg => this.handleMessage(<DuellMessage>msg));
     this.timeInterval = setInterval(() => {
       if (this.timer > 0) {
@@ -144,6 +147,26 @@ export class DuellComponent implements OnInit {
     this.ownCards.push(card);
     this.cardsOnHand.splice(cardIndex, 1);
     this.cardPlayed = true;
+
+    let schluessel = 6;
+
+    switch(card.seltenheit.toUpperCase()){
+      case "LEGENDAER":
+        schluessel = 4;
+        break;
+      case "SELTEN":
+        schluessel = 5;
+        break;
+    }
+    let benutzerbuchstabe = this.getBenutzerBuchstabe(+this.uuid);
+    this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, schluessel, 1) .subscribe(
+      response => {
+        console.log("Update successful", response);
+      },
+      error => {
+        console.error("Error updating duel stats", error);
+      }
+    );
   }
 
   drawCard() {
