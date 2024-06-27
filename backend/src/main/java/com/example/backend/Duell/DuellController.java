@@ -193,5 +193,19 @@ public class DuellController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
         }
     }
+
+    @GetMapping(value = "/teilnehmer", produces="application/json")
+    public ResponseEntity<?> getDuellteilnehmer(@RequestParam long duellID) {
+        /*
+         * Prüfe, ob Duell existiert
+         */
+        Duell duell = duellService.getDuelById(duellID);
+        if (duell == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Duell nicht gefunden mit ID " + duellID);
+        }
+
+        return ResponseEntity.ok().body(new long[] {duell.getBenutzerA(), duell.getBenutzerB()});
+
+    }
 }
 
