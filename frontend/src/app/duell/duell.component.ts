@@ -34,6 +34,7 @@ export class DuellComponent implements OnInit {
   cardDrawn: boolean = false;
   cardPlayed: boolean = false;
   hasAttacked: boolean = false;
+  participants: number[] = []
 
   constructor(private duellService: DuellService, private cookies: CookieService, public dialog: MatDialog, private deckService: DeckServiceService) {
     this.duellService.connect().subscribe(msg => this.handleMessage(<DuellMessage>msg));
@@ -69,6 +70,28 @@ export class DuellComponent implements OnInit {
       this.duellService.getTurn(this.uuid).subscribe(result => this.turn = String(result));
     }
 
+    this.duellService.getParticipants(this.duellID).subscribe(
+      (data:number[]) => {
+        this.participants = data;
+        debugger;
+
+      }
+    );
+
+  }
+
+  public getBenutzerBuchstabe(userID:number): string {
+    if(this.participants[0] === userID){
+
+      debugger;
+      return "A";
+    } else if(this.participants[1] === userID){
+
+      debugger;
+      return "B";
+    }
+
+    return "-";
   }
 
   public handleMessage(msg: DuellMessage): void {
