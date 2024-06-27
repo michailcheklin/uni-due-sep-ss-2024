@@ -198,7 +198,20 @@ export class DuellComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       console.log(result);
       this.sendMessage(DuellMessageType.ATTACK_PLAYER, { "cardID": Number(result) })
-      this.enemyHP -= this.ownCards.find(card => card.karteID == result)?.angriffspunkte ?? 0;
+      let hoeheDesAngriffs:number = this.ownCards.find(card => card.karteID == result)?.angriffspunkte ?? 0;
+      this.enemyHP -= hoeheDesAngriffs;
+
+      let benutzerbuchstabe = this.getBenutzerBuchstabe(+this.uuid);
+      this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, 3, hoeheDesAngriffs) .subscribe(
+        response => {
+          console.log("Update successful", response);
+        },
+        error => {
+          console.error("Error updating duel stats", error);
+        }
+      );
+
+
     })
     this.hasAttacked = true;
   }
