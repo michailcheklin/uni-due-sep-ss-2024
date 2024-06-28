@@ -276,7 +276,28 @@ public class DuellService {
                     1, 100
             ));
 
+            /*
+             * Leaderboardpunktevergabe
+             * */
+            int playerALeaderboardPunkte = this.benutzer_Service.findeBenutzerById(duel.getBenutzerA()).getLeaderboardPunkte();
+            int playerBLeaderboardPunkte = this.benutzer_Service.findeBenutzerById(duel.getBenutzerB()).getLeaderboardPunkte();
+            int leaderboardpunktbelohnungA = Math.max(50, playerBLeaderboardPunkte-playerALeaderboardPunkte);
+            int leaderboardpunktbelohnungB = - Math.max(50, playerBLeaderboardPunkte-playerALeaderboardPunkte) / 2;
 
+            this.benutzer_Service.gebeLeaderboardpunkte(duel.getBenutzerA(), leaderboardpunktbelohnungA);
+            this.benutzer_Service.gebeLeaderboardpunkte(duel.getBenutzerB(), leaderboardpunktbelohnungB);
+
+            updateStatistik(new DuellstatistikUpdateAnfrageObjekt(
+                    duel.getDuellId(),
+                    "A",
+                    2, leaderboardpunktbelohnungA
+            ));
+
+            updateStatistik(new DuellstatistikUpdateAnfrageObjekt(
+                    duel.getDuellId(),
+                    "B",
+                    2, leaderboardpunktbelohnungB
+            ));
 
 
             duel.setRunning(false);
