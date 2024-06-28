@@ -482,9 +482,12 @@ public class DuellService {
         long userID = this.userIdToSessionId.inverse().get(sessionID);
         Duell duell = duellRepository.findByUserId(userID);
 
+        System.out.printf("Benutzer mit der ID %d hat das Duell mit der ID %d aufgegeben.\n", userID, duell.getDuellId());
+
         duell.setLoser(userID);
         this.sendToAllPlayers(duell,
                 new DuellMessage(DuellMessageType.FORFEIT, new ObjectMapper().writeValueAsString(userID)));
+        this.duellRepository.save(duell);
     }
 
     @Transactional
