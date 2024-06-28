@@ -8,6 +8,7 @@ import { MAT_DIALOG_DATA, MatDialog, MatDialogClose, MatDialogContent, MatDialog
 import { Deck } from "../classes/deck";
 import { DeckServiceService } from "../service/deck-service.service";
 import {DuelStatsService} from "../service/duel-stats.service";
+import {Router} from "@angular/router";
 
 @Component({
   selector: 'app-duell',
@@ -39,7 +40,7 @@ export class DuellComponent implements OnInit {
 
   constructor(private duellService: DuellService, private cookies: CookieService,
               public dialog: MatDialog, private deckService: DeckServiceService,
-              private duelstatsService:DuelStatsService) {
+              private duelstatsService:DuelStatsService, private router:Router) {
     this.duellService.connect().subscribe(msg => this.handleMessage(<DuellMessage>msg));
     this.timeInterval = setInterval(() => {
       if (this.timer > 0) {
@@ -274,6 +275,8 @@ export class DuellComponent implements OnInit {
     if (this.timeInterval) {
       clearInterval(this.timeInterval);
     }
+
+    this.router.navigate(['/duel-stats/' + this.duellID]);
     this.sendMessage(DuellMessageType.ENDDUEL, { player: this.uuid, duellID: this.duellID });
     this.duellService.disconnect();
   }
