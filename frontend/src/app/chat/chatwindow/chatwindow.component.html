@@ -13,21 +13,22 @@
 
 </div>
 <div class="block">
-<div class="element-sub-containerC">
-  @for(message of messages; track message.messageId){
-    <div>
-      {{message.senderId}}:{{message.message}}
-    </div>
-    <div>
-      @if(message.read ===false){
-      <button (click)="editMessage(message.messageId)">✏️</button>
-      <button (click)="deleteMessage(message.messageId)">🗑️</button>
-      }
-    </div>
+  @if(selectedChat!==""){
+    <div class="element-sub-containerC">
+    @for(message of messages; track message.messageId){
+        <div>
+         {{message.senderId}}:{{message.message}}
+        </div>
+        <div>
+          @if(message.read ===false){
+          <button (click)="editMessage(message.messageId)">✏️</button>
+          <button (click)="deleteMessage(message.messageId)">🗑️</button>
+         }
+        </div>
     
   }
-
-</div>
+      </div>
+    
 
 <div class="element-sub-containerC">
   <div>
@@ -39,6 +40,7 @@
     Send message
   </button>
 </div>
+  }
 </div>
 </div>
   

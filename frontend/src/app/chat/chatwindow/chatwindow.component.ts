@@ -51,14 +51,15 @@ export class ChatwindowComponent {
 
   refreshChat(chatId: String){
     
-    
+    this.selectedChat=chatId;
     this.chatService.fetchChatRoom(chatId, this.uuid).subscribe(chat => this.messages=chat);
     
   }
 
   sendMessage(){
     console.log(this.newMessage)
-    this.chatService.sendMessage(this.selectedChat ,this.uuid, this.newMessage).subscribe();
+    console.log(this.selectedChat)
+    this.chatService.sendMessage(this.selectedChat ,this.uuid, this.newMessage).subscribe(() => this.chatService.fetchChatRoom(this.selectedChat, this.uuid).subscribe(chat => this.messages=chat));
   }
 
   editMessage(messageId: String){
