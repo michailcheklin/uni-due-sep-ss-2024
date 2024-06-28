@@ -239,18 +239,35 @@ public class DuellService {
         Duell duel = duellRepository.findById(duelId)
                 .orElseThrow(() -> new IllegalArgumentException("Duell nicht gefunden"));
 
+        /* B hat gewonnen */
         if (duel.getLifePointsA() < 0) {
             duel.setLoser(duel.getBenutzerA());
             duel.setWinner(duel.getBenutzerB());
+
+            updateStatistik(new DuellstatistikUpdateAnfrageObjekt(
+                    duel.getDuellId(),
+                    "B",
+                    0, 1
+            ));
             duel.setRunning(false);
             this.sendToAllPlayers(duel, new DuellMessage(DuellMessageType.FORFEIT,
                     new ObjectMapper().writeValueAsString(duel.getWinner())));
             duellRepository.save(duel);
         }
 
+        /* A hat gewonnen */
         if (duel.getLifePointsB() < 0) {
-            duel.setLoser(duel.getBenutzerA());
-            duel.setWinner(duel.getBenutzerB());
+            duel.setLoser(duel.getBenutzerB());
+            duel.setWinner(duel.getBenutzerA());
+
+            updateStatistik(new DuellstatistikUpdateAnfrageObjekt(
+                    duel.getDuellId(),
+                    "A",
+                    0, 1
+            ));
+
+
+
             duel.setRunning(false);
             this.sendToAllPlayers(duel, new DuellMessage(DuellMessageType.FORFEIT,
                     new ObjectMapper().writeValueAsString(duel.getWinner())));
