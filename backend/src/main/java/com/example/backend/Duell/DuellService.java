@@ -266,6 +266,17 @@ public class DuellService {
                     0, 1
             ));
 
+            /*
+             * SEP-Coins-Vergabe
+             * */
+            this.benutzer_Service.gebeSEPCoins(duel.getBenutzerA(), 100);
+            updateStatistik(new DuellstatistikUpdateAnfrageObjekt(
+                    duel.getDuellId(),
+                    "A",
+                    1, 100
+            ));
+
+
 
 
             duel.setRunning(false);
