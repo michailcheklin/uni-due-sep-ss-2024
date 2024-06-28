@@ -1,12 +1,12 @@
-import { Component, Inject, OnInit } from '@angular/core';
-import { DuellService } from "../service/duell.service";
-import { DuellMessage, DuellMessageType } from "../classes/duell-message";
-import { CookieService } from "ngx-cookie-service";
-import { Karte } from "../classes/karte";
-import { CardGeneratorComponent } from "../card-generator/card-generator.component";
-import { MAT_DIALOG_DATA, MatDialog, MatDialogClose, MatDialogContent, MatDialogTitle, } from '@angular/material/dialog';
-import { Deck } from "../classes/deck";
-import { DeckServiceService } from "../service/deck-service.service";
+import {Component, Inject, OnInit} from '@angular/core';
+import {DuellService} from "../service/duell.service";
+import {DuellMessage, DuellMessageType} from "../classes/duell-message";
+import {CookieService} from "ngx-cookie-service";
+import {Karte} from "../classes/karte";
+import {CardGeneratorComponent} from "../card-generator/card-generator.component";
+import {MAT_DIALOG_DATA, MatDialog, MatDialogClose, MatDialogContent, MatDialogTitle,} from '@angular/material/dialog';
+import {Deck} from "../classes/deck";
+import {DeckServiceService} from "../service/deck-service.service";
 import {DuelStatsService} from "../service/duel-stats.service";
 import {Router} from "@angular/router";
 
@@ -130,6 +130,10 @@ export class DuellComponent implements OnInit {
       case DuellMessageType.SACRIFICE_CARD:
         const enemyCard: Karte = JSON.parse(msg.content);
         this.enemyCards.splice(this.enemyCards.findIndex(anyCard => anyCard.karteID == enemyCard.karteID), 1);
+        break;
+      case DuellMessageType.FORFEIT:
+        this.router.navigate(['/duel-stats/' + this.duellID]);
+        break;
     }
   }
 
