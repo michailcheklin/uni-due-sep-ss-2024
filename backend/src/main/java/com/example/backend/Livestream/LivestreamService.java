@@ -46,4 +46,8 @@ public class LivestreamService {
         livestreamRepository.save(livestream);
     }
 
+    public void endStream(Long duellId) {
+        livestreamRepository.deleteById(duellId);
+    }
+
 }
