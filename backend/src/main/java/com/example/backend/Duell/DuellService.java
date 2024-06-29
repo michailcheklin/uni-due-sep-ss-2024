@@ -20,6 +20,7 @@ import com.example.backend.Benutzer.Benutzer_Service;
 import com.example.backend.GenericWebSocket.GSocketMessage;
 import com.example.backend.GenericWebSocket.GSocketMessageType;
 import com.example.backend.GenericWebSocket.GSocketService;
+import com.example.backend.Livestream.LivestreamService;
 import com.example.backend.karten.Karte;
 import com.example.backend.karten.KarteRepository;
 import com.example.backend.karten.Seltenheit;
@@ -37,6 +38,9 @@ public class DuellService {
     DuellMessageHandler messageHandler;
 
     private final DuellRepository duellRepository;
+
+    @Autowired
+    private LivestreamService livestreamService;
 
     @Autowired
     private Benutzer_Service benutzer_Service;
@@ -126,6 +130,8 @@ public class DuellService {
 
             default -> throw new RuntimeException("Unknown Duell Type: " + msg.type);
         }
+        Long duellId = duellRepository.findByUserId(userIdToSessionId.inverse().get(session.getId())).getDuellId();
+        livestreamService.broadcast(duellId, msg);
         // DuellMessage dbgReturn = new DuellMessage(DuellMessageType.DBG, "Message
         // received");
         // this.messageHandler.sendMessage(session, dbgReturn);

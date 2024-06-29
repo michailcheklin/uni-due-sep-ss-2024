@@ -12,4 +12,8 @@ public class Livestream {
 
     List<String> viewerSessionIds;
 
+    public Livestream(long duellId) {
+        this.duellId = duellId;
+    }
+
 }
