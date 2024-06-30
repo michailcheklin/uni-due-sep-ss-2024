@@ -1,14 +1,15 @@
-import {Component, Inject, OnInit} from '@angular/core';
-import {DuellService} from "../service/duell.service";
-import {DuellMessage, DuellMessageType} from "../classes/duell-message";
-import {CookieService} from "ngx-cookie-service";
-import {Karte} from "../classes/karte";
-import {CardGeneratorComponent} from "../card-generator/card-generator.component";
-import {MAT_DIALOG_DATA, MatDialog, MatDialogClose, MatDialogContent, MatDialogTitle,} from '@angular/material/dialog';
-import {Deck} from "../classes/deck";
-import {DeckServiceService} from "../service/deck-service.service";
-import {DuelStatsService} from "../service/duel-stats.service";
-import {Router} from "@angular/router";
+import { Component, Inject, OnInit } from '@angular/core';
+import { DuellService } from "../service/duell.service";
+import { DuellMessage, DuellMessageType } from "../classes/duell-message";
+import { CookieService } from "ngx-cookie-service";
+import { Karte } from "../classes/karte";
+import { CardGeneratorComponent } from "../card-generator/card-generator.component";
+import { MAT_DIALOG_DATA, MatDialog, MatDialogClose, MatDialogContent, MatDialogTitle, } from '@angular/material/dialog';
+import { Deck } from "../classes/deck";
+import { DeckServiceService } from "../service/deck-service.service";
+import { DuelStatsService } from "../service/duel-stats.service";
+import { Router } from "@angular/router";
+import { LivestreamService } from '../service/livestream.service';
 
 @Component({
   selector: 'app-duell',
@@ -50,8 +51,8 @@ export class DuellComponent implements OnInit {
   participants: number[] = []
 
   constructor(private duellService: DuellService, private cookies: CookieService,
-              public dialog: MatDialog, private deckService: DeckServiceService,
-              private duelstatsService:DuelStatsService, private router:Router) {
+    public dialog: MatDialog, private deckService: DeckServiceService, private livestreamService: LivestreamService,
+    private duelstatsService: DuelStatsService, private router: Router) {
     this.duellService.connect().subscribe(msg => this.handleMessage(<DuellMessage>msg));
     this.timeInterval = setInterval(() => {
       if (this.timer > 0) {
@@ -84,9 +85,9 @@ export class DuellComponent implements OnInit {
     if (this.turn == "-1") {
       this.duellService.getTurn(this.uuid).subscribe(result => this.turn = String(result));
     }
-
+    this.duellService.getDuell(this.uuid).subscribe(duell => this.duellID = duell.duellId);
     this.duellService.getParticipants(this.duellID).subscribe(
-      (data:number[]) => {
+      (data: number[]) => {
         this.participants = data;
         debugger;
 
@@ -95,12 +96,12 @@ export class DuellComponent implements OnInit {
 
   }
 
-  public getBenutzerBuchstabe(userID:number): string {
-    if(this.participants[0] === userID){
+  public getBenutzerBuchstabe(userID: number): string {
+    if (this.participants[0] === userID) {
 
       debugger;
       return "A";
-    } else if(this.participants[1] === userID){
+    } else if (this.participants[1] === userID) {
 
       debugger;
       return "B";
@@ -166,7 +167,7 @@ export class DuellComponent implements OnInit {
 
     let schluessel = DuellComponent.SCHLUESSEL_NORMALE_KARTEN_GESPIELT;
 
-    switch(card.seltenheit.toUpperCase()){
+    switch (card.seltenheit.toUpperCase()) {
       case "LEGENDAER":
         schluessel = DuellComponent.SCHLUESSEL_LEGENDAERE_KARTEN_GESPIELT;
         break;
@@ -175,7 +176,7 @@ export class DuellComponent implements OnInit {
         break;
     }
     let benutzerbuchstabe = this.getBenutzerBuchstabe(+this.uuid);
-    this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, schluessel, 1) .subscribe(
+    this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, schluessel, 1).subscribe(
       response => {
         console.log("Update successful", response);
       },
@@ -214,11 +215,11 @@ export class DuellComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       console.log(result);
       this.sendMessage(DuellMessageType.ATTACK_PLAYER, { "cardID": Number(result) })
-      let hoeheDesAngriffs:number = this.ownCards.find(card => card.karteID == result)?.angriffspunkte ?? 0;
+      let hoeheDesAngriffs: number = this.ownCards.find(card => card.karteID == result)?.angriffspunkte ?? 0;
       this.enemyHP -= hoeheDesAngriffs;
 
       let benutzerbuchstabe = this.getBenutzerBuchstabe(+this.uuid);
-      this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, DuellComponent.SCHLUESSEL_SCHADEN_VERURSACHT, hoeheDesAngriffs) .subscribe(
+      this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, DuellComponent.SCHLUESSEL_SCHADEN_VERURSACHT, hoeheDesAngriffs).subscribe(
         response => {
           console.log("Update successful", response);
         },
@@ -245,7 +246,7 @@ export class DuellComponent implements OnInit {
     debugger;
     let schluessel = DuellComponent.SCHLUESSEL_NORMALE_KARTEN_GEOPFERT;
     debugger;
-    switch(card.seltenheit.toUpperCase()){
+    switch (card.seltenheit.toUpperCase()) {
       case "LEGENDAER":
         schluessel = DuellComponent.SCHLUESSEL_LEGENDAERE_KARTEN_GEOPFERT;
         break;
@@ -255,7 +256,7 @@ export class DuellComponent implements OnInit {
     }
     let benutzerbuchstabe = this.getBenutzerBuchstabe(+this.uuid);
     debugger;
-    this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, schluessel, 1) .subscribe(
+    this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, schluessel, 1).subscribe(
       response => {
         console.log("Update successful", response);
         debugger;
@@ -305,6 +306,10 @@ export class DuellComponent implements OnInit {
     const duellMsg = new DuellMessage(type, msg)
     console.log("Sending Message: ", duellMsg)
     this.duellService.sendMessage(duellMsg)
+  }
+
+  goLive() {
+    this.livestreamService.startStream(this.duellID).subscribe()
   }
 
 

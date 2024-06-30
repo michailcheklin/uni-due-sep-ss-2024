@@ -1,0 +1,10 @@
+<div class="element-body">
+    <div class="element-container">
+    @for (streamId of allStreams; track $index) {
+        <div class="element-sub-container">
+            <button class="button" (click)="watchStream(streamId)">{{ streamId }}</button>
+        </div>
+    }
+</div>
+</div>
+
