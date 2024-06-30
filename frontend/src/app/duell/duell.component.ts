@@ -11,6 +11,7 @@ import { DeckServiceService } from "../service/deck-service.service";
 import { DuelStatsService } from "../service/duel-stats.service";
 import { Router } from "@angular/router";
 import { LivestreamService } from '../service/livestream.service';
+import { Duell } from '../classes/duell';
 
 @Component({
   selector: 'app-duell',
@@ -59,7 +60,7 @@ export class DuellComponent implements OnInit {
 
   ngOnInit() {
     if (this.isViewer) {
-      this.livestreamService.connect(this.duellID).subscribe(msg => this.handleMessage(<DuellMessage>msg));
+      this.livestreamService.connect(this.duellID).subscribe(msg => this.handleLivestreamMessage(<DuellMessage>msg));
       this.timeInterval = setInterval(() => {
         if (this.timer > 0) {
           this.timer--;
@@ -112,6 +113,15 @@ export class DuellComponent implements OnInit {
     );
 
   }
+  handleLivestreamMessage(duellmsg: DuellMessage): void {
+    switch (duellmsg.type) {
+      case DuellMessageType.ATTACK_CARD || DuellMessageType.ATTACK_PLAYER || DuellMessageType.PLAY_CARD || DuellMessageType.SACRIFICE_CARD || DuellMessageType.END_TURN:
+        this.refreshPlayfield()
+        break;
+      default:
+        console.log(duellmsg.type + ": " + duellmsg.content);
+    }
+  }
 
   public getBenutzerBuchstabe(userID: number): string {
     if (this.participants[0] === userID) {
@@ -147,7 +157,7 @@ export class DuellComponent implements OnInit {
       case DuellMessageType.ATTACK_CARD:
         const card: Karte = JSON.parse(msg.content);
         const indexInOwnArray = this.ownCards.findIndex(otherCard => otherCard.karteID === card.karteID);
-        if (card.verteidigungspunkte < 0) {
+        if (card.verteidigungspunkte <= 0) {
           this.ownCards.splice(indexInOwnArray, 1);
         } else {
           this.ownCards[indexInOwnArray] = card;
@@ -317,6 +327,29 @@ export class DuellComponent implements OnInit {
   forfeit() {
     this.endDuel()
     this.sendMessage(DuellMessageType.FORFEIT, "")
+  }
+
+  refreshPlayfield() {
+    this.duellService.getDuellById(this.duellID).subscribe(duell => {
+      if (!this.isViewer) {
+        if (this.uuid == duell.benutzerB) {
+          [duell.benutzerA, duell.benutzerB] = [duell.benutzerB, duell.benutzerA];
+          [duell.benutzerADeck, duell.benutzerBDeck] = [duell.benutzerBDeck, duell.benutzerADeck];
+          [duell.benutzerAHand, duell.benutzerBHand] = [duell.benutzerBHand, duell.benutzerAHand];
+          [duell.benutzerASpielfeld, duell.benutzerBSpielfeld] = [duell.benutzerBSpielfeld, duell.benutzerASpielfeld];
+          [duell.lifePointsA, duell.lifePointsB] = [duell.lifePointsB, duell.lifePointsA];
+        }
+      }
+      this.refreshPlayfieldVariables(duell);
+    })
+  }
+
+  refreshPlayfieldVariables(duell: Duell) {
+    this.ownCards = duell.benutzerASpielfeld;
+    this.enemyCards = duell.benutzerBSpielfeld;
+    this.cardsOnHand = duell.benutzerAHand;
+    this.ownHP = duell.lifePointsA;
+    this.enemyHP = duell.lifePointsB;
   }
 
   sendMessage(type: DuellMessageType, msg: string | object) {

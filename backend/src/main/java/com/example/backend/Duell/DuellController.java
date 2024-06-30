@@ -31,7 +31,8 @@ public class DuellController {
     private Benutzer_Service benutzerService;
 
     @PostMapping("/start")
-    public ResponseEntity<String> startDuell(@RequestParam("userAId") long benutzerAId, @RequestParam("userBId") long benutzerBId) {
+    public ResponseEntity<String> startDuell(@RequestParam("userAId") long benutzerAId,
+            @RequestParam("userBId") long benutzerBId) {
         try {
             Duell duel = duellService.startNewDuel(benutzerAId, benutzerBId);
             return ResponseEntity.ok("Duell gestartet. Duel-ID: " + duel.getDuellId());
@@ -43,6 +44,16 @@ public class DuellController {
     @GetMapping("/get/{userId}")
     public ResponseEntity<?> getDuel(@PathVariable("userId") long userId) {
         Duell duel = duellService.getDuellByUserId(userId);
+        if (duel == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+        return ResponseEntity.ok(duel);
+
+    }
+
+    @GetMapping("/getByDuellId/{duellId}")
+    public ResponseEntity<?> getDuelByDuellId(@PathVariable("duellId") long duellId) {
+        Duell duel = duellService.getDuelById(duellId);
         if (duel == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
@@ -70,31 +81,34 @@ public class DuellController {
         }
     }
 
-//DUELL HERAUSFORDERUNGEN
+    // DUELL HERAUSFORDERUNGEN
 
-    //RequestParam: http://localhost:8080/duell/sendDuellRequest?userAId=1&userBId=2
-    //PathVariable: http://localhost:8080/duell/end/1
-    //RequestBody: http://localhost:8080/duell/sendDuellRequest     -> {userAId: 1, userBId: 2}
+    // RequestParam:
+    // http://localhost:8080/duell/sendDuellRequest?userAId=1&userBId=2
+    // PathVariable: http://localhost:8080/duell/end/1
+    // RequestBody: http://localhost:8080/duell/sendDuellRequest -> {userAId: 1,
+    // userBId: 2}
 
-    //HTTP-POST:
-    //URL: http://localhost:8080/duell/sendDuellRequest
-    //BODY: JSON, BINARY, TEXT
+    // HTTP-POST:
+    // URL: http://localhost:8080/duell/sendDuellRequest
+    // BODY: JSON, BINARY, TEXT
 
     @PostMapping("/sendDuellRequest")
-    public ResponseEntity<String> sendDuellRequest(@RequestParam("userAId") long benutzerAId, @RequestParam("userBId") long benutzerBId) {
+    public ResponseEntity<String> sendDuellRequest(@RequestParam("userAId") long benutzerAId,
+            @RequestParam("userBId") long benutzerBId) {
         try {
             if (gSocketService.sendDuellRequest(benutzerAId, benutzerBId)) {
                 System.out.println();
                 return ResponseEntity.ok("Duell angefragt");
             } else {
-                return ResponseEntity.badRequest().body("Der angefragte Benutzer ist offline oder es wurden nicht genug Decks erstellt");
+                return ResponseEntity.badRequest()
+                        .body("Der angefragte Benutzer ist offline oder es wurden nicht genug Decks erstellt");
             }
 
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
         }
     }
-
 
     @GetMapping("/running/{userID}")
     public ResponseEntity<String> isDuellRunning(@PathVariable("userID") long userID) {
@@ -208,4 +222,3 @@ public class DuellController {
 
     }
 }
-

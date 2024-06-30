@@ -41,7 +41,7 @@
     </div>
   </div>
 
-  <div class="element-container">
+  <div [ngIf]="!isViewer" class="element-container">
     <div class="card-container">
       @for (card of cardsOnHand; track card.karteID) {
       <div (click)="playCard(card.karteID)">
@@ -52,7 +52,7 @@
       }
     </div>
     <div class="align-right">
-      <button [ngIf]="!isViewer" class="button blue" (click)="drawCard()">Karte ziehen</button>
+      <button class="button blue" (click)="drawCard()">Karte ziehen</button>
     </div>
   </div>
 </div>

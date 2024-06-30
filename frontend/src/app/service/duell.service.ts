@@ -10,6 +10,7 @@ import { Duell } from '../classes/duell';
 })
 export class DuellService {
 
+
   private backend_url: string = "localhost:8080/duell/";
   private reconDelay = 5000;
   private reconAttempts = 10;
@@ -74,6 +75,9 @@ export class DuellService {
 
   public getDuell(userId: string) {
     return this.httpClient.get<Duell>("http://" + this.backend_url + "get/" + userId)
+  }
+  public getDuellById(duellID: number) {
+    return this.httpClient.get<Duell>("http://" + this.backend_url + "getByDuellId/" + duellID)
   }
 
   public getParticipants(duellID: number): Observable<number[]> {
