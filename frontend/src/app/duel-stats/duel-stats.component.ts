@@ -67,4 +67,17 @@ export class DuelStatsComponent implements OnInit{
 
   }
 
+  verbalizeWinningStatus(winningStatus:number):string{
+    switch (winningStatus){
+      case 0:
+        return "Verloren";
+      case 1:
+        return "Gewonnen";
+      case -1:
+        return "Aufgegeben";
+      default:
+        return "???";
+    }
+  }
+
 }
