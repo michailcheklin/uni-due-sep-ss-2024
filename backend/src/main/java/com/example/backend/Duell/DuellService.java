@@ -255,7 +255,7 @@ public class DuellService {
             */
             List<Integer> neueStatistiken = new ArrayList<>();
             neueStatistiken.addAll(duel.getDuellstatistikBenutzerB());
-            neueStatistiken.set(0, 1);
+            neueStatistiken.set(Duell.SCHLUESSEL_GEWINNSTATUS, Duell.GEWINNSTATUS_GEWONNEN);
             duel.setDuellstatistikBenutzerB(neueStatistiken);
 
 
@@ -279,7 +279,7 @@ public class DuellService {
 
             List<Integer> neueStatistiken = new ArrayList<>();
             neueStatistiken.addAll(duel.getDuellstatistikBenutzerA());
-            neueStatistiken.set(0, 1);
+            neueStatistiken.set(Duell.SCHLUESSEL_GEWINNSTATUS, Duell.GEWINNSTATUS_GEWONNEN);
             duel.setDuellstatistikBenutzerA(neueStatistiken);
         }
 
@@ -287,7 +287,7 @@ public class DuellService {
          * SEP-Coins-Vergabe
          * */
         boolean spielerAHatGewonnen = duel.getWinner()==duel.getBenutzerA();
-        this.benutzer_Service.gebeSEPCoins(duel.getBenutzerA(), 100);
+        this.benutzer_Service.gebeSEPCoins(duel.getBenutzerA(), Duell.FESTE_SEP_COIN_BELOHNUNG_NACH_AUFGABENSTELLUNG);
 
             /*
             updateStatistik(new DuellstatistikUpdateAnfrageObjekt(
@@ -300,11 +300,11 @@ public class DuellService {
         List<Integer> neueStatistiken = new ArrayList<>();
         if(spielerAHatGewonnen) {
             neueStatistiken.addAll(duel.getDuellstatistikBenutzerA());
-            neueStatistiken.set(1, 100);
+            neueStatistiken.set(Duell.SCHLUESSEL_SEP_COIN_BELOHNUNG, Duell.FESTE_SEP_COIN_BELOHNUNG_NACH_AUFGABENSTELLUNG);
             duel.setDuellstatistikBenutzerA(neueStatistiken);
         } else {
             neueStatistiken.addAll(duel.getDuellstatistikBenutzerB());
-            neueStatistiken.set(1, 100);
+            neueStatistiken.set(Duell.SCHLUESSEL_SEP_COIN_BELOHNUNG, Duell.FESTE_SEP_COIN_BELOHNUNG_NACH_AUFGABENSTELLUNG);
             duel.setDuellstatistikBenutzerB(neueStatistiken);
         }
 
@@ -337,11 +337,11 @@ public class DuellService {
         List<Integer> neueStatistikenSpielerB = new ArrayList<>(duel.getDuellstatistikBenutzerB());
 
         if(spielerAHatGewonnen) {
-            neueStatistikenSpielerA.set(2, leaderboardpunktbelohnungGewinner);
-            neueStatistikenSpielerB.set(2, leaderboardpunktbelohnungVerlierer);
+            neueStatistikenSpielerA.set(Duell.SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG, leaderboardpunktbelohnungGewinner);
+            neueStatistikenSpielerB.set(Duell.SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG, leaderboardpunktbelohnungVerlierer);
         } else {
-            neueStatistikenSpielerB.set(2, leaderboardpunktbelohnungGewinner);
-            neueStatistikenSpielerA.set(2, leaderboardpunktbelohnungVerlierer);
+            neueStatistikenSpielerB.set(Duell.SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG, leaderboardpunktbelohnungGewinner);
+            neueStatistikenSpielerA.set(Duell.SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG, leaderboardpunktbelohnungVerlierer);
         }
 
         duel.setDuellstatistikBenutzerA(neueStatistikenSpielerA);
@@ -548,16 +548,22 @@ public class DuellService {
         ));*/
 
 
-        List<Integer> neueStatistiken = new ArrayList<>();
+        List<Integer> neueStatistikenBenutzerA = new ArrayList<>();
+        List<Integer> neueStatistikenBenutzerB = new ArrayList<>();
+
+        neueStatistikenBenutzerA.addAll(duell.getDuellstatistikBenutzerA());
+        neueStatistikenBenutzerB.addAll(duell.getDuellstatistikBenutzerB());
+
         if(spielerAHatGewonnen) {
-            neueStatistiken.addAll(duell.getDuellstatistikBenutzerA());
-            neueStatistiken.set(0, 1);
-            duell.setDuellstatistikBenutzerA(neueStatistiken);
+            neueStatistikenBenutzerA.set(Duell.SCHLUESSEL_GEWINNSTATUS, Duell.GEWINNSTATUS_GEWONNEN);
+            neueStatistikenBenutzerB.set(Duell.SCHLUESSEL_GEWINNSTATUS, Duell.GEWINNSTATUS_AUFGEGEBEN);
         } else {
-            neueStatistiken.addAll(duell.getDuellstatistikBenutzerB());
-            neueStatistiken.set(0, 1);
-            duell.setDuellstatistikBenutzerB(neueStatistiken);
+            neueStatistikenBenutzerB.set(Duell.SCHLUESSEL_GEWINNSTATUS, Duell.GEWINNSTATUS_GEWONNEN);
+            neueStatistikenBenutzerA.set(Duell.SCHLUESSEL_GEWINNSTATUS, Duell.GEWINNSTATUS_AUFGEGEBEN);
         }
+
+        duell.setDuellstatistikBenutzerA(neueStatistikenBenutzerA);
+        duell.setDuellstatistikBenutzerB(neueStatistikenBenutzerB);
 
 
 
@@ -571,13 +577,14 @@ public class DuellService {
                 1, 100
         ));*/
 
+        List<Integer> neueStatistiken = new ArrayList<>();
         if(spielerAHatGewonnen) {
             neueStatistiken = new ArrayList<>(duell.getDuellstatistikBenutzerA());
-            neueStatistiken.set(1, 100);
+            neueStatistiken.set(Duell.SCHLUESSEL_SEP_COIN_BELOHNUNG, Duell.FESTE_SEP_COIN_BELOHNUNG_NACH_AUFGABENSTELLUNG);
             duell.setDuellstatistikBenutzerA(neueStatistiken);
         } else {
             neueStatistiken = new ArrayList<>(duell.getDuellstatistikBenutzerB());
-            neueStatistiken.set(1, 100);
+            neueStatistiken.set(Duell.SCHLUESSEL_SEP_COIN_BELOHNUNG, Duell.FESTE_SEP_COIN_BELOHNUNG_NACH_AUFGABENSTELLUNG);
             duell.setDuellstatistikBenutzerB(neueStatistiken);
         }
 
@@ -612,11 +619,11 @@ public class DuellService {
         List<Integer> neueStatistikenSpielerB = new ArrayList<>(duell.getDuellstatistikBenutzerB());
 
         if(spielerAHatGewonnen) {
-            neueStatistikenSpielerA.set(2, leaderboardpunktbelohnungGewinner);
-            neueStatistikenSpielerB.set(2, leaderboardpunktbelohnungVerlierer);
+            neueStatistikenSpielerA.set(Duell.SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG, leaderboardpunktbelohnungGewinner);
+            neueStatistikenSpielerB.set(Duell.SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG, leaderboardpunktbelohnungVerlierer);
         } else {
-            neueStatistikenSpielerB.set(2, leaderboardpunktbelohnungGewinner);
-            neueStatistikenSpielerA.set(2, leaderboardpunktbelohnungVerlierer);
+            neueStatistikenSpielerB.set(Duell.SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG, leaderboardpunktbelohnungGewinner);
+            neueStatistikenSpielerA.set(Duell.SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG, leaderboardpunktbelohnungVerlierer);
         }
 
         duell.setDuellstatistikBenutzerA(neueStatistikenSpielerA);

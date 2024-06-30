@@ -18,6 +18,23 @@ public class Duell {
     private static final int MAX_TURN_TIME = 120; // in Sekunden
     private static final int WARNING_TIME = 10; // in Sekunden
 
+    public static final int SCHLUESSEL_GEWINNSTATUS = 0;
+    public static final int SCHLUESSEL_SEP_COIN_BELOHNUNG = 1;
+    public static final int SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG = 2;
+    public static final int SCHLUESSEL_SCHADEN_VERURSACHT = 3;
+    public static final int SCHLUESSEL_LEGENDAERE_KARTEN_GESPIELT = 4;
+    public static final int SCHLUESSEL_SELTENE_KARTEN_GESPIELT = 5;
+    public static final int SCHLUESSEL_NORMALE_KARTEN_GESPIELT = 6;
+    public static final int SCHLUESSEL_LEGENDAERE_KARTEN_GEOPFERT = 7;
+    public static final int SCHLUESSEL_SELTENE_KARTEN_GEOPFERT = 8;
+    public static final int SCHLUESSEL_NORMALE_KARTEN_GEOPFERT = 9;
+
+    public static final int GEWINNSTATUS_GEWONNEN = 1;
+    public static final int GEWINNSTATUS_VERLOREN = 0;
+    public static final int GEWINNSTATUS_AUFGEGEBEN = -1;
+
+    public static final int FESTE_SEP_COIN_BELOHNUNG_NACH_AUFGABENSTELLUNG = 100;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long duellId;
