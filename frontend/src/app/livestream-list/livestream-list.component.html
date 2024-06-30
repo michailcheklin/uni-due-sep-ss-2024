@@ -1,10 +1,13 @@
 <div class="element-body">
-    <div class="element-container">
-    @for (streamId of allStreams; track $index) {
+    @if (selectedStream < 0) { <div class="element-container">
+        @for (streamId of allStreams; track $index) {
         <div class="element-sub-container">
             <button class="button" (click)="watchStream(streamId)">{{ streamId }}</button>
         </div>
-    }
+        }
+        @if (allStreams.length == 0) {Aktuell sind keine Streams online}
 </div>
+} @else {
+<app-duell isViewer="true" duellID="{{selectedStream}}"></app-duell>
+}
 </div>
-

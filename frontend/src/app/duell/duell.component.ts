@@ -1,4 +1,5 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject, Input, OnInit, booleanAttribute, numberAttribute } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { DuellService } from "../service/duell.service";
 import { DuellMessage, DuellMessageType } from "../classes/duell-message";
 import { CookieService } from "ngx-cookie-service";
@@ -15,7 +16,7 @@ import { LivestreamService } from '../service/livestream.service';
   selector: 'app-duell',
   standalone: true,
   imports: [
-    CardGeneratorComponent
+    CardGeneratorComponent, CommonModule
   ],
   templateUrl: './duell.component.html',
   styleUrl: './duell.component.less'
@@ -40,50 +41,66 @@ export class DuellComponent implements OnInit {
   enemyCards: Karte[] = [] //[new Karte(1, "Testkarte1", "Selten", 10, 10, "Test", "")];
   ownCards: Karte[] = []//[new Karte(2, "Testkarte1", "Selten", 10, 10, "Test", "")];
   cardsOnHand: Karte[] = []
-  duellID = 1
+  @Input({ transform: numberAttribute }) duellID = -1;
   cardsSacrificed = 0;
   sacrificedCards: number[] = [];
   timer: number = 120;
-  timeInterval;
+  timeInterval = setInterval(() => { }, 1000);
   cardDrawn: boolean = false;
   cardPlayed: boolean = false;
   hasAttacked: boolean = false;
   participants: number[] = []
+  @Input({ transform: booleanAttribute }) isViewer: boolean = false;
 
   constructor(private duellService: DuellService, private cookies: CookieService,
     public dialog: MatDialog, private deckService: DeckServiceService, private livestreamService: LivestreamService,
     private duelstatsService: DuelStatsService, private router: Router) {
-    this.duellService.connect().subscribe(msg => this.handleMessage(<DuellMessage>msg));
-    this.timeInterval = setInterval(() => {
-      if (this.timer > 0) {
-        this.timer--;
-        if (this.timer == 10 && this.isMyTurn()) {
-          console.log("Nur noch weniger als 10 Sekunden übrig")
-        }
-      } else {
-        console.log("Timer zuende")
-        clearTimeout(this.timeInterval);
-        if (this.isMyTurn()) {
-          this.forfeit()
-        }
-      }
-    }, 1000)
   }
 
   ngOnInit() {
-    this.uuid = this.cookies.get("UUID");
-    this.duellService.getRunningDuell(this.uuid).subscribe(response => {
-      if (response == "false") {
-        this.deckService.getFromUser(this.uuid).subscribe(decks => {
-          this.dialog.open(DuellSelectDeckDialog, { data: decks, disableClose: true }).afterClosed().subscribe(deckID => {
-            if (deckID == undefined) deckID = decks[0];
-            this.duellService.sendSelectedDeck(this.uuid, deckID).subscribe(result => console.log(result));
+    if (this.isViewer) {
+      this.livestreamService.connect(this.duellID).subscribe(msg => this.handleMessage(<DuellMessage>msg));
+      this.timeInterval = setInterval(() => {
+        if (this.timer > 0) {
+          this.timer--;
+        } else {
+          console.log("Timer zuende")
+          clearTimeout(this.timeInterval);
+        }
+      }, 1000)
+    }
+    else {
+      this.duellService.connect().subscribe(msg => this.handleMessage(<DuellMessage>msg));
+      this.timeInterval = setInterval(() => {
+        if (this.timer > 0) {
+          this.timer--;
+          if (this.timer == 10 && this.isMyTurn()) {
+            console.log("Nur noch weniger als 10 Sekunden übrig")
+          }
+        } else {
+          console.log("Timer zuende")
+          clearTimeout(this.timeInterval);
+          if (this.isMyTurn()) {
+            this.forfeit()
+          }
+        }
+      }, 1000)
+
+      this.uuid = this.cookies.get("UUID");
+      this.duellService.getRunningDuell(this.uuid).subscribe(response => {
+        if (response == "false") {
+          this.deckService.getFromUser(this.uuid).subscribe(decks => {
+            this.dialog.open(DuellSelectDeckDialog, { data: decks, disableClose: true }).afterClosed().subscribe(deckID => {
+              if (deckID == undefined) deckID = decks[0];
+              this.duellService.sendSelectedDeck(this.uuid, deckID).subscribe(result => console.log(result));
+            });
           });
-        });
-      }
-    })
-    if (this.turn == "-1") {
-      this.duellService.getTurn(this.uuid).subscribe(result => this.turn = String(result));
+        }
+      })
+      if (this.turn == "-1") {
+        this.duellService.getTurn(this.uuid).subscribe(result => this.turn = String(result));
+      };
+      this.duellService.getDuell(this.uuid).subscribe(duell => this.duellID = duell.duellId)
     }
     this.duellService.getDuell(this.uuid).subscribe(duell => this.duellID = duell.duellId);
     this.duellService.getParticipants(this.duellID).subscribe(
@@ -150,7 +167,7 @@ export class DuellComponent implements OnInit {
   }
 
   playCard(cardID: number) {
-    if (!this.isMyTurn()) return;
+    if (!this.isMyTurn() || this.isViewer) return;
     if (this.ownCards.length > 4) return;
     if (this.cardPlayed) return;
     let cardIndex = this.cardsOnHand.findIndex(card => card.karteID == cardID);
@@ -187,14 +204,14 @@ export class DuellComponent implements OnInit {
   }
 
   drawCard() {
-    if (!this.isMyTurn()) return;
+    if (!this.isMyTurn() || this.isViewer) return;
     if (this.cardDrawn) return;
     this.sendMessage(DuellMessageType.DRAW_CARD, "");
     this.cardDrawn = true;
   }
 
   attackCard(cardID: number) {
-    if (!this.isMyTurn()) return;
+    if (!this.isMyTurn() || this.isViewer) return;
     if (this.hasAttacked) return;
     const dialogRef = this.dialog.open(DuellSelectCardDialog, { data: this.ownCards, disableClose: true })
     dialogRef.afterClosed().subscribe(result => {
@@ -209,7 +226,7 @@ export class DuellComponent implements OnInit {
   }
 
   attackPlayer() {
-    if (!this.isMyTurn()) return;
+    if (!this.isMyTurn() || this.isViewer) return;
     if (this.hasAttacked) return;
     const dialogRef = this.dialog.open(DuellSelectCardDialog, { data: this.ownCards, disableClose: true })
     dialogRef.afterClosed().subscribe(result => {
@@ -234,7 +251,7 @@ export class DuellComponent implements OnInit {
   }
 
   sacrificeCard(cardID: number) {
-    if (!this.isMyTurn()) return;
+    if (!this.isMyTurn() || this.isViewer) return;
     if ((this.cardsSacrificed > 2)) return;
     console.log("Sacrificing Card")
     this.cardsSacrificed++;
@@ -277,7 +294,7 @@ export class DuellComponent implements OnInit {
   }
 
   endTurn() {
-    if (!this.isMyTurn()) return;
+    if (!this.isMyTurn() || this.isViewer) return;
     this.cardsSacrificed = 0;
     this.timer = 120;
     this.cardDrawn = false;

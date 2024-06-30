@@ -3,7 +3,7 @@
     <div class="hp-container" (click)="attackPlayer()">
       Gegnerische Lebenspunkte: {{ enemyHP }}
     </div>
-    <button class="align-right button green" (click)="goLive()">Live streamen</button>
+    <button [ngIf]="!isViewer" class="align-right button green" (click)="goLive()">Live streamen</button>
   </div>
   <div class="element-container">
     <div class="card-container">
@@ -15,7 +15,7 @@
       </div>
       }
     </div>
-    <button class="button red align-right" (click)="forfeit()">Aufgeben</button>
+    <button [ngIf]="!isViewer" class="button red align-right" (click)="forfeit()">Aufgeben</button>
     <div class="element-sub-container align-right">{{ timer }}</div>
   </div>
   <div class="element-container">
@@ -29,7 +29,7 @@
       }
     </div>
     <div class="align-right">
-      <button class="button red" (click)="endTurn()">Zug Beenden</button>
+      <button [ngIf]="!isViewer" class="button red" (click)="endTurn()">Zug Beenden</button>
     </div>
   </div>
   <div class="text-container">
@@ -52,7 +52,7 @@
       }
     </div>
     <div class="align-right">
-      <button class="button blue" (click)="drawCard()">Karte ziehen</button>
+      <button [ngIf]="!isViewer" class="button blue" (click)="drawCard()">Karte ziehen</button>
     </div>
   </div>
 </div>
