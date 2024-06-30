@@ -20,6 +20,17 @@ import {Router} from "@angular/router";
   styleUrl: './duell.component.less'
 })
 export class DuellComponent implements OnInit {
+  public static readonly SCHLUESSEL_GEWINNSTATUS = 0;
+  public static readonly SCHLUESSEL_SEP_COIN_BELOHNUNG = 1;
+  public static readonly SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG = 2;
+  public static readonly SCHLUESSEL_SCHADEN_VERURSACHT = 3;
+  public static readonly SCHLUESSEL_LEGENDAERE_KARTEN_GESPIELT = 4;
+  public static readonly SCHLUESSEL_SELTENE_KARTEN_GESPIELT = 5;
+  public static readonly SCHLUESSEL_NORMALE_KARTEN_GESPIELT = 6;
+  public static readonly SCHLUESSEL_LEGENDAERE_KARTEN_GEOPFERT = 7;
+  public static readonly SCHLUESSEL_SELTENE_KARTEN_GEOPFERT = 8;
+  public static readonly SCHLUESSEL_NORMALE_KARTEN_GEOPFERT = 9;
+
   uuid: string = "-1";
   sessionID: string = "-1"
   enemyHP: number = 50;
@@ -153,14 +164,14 @@ export class DuellComponent implements OnInit {
     this.cardsOnHand.splice(cardIndex, 1);
     this.cardPlayed = true;
 
-    let schluessel = 6;
+    let schluessel = DuellComponent.SCHLUESSEL_NORMALE_KARTEN_GESPIELT;
 
     switch(card.seltenheit.toUpperCase()){
       case "LEGENDAER":
-        schluessel = 4;
+        schluessel = DuellComponent.SCHLUESSEL_LEGENDAERE_KARTEN_GESPIELT;
         break;
       case "SELTEN":
-        schluessel = 5;
+        schluessel = DuellComponent.SCHLUESSEL_SELTENE_KARTEN_GESPIELT;
         break;
     }
     let benutzerbuchstabe = this.getBenutzerBuchstabe(+this.uuid);
@@ -207,7 +218,7 @@ export class DuellComponent implements OnInit {
       this.enemyHP -= hoeheDesAngriffs;
 
       let benutzerbuchstabe = this.getBenutzerBuchstabe(+this.uuid);
-      this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, 3, hoeheDesAngriffs) .subscribe(
+      this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, DuellComponent.SCHLUESSEL_SCHADEN_VERURSACHT, hoeheDesAngriffs) .subscribe(
         response => {
           console.log("Update successful", response);
         },
@@ -232,14 +243,14 @@ export class DuellComponent implements OnInit {
     debugger;
     let card = this.ownCards[cardIndex]
     debugger;
-    let schluessel = 9;
+    let schluessel = DuellComponent.SCHLUESSEL_NORMALE_KARTEN_GEOPFERT;
     debugger;
     switch(card.seltenheit.toUpperCase()){
       case "LEGENDAER":
-        schluessel = 7;
+        schluessel = DuellComponent.SCHLUESSEL_LEGENDAERE_KARTEN_GEOPFERT;
         break;
       case "SELTEN":
-        schluessel = 8;
+        schluessel = DuellComponent.SCHLUESSEL_SELTENE_KARTEN_GEOPFERT;
         break;
     }
     let benutzerbuchstabe = this.getBenutzerBuchstabe(+this.uuid);
