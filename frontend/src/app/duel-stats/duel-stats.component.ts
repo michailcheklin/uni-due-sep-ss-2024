@@ -30,10 +30,13 @@ export class DuelStatsComponent implements OnInit{
   duelstatsBenutzerB:number[] = new Array(10).fill(0);
   uuid: string = "";
   selectedID:number = -1;
+  participants:number[] = [];
+  benutzernameA:string = "";
+  benutzernameB:string = "";
 
   constructor(
     private duelstatsservice:DuelStatsService, private cookies: CookieService,  private route: ActivatedRoute ,
-    private router:Router
+    private router:Router, private duellService:DuellService, private userService:UserService
   ) {
   }
 
@@ -55,6 +58,12 @@ export class DuelStatsComponent implements OnInit{
 
     });
 
+    this.duellService.getParticipants(this.selectedID).subscribe(
+      (data:number[]) => {
+        this.participants = data;
+      }
+    );
+
     this.refreshStats();
 
   }
@@ -62,8 +71,17 @@ export class DuelStatsComponent implements OnInit{
   refreshStats():void{
     this.duelstatsservice.getDuellStats(this.selectedID, "A")
       .subscribe((duelstats: number[]) => this.duelstatsBenutzerA = duelstats);
+
+    this.userService.getAlleBenutzer().subscribe(data => {
+      this.benutzernameA =  data.filter(x => +x.id == this.participants[0])[0].benutzername
+    })
+
     this.duelstatsservice.getDuellStats(this.selectedID, "B")
       .subscribe((duelstats: number[]) => this.duelstatsBenutzerB = duelstats);
+
+    this.userService.getAlleBenutzer().subscribe(data => {
+      this.benutzernameB =  data.filter(x => +x.id == this.participants[1])[0].benutzername
+    })
 
   }
 
