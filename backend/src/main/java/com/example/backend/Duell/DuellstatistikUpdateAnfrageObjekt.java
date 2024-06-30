@@ -2,7 +2,9 @@ package com.example.backend.Duell;
 
 import lombok.Getter;
 import lombok.ToString;
+import org.springframework.transaction.annotation.Transactional;
 
+@Transactional
 @ToString
 @Getter
 public class DuellstatistikUpdateAnfrageObjekt {

@@ -5,11 +5,13 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+@Transactional
 @Entity
 public class Duell {
     private static final int MAX_CARDS_ON_FIELD = 5;
@@ -49,12 +51,12 @@ public class Duell {
 
     @Setter
     @Getter
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     private List<Integer> duellstatistikBenutzerA;
 
     @Setter
     @Getter
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     private List<Integer> duellstatistikBenutzerB;
 
 
