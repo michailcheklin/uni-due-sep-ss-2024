@@ -246,15 +246,22 @@ public class DuellService {
             duel.setLoser(duel.getBenutzerA());
             duel.setWinner(duel.getBenutzerB());
 
+            /*
             updateStatistik(new DuellstatistikUpdateAnfrageObjekt(
                     duel.getDuellId(),
                     "B",
                     0, 1
             ));
+            */
+            List<Integer> neueStatistiken = new ArrayList<>();
+            neueStatistiken.addAll(duel.getDuellstatistikBenutzerB());
+            neueStatistiken.set(0, 1);
+            duel.setDuellstatistikBenutzerB(neueStatistiken);
+
+
             duel.setRunning(false);
             this.sendToAllPlayers(duel, new DuellMessage(DuellMessageType.FORFEIT,
                     new ObjectMapper().writeValueAsString(duel.getWinner())));
-            duellRepository.save(duel);
         }
 
         /* A hat gewonnen */
@@ -262,33 +269,55 @@ public class DuellService {
             duel.setLoser(duel.getBenutzerB());
             duel.setWinner(duel.getBenutzerA());
 
+            /*
             updateStatistik(new DuellstatistikUpdateAnfrageObjekt(
                     duel.getDuellId(),
                     "A",
                     0, 1
             ));
+             */
+
+            List<Integer> neueStatistiken = new ArrayList<>();
+            neueStatistiken.addAll(duel.getDuellstatistikBenutzerA());
+            neueStatistiken.set(0, 1);
+            duel.setDuellstatistikBenutzerA(neueStatistiken);
 
             /*
              * SEP-Coins-Vergabe
              * */
+            boolean spielerAHatGewonnen = duel.getWinner()==duel.getBenutzerA();
             this.benutzer_Service.gebeSEPCoins(duel.getBenutzerA(), 100);
+
+            /*
             updateStatistik(new DuellstatistikUpdateAnfrageObjekt(
                     duel.getDuellId(),
                     "A",
                     1, 100
             ));
+            */
+
+            if(spielerAHatGewonnen) {
+                neueStatistiken.addAll(duel.getDuellstatistikBenutzerA());
+                neueStatistiken.set(1, 100);
+                duel.setDuellstatistikBenutzerA(neueStatistiken);
+            } else {
+                neueStatistiken.addAll(duel.getDuellstatistikBenutzerB());
+                neueStatistiken.set(1, 100);
+                duel.setDuellstatistikBenutzerB(neueStatistiken);
+            }
 
             /*
              * Leaderboardpunktevergabe
              * */
             int playerALeaderboardPunkte = this.benutzer_Service.findeBenutzerById(duel.getBenutzerA()).getLeaderboardPunkte();
             int playerBLeaderboardPunkte = this.benutzer_Service.findeBenutzerById(duel.getBenutzerB()).getLeaderboardPunkte();
-            int leaderboardpunktbelohnungA = Math.max(50, playerBLeaderboardPunkte-playerALeaderboardPunkte);
-            int leaderboardpunktbelohnungB = - Math.max(50, playerBLeaderboardPunkte-playerALeaderboardPunkte) / 2;
+            int leaderboardpunktbelohnungGewinner = Math.max(50, playerBLeaderboardPunkte-playerALeaderboardPunkte);
+            int leaderboardpunktbelohnungVerlierer = - Math.max(50, playerBLeaderboardPunkte-playerALeaderboardPunkte) / 2;
 
-            this.benutzer_Service.gebeLeaderboardpunkte(duel.getBenutzerA(), leaderboardpunktbelohnungA);
-            this.benutzer_Service.gebeLeaderboardpunkte(duel.getBenutzerB(), leaderboardpunktbelohnungB);
+            this.benutzer_Service.gebeLeaderboardpunkte(duel.getBenutzerA(), leaderboardpunktbelohnungGewinner);
+            this.benutzer_Service.gebeLeaderboardpunkte(duel.getBenutzerB(), leaderboardpunktbelohnungVerlierer);
 
+            /*
             updateStatistik(new DuellstatistikUpdateAnfrageObjekt(
                     duel.getDuellId(),
                     "A",
@@ -300,6 +329,23 @@ public class DuellService {
                     "B",
                     2, leaderboardpunktbelohnungB
             ));
+            */
+
+            List<Integer> neueStatistikenSpielerA = new ArrayList<>(duel.getDuellstatistikBenutzerA());
+            List<Integer> neueStatistikenSpielerB = new ArrayList<>(duel.getDuellstatistikBenutzerB());
+
+            if(spielerAHatGewonnen) {
+                neueStatistikenSpielerA.set(2, leaderboardpunktbelohnungGewinner);
+                neueStatistikenSpielerB.set(2, leaderboardpunktbelohnungVerlierer);
+            } else {
+                neueStatistikenSpielerB.set(2, leaderboardpunktbelohnungGewinner);
+                neueStatistikenSpielerA.set(2, leaderboardpunktbelohnungVerlierer);
+            }
+
+            duel.setDuellstatistikBenutzerA(neueStatistikenSpielerA);
+            duel.setDuellstatistikBenutzerB(neueStatistikenSpielerB);
+
+            duel.setRunning(false);
 
 
             duel.setRunning(false);
