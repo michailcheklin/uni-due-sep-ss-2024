@@ -11,6 +11,7 @@ import { ChatComponent } from './chat/chat.component';
 import { LoginComponent } from './login/login.component';
 import {LeaderboardComponent} from "./leaderboard/leaderboard.component";
 import {DuelStatsComponent} from "./duel-stats/duel-stats.component";
+import {DuellHistoryComponent} from "./duel-history/duel-history.component";
 
 export const routes: Routes = [
   {path: '', component: LoginComponent},
@@ -25,7 +26,8 @@ export const routes: Routes = [
   {path: 'lootboxen', component: LootboxenComponent},
   {path: 'chats', component: ChatComponent},
   {path: 'leaderboard', component: LeaderboardComponent},
-  {path: 'duel-stats/:number', component:DuelStatsComponent}
+  {path: 'duel-stats/:number', component:DuelStatsComponent},
+  {path: 'duel-history/:number', component: DuellHistoryComponent}
 ];
 
 @NgModule({
