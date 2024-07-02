@@ -41,6 +41,7 @@ export class DuellHistoryComponent implements OnInit{
   ngOnInit() {
 
     this.refreshHistory();
+    this.filterEntries();
 
   }
 
@@ -51,7 +52,9 @@ export class DuellHistoryComponent implements OnInit{
     })
   }
 
-
+  filterEntries() {
+    this.alleDuelle.filter(d => [d.benutzerA, d.benutzerB].includes(this.currentUserID) && !d.running)
+  }
 
 
 }
