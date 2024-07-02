@@ -53,8 +53,13 @@ export class DuellComponent implements OnInit {
   participants: number[] = []
   @Input({ transform: booleanAttribute }) isViewer: boolean = false;
 
-  constructor(private duellService: DuellService, private cookies: CookieService,
-    public dialog: MatDialog, private deckService: DeckServiceService, private livestreamService: LivestreamService,
+  constructor(
+    private duellService: DuellService, 
+    private cookies: CookieService, 
+   
+    public dialog: MatDialog, 
+    private deckService: DeckServiceService, 
+    private livestreamService: LivestreamService,
     private duelstatsService: DuelStatsService, private router: Router) {
   }
 

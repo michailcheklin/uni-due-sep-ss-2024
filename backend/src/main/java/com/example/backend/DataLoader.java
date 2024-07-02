@@ -34,9 +34,14 @@ public class DataLoader implements CommandLineRunner {
     public void run(String... args) throws Exception {
         // Benutzer und Freundschaften
         Benutzer benutzerA = new Benutzer("TestUser1", "Test", "User", "test@gibts.nicht", LocalDate.now(), "1", false, "");
-        Benutzer benutzerB = new Benutzer("Admin", "Admin", "Admin", "admin@gibts.nicht", LocalDate.now(), "1", true, "");
+        Benutzer benutzerB = new Benutzer("TestUser2", "Test", "User", "test1@gibts.nicht", LocalDate.now(), "1", false, "");
+        Benutzer benutzerC = new Benutzer("TestUser3", "Test", "User", "test2@gibts.nicht", LocalDate.now(), "1", false, "");
+        Benutzer benutzerD = new Benutzer("Admin", "Admin", "Admin", "admin@gibts.nicht", LocalDate.now(), "1", true, "");
+
         benutzerRepository.save(benutzerA);
         benutzerRepository.save(benutzerB);
+        benutzerRepository.save(benutzerC);
+        benutzerRepository.save(benutzerD);
         benutzerA.getFriendList().add(benutzerB);
         benutzerB.getFriendList().add(benutzerA);
         benutzerRepository.save(benutzerA);
@@ -70,10 +75,10 @@ public class DataLoader implements CommandLineRunner {
         Karte card24 = new Karte("Karte 24", Seltenheit.SELTEN, 4, 2, "Beschreibung 24", "Knight.jpg");
         Karte card25 = new Karte("Karte 25", Seltenheit.LEGENDAER, 6, 3, "Beschreibung 25", "Witch.jpg");
         Karte card26 = new Karte("Karte 26", Seltenheit.NORMAL, 2, 1, "Beschreibung 26", "Peasant.jpg");
-     
-        karteRepository.saveAll(Arrays.asList(oDeus, mage, knight, peasant, card5, card6, card7, card8, card9, card10, 
-            card11, card12, card13, card14, card15, card16, card17, card18, card19, card20, card21, card22, card23, 
-            card24, card25, card26));
+
+        karteRepository.saveAll(Arrays.asList(oDeus, mage, knight, peasant, card5, card6, card7, card8, card9, card10,
+                card11, card12, card13, card14, card15, card16, card17, card18, card19, card20, card21, card22, card23,
+                card24, card25, card26));
 
         // Decks
         Deck deck = new Deck();
@@ -87,11 +92,11 @@ public class DataLoader implements CommandLineRunner {
         Deck deck3 = new Deck();
         deck3.setBenutzerID(benutzerA.getId());
         deck3.setName("TestDeck3");
-        deck3.getKarten().addAll(Arrays.asList(oDeus, mage, knight, peasant, card17, card18, card19, card20, card21,card11));
+        deck3.getKarten().addAll(Arrays.asList(oDeus, mage, knight, peasant, card17, card18, card19, card20, card21, card11));
         Deck deck4 = new Deck();
         deck4.setBenutzerID(benutzerB.getId());
         deck4.setName("TestDeck4");
-        deck4.getKarten().addAll(Arrays.asList(oDeus, mage, knight, peasant, card23, card24, card25, card26,card22,card7));
+        deck4.getKarten().addAll(Arrays.asList(oDeus, mage, knight, peasant, card23, card24, card25, card26, card22, card7));
 
         deckRepository.save(deck);
         deckRepository.save(deck2);

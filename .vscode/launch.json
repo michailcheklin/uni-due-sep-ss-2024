@@ -15,7 +15,7 @@
             "name": "Run Script: ng",
             "request": "launch",
             "command": "npm run ng serve",
-            "cwd": "${workspaceFolder}\\frontend"
+            "cwd": "${workspaceFolder}/frontend"
         }
     ]
 }
