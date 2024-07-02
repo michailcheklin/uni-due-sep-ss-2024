@@ -54,14 +54,10 @@ export class ProfileComponent implements OnInit{
 
   ngOnInit() {
     this.uuid = this.cookies.get("UUID");
-
-    debugger;
-
     this.route.paramMap.subscribe(params => {
       const id = params.get('id');
       if (id !== null) {
         this.selectedUserID = +id;
-        debugger;
       } else {
         this.selectedUserID = +this.uuid;
       }

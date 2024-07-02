@@ -36,12 +36,10 @@ export class AppComponent implements OnInit{
 
     this.uuid = this.cookies.get("UUID");
     this.userService.setOnlineStatus((this.uuid as unknown as number), UserOnlineStatusMessageType.AUSGELOGGT).subscribe();
-    debugger;
 
     console.log(`Benutzer mit ID ${this.uuid} loggte sich aus`);
-    debugger;
 
-    
+
   }
 
 

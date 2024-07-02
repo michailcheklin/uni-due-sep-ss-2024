@@ -88,7 +88,7 @@ export class DuellComponent implements OnInit {
     this.duellService.getParticipants(this.duellID).subscribe(
       (data:number[]) => {
         this.participants = data;
-        debugger;
+
 
       }
     );
@@ -98,11 +98,11 @@ export class DuellComponent implements OnInit {
   public getBenutzerBuchstabe(userID:number): string {
     if(this.participants[0] === userID){
 
-      debugger;
+
       return "A";
     } else if(this.participants[1] === userID){
 
-      debugger;
+
       return "B";
     }
 
@@ -240,11 +240,11 @@ export class DuellComponent implements OnInit {
     this.sacrificedCards.push(cardID)
     this.sendMessage(DuellMessageType.SACRIFICE_CARD, { "cardID": cardID });
     let cardIndex = this.ownCards.findIndex(card => card.karteID == cardID);
-    debugger;
+
     let card = this.ownCards[cardIndex]
-    debugger;
+
     let schluessel = DuellComponent.SCHLUESSEL_NORMALE_KARTEN_GEOPFERT;
-    debugger;
+
     switch(card.seltenheit.toUpperCase()){
       case "LEGENDAER":
         schluessel = DuellComponent.SCHLUESSEL_LEGENDAERE_KARTEN_GEOPFERT;
@@ -254,15 +254,15 @@ export class DuellComponent implements OnInit {
         break;
     }
     let benutzerbuchstabe = this.getBenutzerBuchstabe(+this.uuid);
-    debugger;
+
     this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, schluessel, 1) .subscribe(
       response => {
         console.log("Update successful", response);
-        debugger;
+
       },
       error => {
         console.error("Error updating duel stats", error);
-        debugger;
+
       }
     );
 
