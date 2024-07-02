@@ -3,6 +3,7 @@ import {webSocket} from 'rxjs/webSocket';
 import {Observable, retry} from "rxjs";
 import {DuellMessage} from "../classes/duell-message";
 import {HttpClient} from "@angular/common/http";
+import {Duell} from "../classes/duell";
 
 @Injectable({
   providedIn: 'root'
@@ -72,5 +73,9 @@ export class DuellService {
   public getParticipants(duellID:number):Observable<number[]>{
     return this.httpClient.get<number[]>("http://" + this.backend_url + "teilnehmer" +
     "?duellID=" + duellID);
+  }
+
+  public getAllDuels():Observable<Duell[]>{
+    return this.httpClient.get<Duell[]>("http://" + this.backend_url + "alle-duelle")
   }
 }
