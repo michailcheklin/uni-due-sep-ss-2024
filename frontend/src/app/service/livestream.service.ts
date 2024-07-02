@@ -52,6 +52,6 @@ export class LivestreamService {
   }
 
   startStream(duellID: number) {
-    return this.httpClient.post("http://" + this.backend_url + "createStream", duellID)
+    return this.httpClient.post("http://" + this.backend_url + "createStream", duellID,{responseType: "text"})
   }
 }

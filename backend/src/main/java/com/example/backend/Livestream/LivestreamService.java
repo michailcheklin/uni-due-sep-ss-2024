@@ -1,5 +1,6 @@
 package com.example.backend.Livestream;
 
+import java.io.IOException;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,22 +27,27 @@ public class LivestreamService {
     }
 
     public Livestream findByDuellId(Long duellId) {
-        return this.livestreamRepository.getById(duellId);
+        return this.livestreamRepository.findById(duellId).get();
     }
 
     public void broadcast(Long duellId, DuellMessage duellMessage) {
         List<String> viewers = this.findByDuellId(duellId).viewerSessionIds;
+        if (viewers == null)
+            return;
         for (String viewer : viewers) {
             this.livestreamSocketHandler.sendMessage(viewer, duellMessage);
         }
     }
 
-    public void startStream(Long duellId) {
+    public void startStream(Long duellId) throws IOException {
+        if (this.livestreamRepository.findById(duellId) != null) {
+            throw new IOException("Das Duell wird bereits gestreamt");
+        }
         this.livestreamRepository.save(new Livestream(duellId));
     }
 
     public void addViewer(String sessionId, Long duellId) {
-        Livestream livestream = this.livestreamRepository.getById(duellId);
+        Livestream livestream = this.livestreamRepository.findById(duellId).get();
         livestream.viewerSessionIds.add(sessionId);
         livestreamRepository.save(livestream);
     }
