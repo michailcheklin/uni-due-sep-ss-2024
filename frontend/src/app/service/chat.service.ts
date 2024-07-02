@@ -18,7 +18,7 @@ export class ChatService {
   }
 
   public sendMessage(chatRoomId: String, uuid: String, message: String){
-    return this.httpClient.post<String>("http://"+ this.backend_url + "sendMessage/"+ chatRoomId + "?sessionId=" + uuid + "&message=" + message, {});
+    return this.httpClient.post("http://"+ this.backend_url + "sendMessage/"+ chatRoomId + "?sessionId=" + uuid + "&message=" + message, {} , {responseType: "text"});
   }
 
   public fetchChatRoom(chatRoomId: String, uuid: String){
@@ -26,7 +26,7 @@ export class ChatService {
   }
 
   public createNewChat(chatName: String, uuid: String, participants: number[]){
-    return this.httpClient.post<String>("http://"+ this.backend_url + "create/"+ chatName + "/" + uuid, participants, {});
+    return this.httpClient.post("http://"+ this.backend_url + "create/"+ chatName + "/" + uuid, participants, {responseType: "text"});
   }
 
   public editMessage(messageId: String, uuid: String, newMessage: String){
@@ -34,6 +34,6 @@ export class ChatService {
   }
 
   public deleteMessage(messageId: String, uuid: String){
-    return this.httpClient.post<String>("http://"+ this.backend_url + "deleteMessage/" + messageId + "?sessionId=" + uuid, {});
+    return this.httpClient.post("http://"+ this.backend_url + "deleteMessage/" + messageId + "?sessionId=" + uuid, {} , {responseType: "text"});
   }
 }

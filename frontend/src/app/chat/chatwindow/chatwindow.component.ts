@@ -5,6 +5,9 @@ import { Messages } from '../../classes/messages';
 import { ChatRoom } from '../../classes/chat';
 import { ChatService } from '../../service/chat.service';
 import { CookieService } from 'ngx-cookie-service';
+import { User } from '../../classes/user';
+import {ActivatedRoute, RouterLink, RouterLinkActive} from "@angular/router";
+import { FriendServiceService } from '../../service/friend-service.service';
 
 
 
@@ -12,54 +15,65 @@ import { CookieService } from 'ngx-cookie-service';
 @Component({
   selector: 'app-chatwindow',
   standalone: true,
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule, CommonModule, RouterLink, RouterLinkActive],
   templateUrl: './chatwindow.component.html',
   styleUrl: './chatwindow.component.less'
 })
 export class ChatwindowComponent {
 
   //CHATLIST
-  chatlist: ChatRoom[]=[new ChatRoom("1","Test1",[1,2,3]), new ChatRoom("2","Test2",[1,2,3]), new ChatRoom("3","Test3",[1,2,3]), new ChatRoom("4","Test4",[1,2,3])];
+  chatlist: ChatRoom[]=[];
   //CHATLIST
 
-  chatId = 1;
-  sender = 'John Doe';
-  text = '';
+  //FRIENDLIST
+  friendsList: User[]=[new User("1", "friend"),new User("2", "friend2"),new User("3", "friend3"),new User("4", "friend4")];
+  id: string="";
+  chat: ChatRoom;
+  //FRIENDLIST
 
-  uuid: String= "";
+  uuid: string= "";
   read: boolean = false;
-  messages: Messages[] = [new Messages("1","Moin was geht","1","1",false), new Messages("2","Nix bei dir","1","2",false)];
+  messages: Messages[] = [];
   newMessage: String="";
   testMessage: Messages;
-  selectedChat: String="";
+  selectedChat: number=-1;
+  sender = 'Kot';
 
-  constructor(private chatService: ChatService, private cookies: CookieService
+  constructor(private chatService: ChatService, private cookies: CookieService, private friendsService: FriendServiceService, private route: ActivatedRoute
   ){
     this.testMessage= new Messages("1","Moin was geht","1","1",false);
+    this.chat = new ChatRoom("","",[]);
   }
 
   ngOnInit() {
     this.uuid = this.cookies.get('UUID');
+    this.id = this.route.snapshot.paramMap.get('id') ?? this.uuid;
+    this.refreshFriendList();
     this.refreshChatList();    
+
   }
 
-    //selectChat(chatId:String){
-    // this.selectedChat= chatId;
+    selectChat(chatId:number){
+     this.selectedChat= chatId;
+     console.log(this.selectedChat);
     // console.log("Vor intervall")
     // setInterval(() => console.log("Getting messsages for "+chatId), 1000);
-    // }
+    this.getChat();
+     }
 
-  refreshChat(chatId: String){
-    
-    this.selectedChat=chatId;
-    this.chatService.fetchChatRoom(chatId, this.uuid).subscribe(chat => this.messages=chat);
+  getChat(){
+    let chatID = this.chatlist[this.selectedChat].chatRoomId;
+    console.log(chatID);
+    console.log(this.messages);
+    this.chatService.fetchChatRoom(chatID, this.uuid).subscribe(chat => this.messages=chat);
+     return;
     
   }
 
   sendMessage(){
     console.log(this.newMessage)
     console.log(this.selectedChat)
-    this.chatService.sendMessage(this.selectedChat ,this.uuid, this.newMessage).subscribe(() => this.chatService.fetchChatRoom(this.selectedChat, this.uuid).subscribe(chat => this.messages=chat));
+    this.chatService.sendMessage(this.chatlist[this.selectedChat].chatRoomId ,this.uuid, this.newMessage).subscribe(() => this.getChat());
   }
 
   editMessage(messageId: String){
@@ -67,7 +81,7 @@ export class ChatwindowComponent {
   }
 
   deleteMessage(messageId: String){
-    this.chatService.deleteMessage(messageId, this.uuid).subscribe();
+    this.chatService.deleteMessage(messageId, this.uuid).subscribe(() => this.getChat());
   }
 
   //CHATLIST
@@ -76,6 +90,28 @@ export class ChatwindowComponent {
   }
   //CHATLIST
     
+  //FRIENDLIST
+  createNewChat(){
+    this.chatService.createNewChat(this.chat.chatName, this.uuid, this.chat.participantList).subscribe(() => this.refreshChatList());
+  }
+
+  refreshFriendList(){
+    this.friendsService.getAllFriends(this.id, this.uuid).subscribe(friends => this.friendsList = friends);
+  } 
+
+  onCheckboxChange(event: Event, userId: string): void {
+    const checkbox = event.target as HTMLInputElement;
+    if (checkbox.checked) {
+      this.chat.participantList.push(parseInt(userId));
+    } else {
+      const index = this.chat.participantList.indexOf(parseInt(userId));
+      if (index > -1) {
+        this.chat.participantList.splice(index, 1);
+      }
+    }
+    console.log(this.chat.participantList)
+  }
+  //FRIENDLIST
   }
 
   

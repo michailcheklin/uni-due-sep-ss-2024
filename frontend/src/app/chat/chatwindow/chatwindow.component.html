@@ -1,11 +1,12 @@
-<div class="element-container">
-<div class="element-sub-containerC friend-list">
+<div class="wrapper">
+<div class="element-containerC">
+<div class="element-sub-containerC">
   <h1> Chats </h1>
   <br>
   
-  @for(chat of chatlist; track chat.chatRoomId){
+  @for(chat of chatlist;let i= $index; track chat.chatRoomId;){
       <div class="element-sub-container friend-entry">
-          <div class="button-div" (click)="refreshChat(chat.chatRoomId)">
+          <div class="button-div" (click)="selectChat(i)">
               {{chat.chatName}}      
           </div>
         </div>
@@ -13,7 +14,7 @@
 
 </div>
 <div class="block">
-  @if(selectedChat!==""){
+  @if(selectedChat!==-1){
     <div class="element-sub-containerC">
     @for(message of messages; track message.messageId){
         <div>
@@ -41,6 +42,23 @@
   </button>
 </div>
   }
+</div>
+</div>
+
+<div class="element-containerC friend-list">
+  <h1> Freunde </h1>
+  <br>
+  @for(friend of friendsList; track friend.id){
+      <div class="element-sub-container friend-entry">
+          <div class="friend-header">
+              <input type="checkbox" [value]="friend.id" (change)="onCheckboxChange($event, friend.id)" />
+              {{ friend.benutzername }}       
+          </div>
+        </div>
+  }
+  <input type="text" required #chatName="ngModel" [(ngModel)]="chat.chatName" name="chatName" placeholder="chatName">
+  <button (click)="createNewChat()">Chat erstellen</button>
+ 
 </div>
 </div>
   
