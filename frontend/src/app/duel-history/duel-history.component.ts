@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, ElementRef, ViewChild} from '@angular/core';
 import {NgForOf} from "@angular/common";
 
 @Component({
@@ -12,6 +12,14 @@ import {NgForOf} from "@angular/common";
 })
 
 export class DuellHistoryComponent{
+  @ViewChild('zurueckblaetternButton') zurueckblaetternButton!: ElementRef<HTMLButtonElement>;
+  @ViewChild('vorblaetternButton') vorblaetternButton!: ElementRef<HTMLButtonElement>;
+  @ViewChild('angezeigtePlaetzeLabel') angezeigtePlaetzeLabel!: ElementRef<HTMLDivElement>;
+
+  constructor(){
+
+  }
+
 
 
 }
