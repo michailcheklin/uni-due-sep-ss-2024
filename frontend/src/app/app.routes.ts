@@ -10,6 +10,7 @@ import { LootboxenComponent } from './lootboxen/lootboxen.component';
 import { ChatComponent } from './chat/chat.component';
 import { LoginComponent } from './login/login.component';
 import {LeaderboardComponent} from "./leaderboard/leaderboard.component";
+import {DuelStatsComponent} from "./duel-stats/duel-stats.component";
 
 export const routes: Routes = [
   {path: '', component: LoginComponent},
@@ -23,7 +24,8 @@ export const routes: Routes = [
   {path: 'duell', component: DuellComponent},
   {path: 'lootboxen', component: LootboxenComponent},
   {path: 'chats', component: ChatComponent},
-  {path: 'leaderboard', component: LeaderboardComponent}
+  {path: 'leaderboard', component: LeaderboardComponent},
+  {path: 'duel-stats/:number', component:DuelStatsComponent}
 ];
 
 @NgModule({

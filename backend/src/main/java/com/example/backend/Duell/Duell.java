@@ -1,18 +1,39 @@
 package com.example.backend.Duell;
 
 import com.example.backend.karten.Karte;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
+@Transactional
 @Entity
 public class Duell {
     private static final int MAX_CARDS_ON_FIELD = 5;
     private static final int MAX_TURN_TIME = 120; // in Sekunden
     private static final int WARNING_TIME = 10; // in Sekunden
+
+    public static final int SCHLUESSEL_GEWINNSTATUS = 0;
+    public static final int SCHLUESSEL_SEP_COIN_BELOHNUNG = 1;
+    public static final int SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG = 2;
+    public static final int SCHLUESSEL_SCHADEN_VERURSACHT = 3;
+    public static final int SCHLUESSEL_LEGENDAERE_KARTEN_GESPIELT = 4;
+    public static final int SCHLUESSEL_SELTENE_KARTEN_GESPIELT = 5;
+    public static final int SCHLUESSEL_NORMALE_KARTEN_GESPIELT = 6;
+    public static final int SCHLUESSEL_LEGENDAERE_KARTEN_GEOPFERT = 7;
+    public static final int SCHLUESSEL_SELTENE_KARTEN_GEOPFERT = 8;
+    public static final int SCHLUESSEL_NORMALE_KARTEN_GEOPFERT = 9;
+
+    public static final int GEWINNSTATUS_GEWONNEN = 1;
+    public static final int GEWINNSTATUS_VERLOREN = 0;
+    public static final int GEWINNSTATUS_AUFGEGEBEN = -1;
+
+    public static final int FESTE_SEP_COIN_BELOHNUNG_NACH_AUFGABENSTELLUNG = 100;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,6 +66,16 @@ public class Duell {
     @OneToMany(fetch = FetchType.EAGER)
     private List<Karte> benutzerBDeck = new ArrayList<>();
 
+    @Setter
+    @Getter
+    @ElementCollection(fetch = FetchType.EAGER)
+    private List<Integer> duellstatistikBenutzerA;
+
+    @Setter
+    @Getter
+    @ElementCollection(fetch = FetchType.EAGER)
+    private List<Integer> duellstatistikBenutzerB;
+
 
     protected Duell() {
     }
@@ -55,6 +86,41 @@ public class Duell {
         this.lifePointsA = 50.00;
         this.lifePointsB = 50.00;
         this.isRunning = true;
+
+        /*
+        * Die Duellstatistiken werden im Duell gespeichert nach Abwägung verschiedener Lösungen:
+        * A - Duellstatistikobjekt mit Variablen für jeden Statistikparameter
+        *       Problem: viel zu viele Variablennamen
+        * B - Alle Duellstatistikparameter als eine Int-Liste speichern, wobei der Gewinnstatus als Zahl
+        *       wie beim Schach (1-0 wenn A gewonnen hat) ausgedrückt wird
+        *       Problem: Komplexere Berechnung zur Zuordnung, was zu Benutzer A und was zu Benutzer B gehört
+        *
+        * Entscheidung für Speicherung der Statistiken pro beteiligten Benutzer (Mittellösung aus A und B)
+        * Da hier immer 2 Benutzer an einem Duell beteiligt sind, ist kein 2D-Int-Array nötig
+        *
+        * Indexe zu Statistikparameter
+        * 0 - Gewinnstatus (gewonnen/verloren)
+        * 1 - Erhaltene SEP-Coins
+        * 2 - Erhaltene Leaderboardpunkte
+        * 3 - Schaden verursacht
+        * 4 - Legendäre Karten gespielt
+        * 5 - Seltene Karten gespielt
+        * 6 - Normale Karten gespielt
+        * 7 - Legendäre Karten geopfert
+        * 8 - Seltene Karten geopfert
+        * 9 - Normale Karten geopfert
+        *
+        * */
+
+
+        this.duellstatistikBenutzerA = new ArrayList<>();
+        this.duellstatistikBenutzerB = new ArrayList<>();
+
+        for(int i=0; i<10; i++){
+            this.duellstatistikBenutzerA.add(0);
+            this.duellstatistikBenutzerB.add(0);
+        }
+
     }
 
     public Long getDuellId() {
