@@ -210,8 +210,16 @@ public class DuellController {
 
     /*
     * TODO: Folgende Endpunkte implementieren:
-    *  1. Alle Duelle bekommen, damit das Frontend die Daten dann filtern für die Anzeige kann
+    *  [FERTIG] 1. Alle Duelle bekommen, damit das Frontend die Daten dann filtern für die Anzeige kann
     *  2. Bei gegebener User ID und Duell ID den Gegner finden
     * */
+
+
+    @GetMapping(value="/alle-duelle", produces="application/json")
+    public ResponseEntity<List<Duell>> getAlleDuelle() {
+        List<Duell> alleDuelle = this.duellService.getAlleDuelle();
+        return new ResponseEntity<>(alleDuelle, HttpStatus.OK);
+    }
+
 }
 

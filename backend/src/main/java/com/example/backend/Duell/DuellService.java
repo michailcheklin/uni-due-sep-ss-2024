@@ -236,6 +236,10 @@ public class DuellService {
         return duellRepository.findByUserId(userId);
     }
 
+    public List<Duell> getAlleDuelle() {
+        return duellRepository.findAll();
+    }
+
     @Transactional
     public void endDuel(long duelId) throws JsonProcessingException {
         Duell duel = duellRepository.findById(duelId)
