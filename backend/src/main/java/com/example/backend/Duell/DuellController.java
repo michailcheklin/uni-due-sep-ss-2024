@@ -207,5 +207,11 @@ public class DuellController {
         return ResponseEntity.ok().body(new long[] {duell.getBenutzerA(), duell.getBenutzerB()});
 
     }
+
+    /*
+    * TODO: Folgende Endpunkte implementieren:
+    *  1. Alle Duelle bekommen, damit das Frontend die Daten dann filtern für die Anzeige kann
+    *  2. Bei gegebener User ID und Duell ID den Gegner finden
+    * */
 }
 
