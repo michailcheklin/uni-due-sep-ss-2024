@@ -1,12 +1,14 @@
-import { Component, Inject, OnInit } from '@angular/core';
-import { DuellService } from "../service/duell.service";
-import { DuellMessage, DuellMessageType } from "../classes/duell-message";
-import { CookieService } from "ngx-cookie-service";
-import { Karte } from "../classes/karte";
-import { CardGeneratorComponent } from "../card-generator/card-generator.component";
-import { MAT_DIALOG_DATA, MatDialog, MatDialogClose, MatDialogContent, MatDialogTitle, } from '@angular/material/dialog';
-import { Deck } from "../classes/deck";
-import { DeckServiceService } from "../service/deck-service.service";
+import {Component, Inject, OnInit} from '@angular/core';
+import {DuellService} from "../service/duell.service";
+import {DuellMessage, DuellMessageType} from "../classes/duell-message";
+import {CookieService} from "ngx-cookie-service";
+import {Karte} from "../classes/karte";
+import {CardGeneratorComponent} from "../card-generator/card-generator.component";
+import {MAT_DIALOG_DATA, MatDialog, MatDialogClose, MatDialogContent, MatDialogTitle,} from '@angular/material/dialog';
+import {Deck} from "../classes/deck";
+import {DeckServiceService} from "../service/deck-service.service";
+import {DuelStatsService} from "../service/duel-stats.service";
+import {Router} from "@angular/router";
 
 @Component({
   selector: 'app-duell',
@@ -18,6 +20,17 @@ import { DeckServiceService } from "../service/deck-service.service";
   styleUrl: './duell.component.less'
 })
 export class DuellComponent implements OnInit {
+  public static readonly SCHLUESSEL_GEWINNSTATUS = 0;
+  public static readonly SCHLUESSEL_SEP_COIN_BELOHNUNG = 1;
+  public static readonly SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG = 2;
+  public static readonly SCHLUESSEL_SCHADEN_VERURSACHT = 3;
+  public static readonly SCHLUESSEL_LEGENDAERE_KARTEN_GESPIELT = 4;
+  public static readonly SCHLUESSEL_SELTENE_KARTEN_GESPIELT = 5;
+  public static readonly SCHLUESSEL_NORMALE_KARTEN_GESPIELT = 6;
+  public static readonly SCHLUESSEL_LEGENDAERE_KARTEN_GEOPFERT = 7;
+  public static readonly SCHLUESSEL_SELTENE_KARTEN_GEOPFERT = 8;
+  public static readonly SCHLUESSEL_NORMALE_KARTEN_GEOPFERT = 9;
+
   uuid: string = "-1";
   sessionID: string = "-1"
   enemyHP: number = 50;
@@ -34,8 +47,11 @@ export class DuellComponent implements OnInit {
   cardDrawn: boolean = false;
   cardPlayed: boolean = false;
   hasAttacked: boolean = false;
+  participants: number[] = []
 
-  constructor(private duellService: DuellService, private cookies: CookieService, public dialog: MatDialog, private deckService: DeckServiceService) {
+  constructor(private duellService: DuellService, private cookies: CookieService,
+              public dialog: MatDialog, private deckService: DeckServiceService,
+              private duelstatsService:DuelStatsService, private router:Router) {
     this.duellService.connect().subscribe(msg => this.handleMessage(<DuellMessage>msg));
     this.timeInterval = setInterval(() => {
       if (this.timer > 0) {
@@ -69,6 +85,28 @@ export class DuellComponent implements OnInit {
       this.duellService.getTurn(this.uuid).subscribe(result => this.turn = String(result));
     }
 
+    this.duellService.getParticipants(this.duellID).subscribe(
+      (data:number[]) => {
+        this.participants = data;
+        debugger;
+
+      }
+    );
+
+  }
+
+  public getBenutzerBuchstabe(userID:number): string {
+    if(this.participants[0] === userID){
+
+      debugger;
+      return "A";
+    } else if(this.participants[1] === userID){
+
+      debugger;
+      return "B";
+    }
+
+    return "-";
   }
 
   public handleMessage(msg: DuellMessage): void {
@@ -103,6 +141,10 @@ export class DuellComponent implements OnInit {
       case DuellMessageType.SACRIFICE_CARD:
         const enemyCard: Karte = JSON.parse(msg.content);
         this.enemyCards.splice(this.enemyCards.findIndex(anyCard => anyCard.karteID == enemyCard.karteID), 1);
+        break;
+      case DuellMessageType.FORFEIT:
+        this.router.navigate(['/duel-stats/' + this.duellID]);
+        break;
     }
   }
 
@@ -121,6 +163,26 @@ export class DuellComponent implements OnInit {
     this.ownCards.push(card);
     this.cardsOnHand.splice(cardIndex, 1);
     this.cardPlayed = true;
+
+    let schluessel = DuellComponent.SCHLUESSEL_NORMALE_KARTEN_GESPIELT;
+
+    switch(card.seltenheit.toUpperCase()){
+      case "LEGENDAER":
+        schluessel = DuellComponent.SCHLUESSEL_LEGENDAERE_KARTEN_GESPIELT;
+        break;
+      case "SELTEN":
+        schluessel = DuellComponent.SCHLUESSEL_SELTENE_KARTEN_GESPIELT;
+        break;
+    }
+    let benutzerbuchstabe = this.getBenutzerBuchstabe(+this.uuid);
+    this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, schluessel, 1) .subscribe(
+      response => {
+        console.log("Update successful", response);
+      },
+      error => {
+        console.error("Error updating duel stats", error);
+      }
+    );
   }
 
   drawCard() {
@@ -152,7 +214,20 @@ export class DuellComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       console.log(result);
       this.sendMessage(DuellMessageType.ATTACK_PLAYER, { "cardID": Number(result) })
-      this.enemyHP -= this.ownCards.find(card => card.karteID == result)?.angriffspunkte ?? 0;
+      let hoeheDesAngriffs:number = this.ownCards.find(card => card.karteID == result)?.angriffspunkte ?? 0;
+      this.enemyHP -= hoeheDesAngriffs;
+
+      let benutzerbuchstabe = this.getBenutzerBuchstabe(+this.uuid);
+      this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, DuellComponent.SCHLUESSEL_SCHADEN_VERURSACHT, hoeheDesAngriffs) .subscribe(
+        response => {
+          console.log("Update successful", response);
+        },
+        error => {
+          console.error("Error updating duel stats", error);
+        }
+      );
+
+
     })
     this.hasAttacked = true;
   }
@@ -165,6 +240,32 @@ export class DuellComponent implements OnInit {
     this.sacrificedCards.push(cardID)
     this.sendMessage(DuellMessageType.SACRIFICE_CARD, { "cardID": cardID });
     let cardIndex = this.ownCards.findIndex(card => card.karteID == cardID);
+    debugger;
+    let card = this.ownCards[cardIndex]
+    debugger;
+    let schluessel = DuellComponent.SCHLUESSEL_NORMALE_KARTEN_GEOPFERT;
+    debugger;
+    switch(card.seltenheit.toUpperCase()){
+      case "LEGENDAER":
+        schluessel = DuellComponent.SCHLUESSEL_LEGENDAERE_KARTEN_GEOPFERT;
+        break;
+      case "SELTEN":
+        schluessel = DuellComponent.SCHLUESSEL_SELTENE_KARTEN_GEOPFERT;
+        break;
+    }
+    let benutzerbuchstabe = this.getBenutzerBuchstabe(+this.uuid);
+    debugger;
+    this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, schluessel, 1) .subscribe(
+      response => {
+        console.log("Update successful", response);
+        debugger;
+      },
+      error => {
+        console.error("Error updating duel stats", error);
+        debugger;
+      }
+    );
+
     this.ownCards.splice(cardIndex, 1);
     console.log(this.ownCards, cardIndex)
   }
@@ -189,6 +290,8 @@ export class DuellComponent implements OnInit {
     if (this.timeInterval) {
       clearInterval(this.timeInterval);
     }
+
+    this.router.navigate(['/duel-stats/' + this.duellID]);
     this.sendMessage(DuellMessageType.ENDDUEL, { player: this.uuid, duellID: this.duellID });
     this.duellService.disconnect();
   }

@@ -40,7 +40,7 @@ export class DuellService {
   }
 
   public disconnect(): void {
-    
+
   }
 
   public sendMessage(msg: DuellMessage) {
@@ -67,5 +67,10 @@ export class DuellService {
 
   public getTurn(userID: string) {
     return this.httpClient.get<string>("http://" + this.backend_url + "turn/" + userID);
+  }
+
+  public getParticipants(duellID:number):Observable<number[]>{
+    return this.httpClient.get<number[]>("http://" + this.backend_url + "teilnehmer" +
+    "?duellID=" + duellID);
   }
 }
