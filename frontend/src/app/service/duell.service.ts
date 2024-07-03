@@ -78,4 +78,9 @@ export class DuellService {
   public getAllDuels():Observable<Duell[]>{
     return this.httpClient.get<Duell[]>("http://" + this.backend_url + "alle-duelle")
   }
+
+  public getGegner(duellID:number, benutzerID:number){
+    return this.httpClient.get<number>("http://" + this.backend_url + "get-gegner"
+    + "?duellID=" + duellID + "&benutzerID=" + benutzerID);
+  }
 }
