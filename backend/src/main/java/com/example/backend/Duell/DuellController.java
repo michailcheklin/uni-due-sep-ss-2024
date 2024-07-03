@@ -209,13 +209,6 @@ public class DuellController {
 
     }
 
-    /*
-    * TODO: Folgende Endpunkte implementieren:
-    *  [FERTIG] 1. Alle Duelle bekommen, damit das Frontend die Daten dann filtern für die Anzeige kann
-    *  2. Bei gegebener User ID und Duell ID den Gegner finden
-    * */
-
-
     @GetMapping(value="/alle-duelle", produces="application/json")
     public ResponseEntity<List<Duell>> getAlleDuelle() {
         List<Duell> alleDuelle = this.duellService.getAlleDuelle();
@@ -240,5 +233,10 @@ public class DuellController {
 
     }
 
+    /*
+    * TODO: Folgenden Endpunkt für Test-/Debugzwecke implementieren:
+    *  Ein Duell wird erzwungen beendet und ein zufälliger Ausgang in die Statistik eingetragen
+    *  (A/B verlor regulär/durch Aufgeben)
+    * */
 }
 
