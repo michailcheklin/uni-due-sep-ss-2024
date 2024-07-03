@@ -2,5 +2,6 @@
     "java.compile.nullAnalysis.mode": "automatic",
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "redhat.java",
-    "java.format.settings.url": "eclipse-formatter.xml"
+    "java.format.settings.url": "eclipse-formatter.xml",
+    "java.configuration.updateBuildConfiguration": "automatic"
 }
