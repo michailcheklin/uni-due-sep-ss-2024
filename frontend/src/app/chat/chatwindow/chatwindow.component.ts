@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Messages } from '../../classes/messages';
@@ -35,11 +35,16 @@ export class ChatwindowComponent {
   read: boolean = false;
   messages: Messages[] = [];
   newMessage: String="";
+  editedMessage: String="";
   testMessage: Messages;
   selectedChat: number=-1;
   sender = 'Kot';
 
-  constructor(private chatService: ChatService, private cookies: CookieService, private friendsService: FriendServiceService, private route: ActivatedRoute
+  constructor(
+    private chatService: ChatService, 
+    private cookies: CookieService, 
+    private friendsService: FriendServiceService, 
+    private route: ActivatedRoute
   ){
     this.testMessage= new Messages("1","Moin was geht","1","1",false);
     this.chat = new ChatRoom("","",[]);
@@ -77,7 +82,7 @@ export class ChatwindowComponent {
   }
 
   editMessage(messageId: String){
-    this.chatService.editMessage(messageId,this.uuid, this.newMessage).subscribe();
+    this.chatService.editMessage(messageId,this.uuid, this.editedMessage).subscribe(() => this.getChat());
   }
 
   deleteMessage(messageId: String){

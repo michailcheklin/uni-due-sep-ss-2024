@@ -17,11 +17,13 @@
   @if(selectedChat!==-1){
     <div class="element-sub-containerC">
     @for(message of messages; track message.messageId){
-        <div>
-         {{message.senderId}}:{{message.message}}
+        <div class="message">
+         {{message.senderId}}:  {{message.message}}
         </div>
         <div>
           @if(message.read ===false){
+            <label for="text">edit: </label>
+            <input type="text" name="text" [(ngModel)]="editedMessage" />
           <button (click)="editMessage(message.messageId)">✏️</button>
           <button (click)="deleteMessage(message.messageId)">🗑️</button>
          }

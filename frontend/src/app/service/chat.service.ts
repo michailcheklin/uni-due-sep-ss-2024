@@ -30,7 +30,7 @@ export class ChatService {
   }
 
   public editMessage(messageId: String, uuid: String, newMessage: String){
-    return this.httpClient.post<String>("http://"+ this.backend_url + "editMessage/" + messageId + "?sessionId=" + uuid + "&newMessage=" + newMessage , {}) ;
+    return this.httpClient.post("http://"+ this.backend_url + "editMessage/" + messageId + "?sessionId=" + uuid + "&newMessage=" + newMessage , {}, {responseType: "text"}) ;
   }
 
   public deleteMessage(messageId: String, uuid: String){
