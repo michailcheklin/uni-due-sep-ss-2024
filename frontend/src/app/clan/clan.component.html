@@ -1,4 +1,37 @@
-<div class="element-body">
-    <p>clan works!</p>
+<div class="element-bodyC">
+   <div class="element-containerC">
+        <h2>Alle Clans:</h2>
+        <div class="element-sub-containerC">
+            @for(clan of allClans; track clan.clanID){
+                <div class="element-sub-container"> 
+                    {{clan.clanName}}
+                    <div class="button-div" (click)="joinClan()">
+                        beitreten
+                    </div>
+                </div>               
+            }
+        </div>
+   </div>
+   
+   @if(false){
+    <div class="element-containerC">
+            <h2>Mein Clan:</h2>
+            <div class="element-sub-containerC">
+                @for(member of myClan; track member.id){
+                    <div class="element-sub-container"> 
+                        {{member.benutzername}}
+                    </div>               
+            }
+            </div>
+    </div>
+    }@else{
+    <div class="element-containerC">
+        <h2> Neuen Clan erstellen</h2>
+        <label for="text">Clan-name:</label>
+        <input type="text" name="text" placeholder="name" [(ngModel)]="newClanName" />
+        <button (click)="createClan()">erstellen</button>
+    </div>
+    }
+
 </div>
 
