@@ -25,5 +25,5 @@ export enum DuellMessageType {
   HELLO = "HELLO", // sessionID,
   FORFEIT = "FORFEIT",
   DBG = "DBG",
-  ENDDUEL = "ENDDUEL"
+  END_DUEL = "END_DUEL"
 }

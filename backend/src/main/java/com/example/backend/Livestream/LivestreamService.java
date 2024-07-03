@@ -40,7 +40,7 @@ public class LivestreamService {
     }
 
     public void startStream(Long duellId) throws IOException {
-        if (this.livestreamRepository.findById(duellId) != null) {
+        if (!this.livestreamRepository.findById(duellId).isEmpty()) {
             throw new IOException("Das Duell wird bereits gestreamt");
         }
         this.livestreamRepository.save(new Livestream(duellId));

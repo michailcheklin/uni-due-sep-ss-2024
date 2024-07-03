@@ -325,7 +325,7 @@ export class DuellComponent implements OnInit {
     }
 
     this.router.navigate(['/duel-stats/' + this.duellID]);
-    this.sendMessage(DuellMessageType.ENDDUEL, { player: this.uuid, duellID: this.duellID });
+    this.sendMessage(DuellMessageType.END_DUEL, { player: this.uuid, duellID: this.duellID });
     this.duellService.disconnect();
   }
 
