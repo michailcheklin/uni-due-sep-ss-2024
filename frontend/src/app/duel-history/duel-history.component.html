@@ -20,25 +20,19 @@
 
   </div>
 
-    <div class="element-container">
+
+    <div class="element-container" >
       <div class="grid-vertical-container">
-        <div class="element-sub-container">
+        <div class="element-sub-container" *ngFor="let entry of displayedValues">
           <div class="grid-horizontal-container">
-            <p>1</p>
-            <p>ThisTestGoesWellIHope</p>
-            <p>-440</p>
-            <p>Verloren</p>
+            <p>{{entry[0]}}</p>
+            <p>{{entry[3]}}</p>
+            <p>{{entry[1]}}</p>
+            <p>{{entry[2]}}</p>
           </div>
         </div>
 
-        <div class="element-sub-container">
-          <div class="grid-horizontal-container">
-            <p>2</p>
-            <p>DieserTestGehtGutHoffeIch</p>
-            <p>+201</p>
-            <p>Gewonnen</p>
-          </div>
-        </div>
+
       </div>
 
 
