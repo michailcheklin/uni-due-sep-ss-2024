@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Messages } from '../../classes/messages';
@@ -8,6 +8,7 @@ import { CookieService } from 'ngx-cookie-service';
 import { User } from '../../classes/user';
 import {ActivatedRoute, RouterLink, RouterLinkActive} from "@angular/router";
 import { FriendServiceService } from '../../service/friend-service.service';
+import { switchMap, interval, Subscription } from 'rxjs';
 
 
 
@@ -40,6 +41,8 @@ export class ChatwindowComponent {
   selectedChat: number=-1;
   sender = 'Kot';
 
+  intervalSubscription: Subscription | null = null;
+
   constructor(
     private chatService: ChatService, 
     private cookies: CookieService, 
@@ -58,12 +61,24 @@ export class ChatwindowComponent {
 
   }
 
+  ngOnDestroy() {
+    if (this.intervalSubscription) {
+      this.intervalSubscription.unsubscribe();
+    }
+  }
+
     selectChat(chatId:number){
      this.selectedChat= chatId;
-     console.log(this.selectedChat);
-    // console.log("Vor intervall")
-    // setInterval(() => console.log("Getting messsages for "+chatId), 1000);
-    this.getChat();
+     //console.log(this.selectedChat);
+     //this.getChat();
+
+    if (this.intervalSubscription) {
+      this.intervalSubscription.unsubscribe();
+    }
+
+    this.intervalSubscription = interval(1000).pipe(
+      switchMap(async () => this.getChat())
+    ).subscribe();
      }
 
   getChat(){
