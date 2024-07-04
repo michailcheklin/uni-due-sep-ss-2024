@@ -170,7 +170,8 @@ public class DuellService {
             return;
         }
         List<Karte> deck;
-        if (duell.getBenutzerA() == userID) {
+        boolean isUserA = duell.getBenutzerA() == userID;
+        if (isUserA) {
             deck = duell.getBenutzerADeck();
         } else {
             deck = duell.getBenutzerBDeck();
@@ -182,6 +183,10 @@ public class DuellService {
         int index = (int) (Math.random() * deck.size());
         Karte card = deck.get(index);
         deck.remove(index);
+        if (isUserA)
+            duell.getBenutzerAHand().add(card);
+        else
+            duell.getBenutzerBHand().add(card);
         try {
             sendToPlayer(duell,
                     new DuellMessage(DuellMessageType.DRAW_CARD, new ObjectMapper().writeValueAsString(card)));

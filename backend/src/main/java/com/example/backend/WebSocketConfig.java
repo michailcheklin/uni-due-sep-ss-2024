@@ -40,10 +40,9 @@ public class WebSocketConfig implements WebSocketConfigurer {
         // Hier können neue Endpunkte für Websockets registriert werden
         registry.addHandler(messageHandlerDuell(), "/duell/socket").setAllowedOrigins("*");
         registry.addHandler(messageHandlerWebSocket(), "/socket").setAllowedOrigins("*");
-        registry.addHandler(livestreamHandler(), "/stream/*").addInterceptors(livestreamInterceptor())
+        registry.addHandler(livestreamHandler(), "/livestream/*").addInterceptors(livestreamInterceptor())
                 .setAllowedOrigins("*");
     }
-
 
     // Der Quatsch hier ist notwendig, um diesen * im path vom Handler aufzulösen
     private HandshakeInterceptor livestreamInterceptor() {

@@ -52,6 +52,12 @@ public class LivestreamService {
         livestreamRepository.save(livestream);
     }
 
+    public void removeViewer(String sessionId, Long duellId) {
+        Livestream livestream = this.livestreamRepository.findById(duellId).get();
+        livestream.viewerSessionIds.remove(sessionId);
+        livestreamRepository.save(livestream);
+    }
+
     public void endStream(Long duellId) {
         livestreamRepository.deleteById(duellId);
     }

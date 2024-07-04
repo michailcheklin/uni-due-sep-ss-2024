@@ -1,7 +1,12 @@
 <div class="element-body">
   <div style="display: flex;">
     <div class="hp-container" (click)="attackPlayer()">
-      Gegnerische Lebenspunkte: {{ enemyHP }}
+      @if (!isViewer) {
+        Gegnerische Lebenspunkte: {{ enemyHP }}
+      }
+      @else {
+        Lebenspunkte Spieler 2: {{ enemyHP }}
+      }
     </div>
     <button *ngIf="!isViewer" class="align-right button green" (click)="goLive()">Live streamen</button>
   </div>
@@ -34,14 +39,19 @@
   </div>
   <div class="text-container">
     <div class="hp-container">
-      Eigene Lebenspunkte: {{ ownHP }}
+      @if (!isViewer) {
+        Eigene Lebenspunkte: {{ ownHP }}
+      }
+      @else {
+        Lebenspunkte Spieler 1: {{ ownHP }}
+      }
     </div>
-    <div>
+    <div *ngIf="!isViewer" >
       Karten geopfert: {{ cardsSacrificed }}
     </div>
   </div>
 
-  <div class="element-container">
+  <div *ngIf="!isViewer"  class="element-container">
     <div class="card-container">
       @for (card of cardsOnHand; track card.karteID) {
       <div (click)="playCard(card.karteID)">
@@ -52,7 +62,7 @@
       }
     </div>
     <div class="align-right">
-      <button *ngIf="!isViewer" class="button blue" (click)="drawCard()">Karte ziehen</button>
+      <button class="button blue" (click)="drawCard()">Karte ziehen</button>
     </div>
   </div>
 </div>

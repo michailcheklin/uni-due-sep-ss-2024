@@ -20,6 +20,7 @@ export class LivestreamService {
   }
 
   createConnection(duellId: number): Observable<any> {
+    console.log("Connection to Duell " + duellId + " established")
     this.webSocketSubject = webSocket("ws://" + this.backend_url + duellId);
     return new Observable(observer => {
       this.webSocketSubject?.pipe(

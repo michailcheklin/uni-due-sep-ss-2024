@@ -13,6 +13,8 @@ import { Router } from "@angular/router";
 import { LivestreamService } from '../service/livestream.service';
 import { Duell } from '../classes/duell';
 
+const TIMEOUT = 120;
+
 @Component({
   selector: 'app-duell',
   standalone: true,
@@ -45,7 +47,7 @@ export class DuellComponent implements OnInit {
   @Input({ transform: numberAttribute }) duellID = -1;
   cardsSacrificed = 0;
   sacrificedCards: number[] = [];
-  timer: number = 120;
+  timer: number = TIMEOUT;
   timeInterval = setInterval(() => { }, 1000);
   cardDrawn: boolean = false;
   cardPlayed: boolean = false;
@@ -74,6 +76,7 @@ export class DuellComponent implements OnInit {
           clearTimeout(this.timeInterval);
         }
       }, 1000)
+      this.refreshPlayfield();
     }
     else {
       this.duellService.connect().subscribe(msg => this.handleMessage(<DuellMessage>msg));
@@ -106,7 +109,10 @@ export class DuellComponent implements OnInit {
       if (this.turn == "-1") {
         this.duellService.getTurn(this.uuid).subscribe(result => this.turn = String(result));
       };
-      this.duellService.getDuell(this.uuid).subscribe(duell => this.duellID = duell.duellId)
+      this.duellService.getDuell(this.uuid).subscribe(duell => {
+        this.duellID = duell.duellId;
+        this.refreshPlayfield();
+      })
     }
     this.duellService.getDuell(this.uuid).subscribe(duell => this.duellID = duell.duellId);
     this.duellService.getParticipants(this.duellID).subscribe(
@@ -118,13 +124,20 @@ export class DuellComponent implements OnInit {
     );
 
   }
-  handleLivestreamMessage(duellmsg: DuellMessage): void {
+  public handleLivestreamMessage(duellmsg: DuellMessage): void {
+    duellmsg = duellmsg as DuellMessage;
+    console.log(duellmsg);
+    console.log(typeof duellmsg)
     switch (duellmsg.type) {
-      case DuellMessageType.ATTACK_CARD || DuellMessageType.ATTACK_PLAYER || DuellMessageType.PLAY_CARD || DuellMessageType.SACRIFICE_CARD || DuellMessageType.END_TURN:
+      case DuellMessageType.ATTACK_CARD:
+      case DuellMessageType.ATTACK_PLAYER:
+      case DuellMessageType.PLAY_CARD:
+      case DuellMessageType.SACRIFICE_CARD:
+      case DuellMessageType.END_TURN:
         this.refreshPlayfield()
         break;
       default:
-        console.log(duellmsg.type + ": " + duellmsg.content);
+        console.log("Did not refresh anything because:\n" + duellmsg.type + ": " + duellmsg.content);
     }
   }
 
@@ -150,7 +163,7 @@ export class DuellComponent implements OnInit {
         this.sessionID = msg.content;
         break;
       case DuellMessageType.END_TURN:
-        this.timer = 120;
+        this.timer = TIMEOUT;
         this.turn = msg.content;
         break;
       case DuellMessageType.DRAW_CARD:
@@ -311,7 +324,7 @@ export class DuellComponent implements OnInit {
   endTurn() {
     if (!this.isMyTurn() || this.isViewer) return;
     this.cardsSacrificed = 0;
-    this.timer = 120;
+    this.timer = TIMEOUT;
     this.cardDrawn = false;
     this.cardPlayed = false;
     this.hasAttacked = false;
@@ -335,6 +348,7 @@ export class DuellComponent implements OnInit {
   }
 
   refreshPlayfield() {
+    console.log("Refreshing Playfield");
     this.duellService.getDuellById(this.duellID).subscribe(duell => {
       if (!this.isViewer) {
         if (this.uuid == duell.benutzerB) {
