@@ -67,6 +67,7 @@ export class DuellHistoryComponent implements OnInit, AfterViewInit{
     this.duellservice.getAllDuels().subscribe((data:Duell[]) =>{
       this.alleDuelle = data;
       this.alleDuelle = this.alleDuelle.filter(d => {return [d.benutzerA, d.benutzerB].includes(this.currentUserID) && !d.running;})
+      this.alleDuelle = this.alleDuelle.reverse();
       this.lastpage = Math.max(1, Math.ceil(this.alleDuelle.length / eintraegeProSeite));
       console.log(this.alleDuelle);
       this.updateDisplayedEntries();
