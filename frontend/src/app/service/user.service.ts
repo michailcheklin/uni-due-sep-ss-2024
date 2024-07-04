@@ -60,7 +60,6 @@ export class UserService {
     }
 
     let statusToPost:string = "";
-    debugger;
 
     switch(onlineStatus){
       case UserOnlineStatusMessageType.EINGELOGGT:
@@ -79,7 +78,6 @@ export class UserService {
         statusToPost="Online";
         break;
     }
-    debugger;
 
     return this.httpClient
       .post(this.backend_url + "/setze-benutzeronlinestatus/" + id  + "?neuerStatus="  + statusToPost  , {"id":id, "onlineStatus":statusToPost});
