@@ -37,7 +37,7 @@ export class DuellHistoryComponent implements OnInit{
 
     this.uuid = this.cookies.get("UUID");
     this.route.paramMap.subscribe((params:ParamMap) => {
-      const id = params.get('id');
+      const id = params.get('number');
       if (id !== null) {
         this.currentUserID = +id;
       } else {
