@@ -233,10 +233,6 @@ public class DuellController {
 
     }
 
-    /*
-    * TODO: Folgenden Endpunkt für Test-/Debugzwecke implementieren:
-    *  Ein Duell wird erzwungen beendet und ein zufälliger Ausgang in die Statistik eingetragen
-    *  (A/B verlor regulär/durch Aufgeben)
-    * */
+
 }
 
