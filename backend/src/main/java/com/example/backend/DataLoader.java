@@ -194,7 +194,7 @@ public class DataLoader implements CommandLineRunner {
         duellRepository.save(duellI);
         duellRepository.save(duellJ);
 
-        for(int i=0; i<10; i++){
+        for(int i=0; i<20; i++){
 
             Benutzer gegner = switch(i%3){
                 case 0 -> benutzerC;
