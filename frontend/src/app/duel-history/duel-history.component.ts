@@ -21,7 +21,7 @@ import {DuellComponent} from "../duell/duell.component";
 export class DuellHistoryComponent implements OnInit{
   @ViewChild('zurueckblaetternButton') zurueckblaetternButton!: ElementRef<HTMLButtonElement>;
   @ViewChild('vorblaetternButton') vorblaetternButton!: ElementRef<HTMLButtonElement>;
-  @ViewChild('angezeigtePlaetzeLabel') angezeigtePlaetzeLabel!: ElementRef<HTMLDivElement>;
+  @ViewChild('angezeigteErgebnisseLabel') angezeigteErgebnisseLabel!: ElementRef<HTMLDivElement>;
 
   alleDuelle:Duell[] = [];
   currentUserID:number = -1;

@@ -40,9 +40,9 @@
 
   <div class="element-container">
     <div class="element-sub-container">
-      <button #zurueckblaetternButton id="zurueckblaettern-button" >◀</button>
-      <div #angezeigtePlaetzeLabel id="angezeigte-plaetze">Ergebnisse 1-2/2</div>
-      <button #vorblaetternButton id="vorblaettern-button">▶</button>
+      <button #zurueckblaetternButton id="zurueckblaettern-button" (click)="umblaettern('zurück')">◀</button>
+      <div #angezeigteErgebnisseLabel id="angezeigte-plaetze">Ergebnisse</div>
+      <button #vorblaetternButton id="vorblaettern-button" (click)="umblaettern('vor')">▶</button>
     </div>
   </div>
 
