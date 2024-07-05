@@ -130,7 +130,7 @@ public class DuellService {
 
             default -> throw new RuntimeException("Unknown Duell Type: " + msg.type);
         }
-        Long duellId = duellRepository.findByUserId(userIdToSessionId.inverse().get(session.getId())).getDuellId();
+        Long duellId = getDuellByUserId(userIdToSessionId.inverse().get(session.getId())).getDuellId();
         livestreamService.broadcast(duellId, msg);
         // DuellMessage dbgReturn = new DuellMessage(DuellMessageType.DBG, "Message
         // received");
@@ -138,7 +138,7 @@ public class DuellService {
     }
 
     private void onSacrificeCard(long userId, long cardId) {
-        Duell duell = duellRepository.findByUserId(userId);
+        Duell duell = getDuellByUserId(userId);
         if (duell == null) {
             System.out.println("Duell not found");
             return;
@@ -164,7 +164,7 @@ public class DuellService {
     }
 
     private void onDrawCard(Long userID) {
-        Duell duell = duellRepository.findByUserId(userID);
+        Duell duell = getDuellByUserId(userID);
         if (duell == null) {
             System.out.println("Duell not found");
             return;
@@ -199,7 +199,7 @@ public class DuellService {
     private void onHello(DuellMessage msg, String sessionId) throws JsonProcessingException {
         System.out.println("Hello from Player " + msg.content);
         this.userIdToSessionId.put(Long.valueOf(msg.content), sessionId);
-        Duell duell = duellRepository.findByUserId(Long.parseLong(msg.content));
+        Duell duell = getDuellByUserId(Long.parseLong(msg.content));
         this.sendToAllPlayers(duell, new DuellMessage(DuellMessageType.END_TURN,
                 new ObjectMapper().writeValueAsString(duell.getBenutzerA())));
     }
@@ -244,7 +244,10 @@ public class DuellService {
 
     @Transactional(readOnly = true)
     public Duell getDuellByUserId(long userId) {
-        return duellRepository.findByUserId(userId);
+        List<Duell> userDuells = duellRepository.findByUserId(userId);
+        Duell[] foundDuells = (Duell[]) userDuells.stream().filter(duell -> duell.isRunning()).toArray();
+        assert (foundDuells.length == 1);
+        return foundDuells[0];
     }
 
     @Transactional
@@ -332,7 +335,7 @@ public class DuellService {
     }
 
     public void playCard(long playerId, long karteId, Long[] sacrificeKarten) throws JsonProcessingException {
-        Duell duell = duellRepository.findByUserId(playerId);
+        Duell duell = getDuellByUserId(playerId);
         Karte karte = karteRepository.findById(karteId)
                 .orElseThrow(() -> new IllegalArgumentException("Karte nicht gefunden"));
 
@@ -381,7 +384,7 @@ public class DuellService {
     }
 
     public void attackCard(long userId, long attackID, long defendID) throws JsonProcessingException {
-        Duell duell = duellRepository.findByUserId(userId);
+        Duell duell = getDuellByUserId(userId);
         if (duell == null) {
             System.out.println("Duell nicht gefunden");
             return;
@@ -432,7 +435,7 @@ public class DuellService {
     }
 
     public void attackPlayer(Long userId, Long karteId) throws JsonProcessingException {
-        Duell duell = duellRepository.findByUserId(userId);
+        Duell duell = getDuellByUserId(userId);
         if (duell == null) {
             System.out.println("Duell nicht gefunden");
             return;
@@ -459,7 +462,7 @@ public class DuellService {
     @Transactional
     public void forfeit(String sessionID) throws JsonProcessingException {
         long userID = this.userIdToSessionId.inverse().get(sessionID);
-        Duell duell = duellRepository.findByUserId(userID);
+        Duell duell = getDuellByUserId(userID);
 
         System.out.printf("Benutzer mit der ID %d hat das Duell mit der ID %d aufgegeben.\n", userID,
                 duell.getDuellId());
