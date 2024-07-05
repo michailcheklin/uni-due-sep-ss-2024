@@ -1,5 +1,6 @@
 package com.example.backend.Duell;
 
+import com.example.backend.Benutzer.Benutzer;
 import com.example.backend.Benutzer.Benutzer_Service;
 import com.example.backend.Decks.Deck_Service;
 import com.example.backend.GenericWebSocket.GSocketService;
@@ -221,4 +222,30 @@ public class DuellController {
         return ResponseEntity.ok().body(new long[] {duell.getBenutzerA(), duell.getBenutzerB()});
 
     }
+
+    @GetMapping(value="/alle-duelle", produces="application/json")
+    public ResponseEntity<List<Duell>> getAlleDuelle() {
+        List<Duell> alleDuelle = this.duellService.getAlleDuelle();
+        return new ResponseEntity<>(alleDuelle, HttpStatus.OK);
+    }
+
+    @GetMapping(value="/get-gegner")
+    public ResponseEntity<Long> getGegner(@RequestParam long duellID, @RequestParam long benutzerID){
+        Duell duell = duellService.getDuelById(duellID);
+        long benutzerA = duell.getBenutzerA();
+        long benutzerB = duell.getBenutzerB();
+
+        if(benutzerID == benutzerA) {
+            return ResponseEntity.ok().body(benutzerB);
+        } else if(benutzerID == benutzerB){
+            return ResponseEntity.ok().body(benutzerA);
+        } else {
+            return new ResponseEntity<>(-1L, HttpStatus.NOT_FOUND);
+        }
+
+
+
+    }
+
+
 }

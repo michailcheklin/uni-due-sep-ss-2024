@@ -1,4 +1,4 @@
-import {Component, Inject} from '@angular/core';
+import {Component, Inject, OnInit} from '@angular/core';
 import {NgIf, NgStyle} from "@angular/common";
 import {User} from "../classes/user";
 import {UserService} from "../service/user.service";
@@ -31,7 +31,7 @@ import {WebsocketService} from "../service/websocket.service";
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.less'
 })
-export class ProfileComponent {
+export class ProfileComponent implements OnInit{
   pictureEditVisible = false;
   userData: User = new User("2", "Testuser");
   profilePicture: File | null = null;
@@ -39,6 +39,7 @@ export class ProfileComponent {
   selectedImage: number = 0;
   dialogRef: MatDialogRef<any> | undefined;
   uuid: string = "";
+  selectedUserID:number = -1;
 
   constructor(
     private userService: UserService,
@@ -53,6 +54,16 @@ export class ProfileComponent {
 
   ngOnInit() {
     this.uuid = this.cookies.get("UUID");
+    this.route.paramMap.subscribe(params => {
+      const id = params.get('id');
+      if (id !== null) {
+        this.selectedUserID = +id;
+      } else {
+        this.selectedUserID = +this.uuid;
+      }
+
+    });
+
     this.refreshInfo()
   }
 

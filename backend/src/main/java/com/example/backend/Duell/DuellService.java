@@ -250,6 +250,10 @@ public class DuellService {
         return foundDuells[0];
     }
 
+    public List<Duell> getAlleDuelle() {
+        return duellRepository.findAll();
+    }
+
     @Transactional
     public void endDuel(long duelId) throws JsonProcessingException {
         Duell duel = duellRepository.findById(duelId)
@@ -279,13 +283,64 @@ public class DuellService {
 
         /* A hat gewonnen */
         if (duel.getLifePointsB() < 0) {
-            duel.setLoser(duel.getBenutzerA());
-            duel.setWinner(duel.getBenutzerB());
-            duel.setRunning(false);
-            this.sendToAllPlayers(duel, new DuellMessage(DuellMessageType.FORFEIT,
-                    new ObjectMapper().writeValueAsString(duel.getWinner())));
-            duellRepository.save(duel);
+            duel.setLoser(duel.getBenutzerB());
+            duel.setWinner(duel.getBenutzerA());
+
+            List<Integer> neueStatistiken = new ArrayList<>();
+            neueStatistiken.addAll(duel.getDuellstatistikBenutzerA());
+            neueStatistiken.set(Duell.SCHLUESSEL_GEWINNSTATUS, Duell.GEWINNSTATUS_GEWONNEN);
+            duel.setDuellstatistikBenutzerA(neueStatistiken);
         }
+
+        /*
+         * SEP-Coins-Vergabe
+         * */
+        boolean spielerAHatGewonnen = duel.getWinner()==duel.getBenutzerA();
+        this.benutzer_Service.gebeSEPCoins(duel.getBenutzerA(), Duell.FESTE_SEP_COIN_BELOHNUNG_NACH_AUFGABENSTELLUNG);
+
+        List<Integer> neueStatistiken = new ArrayList<>();
+        if(spielerAHatGewonnen) {
+            neueStatistiken.addAll(duel.getDuellstatistikBenutzerA());
+            neueStatistiken.set(Duell.SCHLUESSEL_SEP_COIN_BELOHNUNG, Duell.FESTE_SEP_COIN_BELOHNUNG_NACH_AUFGABENSTELLUNG);
+            duel.setDuellstatistikBenutzerA(neueStatistiken);
+        } else {
+            neueStatistiken.addAll(duel.getDuellstatistikBenutzerB());
+            neueStatistiken.set(Duell.SCHLUESSEL_SEP_COIN_BELOHNUNG, Duell.FESTE_SEP_COIN_BELOHNUNG_NACH_AUFGABENSTELLUNG);
+            duel.setDuellstatistikBenutzerB(neueStatistiken);
+        }
+
+        /*
+         * Leaderboardpunktevergabe
+         * */
+        int playerALeaderboardPunkte = this.benutzer_Service.findeBenutzerById(duel.getBenutzerA()).getLeaderboardPunkte();
+        int playerBLeaderboardPunkte = this.benutzer_Service.findeBenutzerById(duel.getBenutzerB()).getLeaderboardPunkte();
+        int leaderboardpunktbelohnungGewinner = Math.max(50, playerBLeaderboardPunkte-playerALeaderboardPunkte);
+        int leaderboardpunktbelohnungVerlierer = - Math.max(50, playerBLeaderboardPunkte-playerALeaderboardPunkte) / 2;
+
+        this.benutzer_Service.gebeLeaderboardpunkte(duel.getBenutzerA(), leaderboardpunktbelohnungGewinner);
+        this.benutzer_Service.gebeLeaderboardpunkte(duel.getBenutzerB(), leaderboardpunktbelohnungVerlierer);
+
+        List<Integer> neueStatistikenSpielerA = new ArrayList<>(duel.getDuellstatistikBenutzerA());
+        List<Integer> neueStatistikenSpielerB = new ArrayList<>(duel.getDuellstatistikBenutzerB());
+
+        if(spielerAHatGewonnen) {
+            neueStatistikenSpielerA.set(Duell.SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG, leaderboardpunktbelohnungGewinner);
+            neueStatistikenSpielerB.set(Duell.SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG, leaderboardpunktbelohnungVerlierer);
+        } else {
+            neueStatistikenSpielerB.set(Duell.SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG, leaderboardpunktbelohnungGewinner);
+            neueStatistikenSpielerA.set(Duell.SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG, leaderboardpunktbelohnungVerlierer);
+        }
+
+        duel.setDuellstatistikBenutzerA(neueStatistikenSpielerA);
+        duel.setDuellstatistikBenutzerB(neueStatistikenSpielerB);
+
+        duel.setRunning(false);
+
+
+        duel.setRunning(false);
+        this.sendToAllPlayers(duel, new DuellMessage(DuellMessageType.FORFEIT,
+                new ObjectMapper().writeValueAsString(duel.getWinner())));
+        duellRepository.save(duel);
     }
 
     public void sendToAllPlayers(Duell duell, DuellMessage msg) {
@@ -545,7 +600,7 @@ public class DuellService {
          * spielerAHatGewonnen ?"A" : "B",
          * 2, leaderboardpunktbelohnungGewinner
          * ));
-         * 
+         *
          * updateStatistik(new DuellstatistikUpdateAnfrageObjekt(
          * duell.getDuellId(),
          * spielerAHatGewonnen ? "B" : "A",

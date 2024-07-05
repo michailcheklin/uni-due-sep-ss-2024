@@ -1,0 +1,49 @@
+<div class="element-body">
+  <div class = "duel-history-header">Duellhistorie</div>
+
+  <div class="element-container">
+
+
+
+    <div class="grid-header-container">
+      <div class="element-sub-container">
+        <div class="grid-horizontal-container">
+          <p>Nr.</p>
+          <p>Gegner</p>
+          <p>Erhaltene Leaderboardpunkte</p>
+          <p>Ausgang des Duells</p>
+        </div>
+      </div>
+
+    </div>
+
+
+  </div>
+
+
+    <div class="element-container" >
+      <div class="grid-vertical-container">
+        <div class="element-sub-container" *ngFor="let entry of displayedValues">
+          <div class="grid-horizontal-container">
+            <p>{{entry[0]}}</p>
+            <p>{{entry[3]}}</p>
+            <p>{{entry[1]}}</p>
+            <p>{{entry[2]}}</p>
+          </div>
+        </div>
+
+
+      </div>
+
+
+    </div>
+
+  <div class="element-container">
+    <div class="element-sub-container">
+      <button #zurueckblaetternButton id="zurueckblaettern-button" (click)="umblaettern('zurück')">◀</button>
+      <div #angezeigteErgebnisseLabel id="angezeigte-plaetze">Ergebnisse</div>
+      <button #vorblaetternButton id="vorblaettern-button" (click)="umblaettern('vor')">▶</button>
+    </div>
+  </div>
+
+</div>

@@ -61,6 +61,14 @@
                         <th>SEP-Coins</th>
                         <td>{{ userData.sepCoins }}</td>
                     </tr>
+                    <tr>
+                        <th>Link zur Duellhistorie:</th>
+                        <td>
+                          <a routerLink="/duel-history/{{selectedUserID}}" routerLinkActive="active" ariaCurrentWhenActive="page">
+                          Duellhistorie</a>
+                        </td>
+                    </tr>
+
                 </table>
             </div>
 
