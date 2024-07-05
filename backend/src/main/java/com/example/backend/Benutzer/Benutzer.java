@@ -78,6 +78,11 @@ public class Benutzer implements Serializable {
     @Getter
     private String profilBildPfad;
 
+    @Setter
+    @Getter
+    @Column(unique = true)
+    private String clan;
+
     private boolean isFriendListPrivate = false;
 
     @Getter
