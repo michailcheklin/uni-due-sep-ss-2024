@@ -53,6 +53,7 @@ export class DuellComponent implements OnInit {
   cardPlayed: boolean = false;
   hasAttacked: boolean = false;
   participants: number[] = []
+  benutzerbuchstabenmapping: {[key:number]:string} = {"-1":"A", "-2":"B"};
   @Input({ transform: booleanAttribute }) isViewer: boolean = false;
 
   constructor(
@@ -118,7 +119,12 @@ export class DuellComponent implements OnInit {
     this.duellService.getParticipants(this.duellID).subscribe(
       (data:number[]) => {
         this.participants = data;
-        debugger;
+        this.benutzerbuchstabenmapping = {
+          [data[0]]:"A",
+          [data[1]]:"B",
+        }
+
+
 
       }
     );
@@ -139,20 +145,6 @@ export class DuellComponent implements OnInit {
       default:
         console.log("Did not refresh anything because:\n" + duellmsg.type + ": " + duellmsg.content);
     }
-  }
-
-  public getBenutzerBuchstabe(userID: number): string {
-    if (this.participants[0] === userID) {
-
-
-      return "A";
-    } else if (this.participants[1] === userID) {
-
-
-      return "B";
-    }
-
-    return "-";
   }
 
   public handleMessage(msg: DuellMessage): void {
@@ -220,13 +212,25 @@ export class DuellComponent implements OnInit {
         schluessel = DuellComponent.SCHLUESSEL_SELTENE_KARTEN_GESPIELT;
         break;
     }
-    let benutzerbuchstabe = this.getBenutzerBuchstabe(+this.uuid);
-    this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, schluessel, 1).subscribe(
-      response => {
-        console.log("Update successful", response);
-      },
-      error => {
-        console.error("Error updating duel stats", error);
+
+
+    this.duellService.getParticipants(this.duellID).subscribe(
+      (data:number[]) => {
+        this.participants = data;
+        this.benutzerbuchstabenmapping = {
+          [data[0]]:"A",
+          [data[1]]:"B",
+        }
+
+        let benutzerbuchstabe = this.benutzerbuchstabenmapping[+this.uuid];
+        this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, schluessel, 1).subscribe(
+          response => {
+            console.log("Update successful", response);
+          },
+          error => {
+            console.error("Error updating duel stats", error);
+          }
+        );
       }
     );
   }
@@ -263,13 +267,23 @@ export class DuellComponent implements OnInit {
       let hoeheDesAngriffs: number = this.ownCards.find(card => card.karteID == result)?.angriffspunkte ?? 0;
       this.enemyHP -= hoeheDesAngriffs;
 
-      let benutzerbuchstabe = this.getBenutzerBuchstabe(+this.uuid);
-      this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, DuellComponent.SCHLUESSEL_SCHADEN_VERURSACHT, hoeheDesAngriffs).subscribe(
-        response => {
-          console.log("Update successful", response);
-        },
-        error => {
-          console.error("Error updating duel stats", error);
+      this.duellService.getParticipants(this.duellID).subscribe(
+        (data:number[]) => {
+          this.participants = data;
+          this.benutzerbuchstabenmapping = {
+            [data[0]]:"A",
+            [data[1]]:"B",
+          }
+
+          let benutzerbuchstabe = this.benutzerbuchstabenmapping[+this.uuid];
+          this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, DuellComponent.SCHLUESSEL_SCHADEN_VERURSACHT, hoeheDesAngriffs).subscribe(
+            response => {
+              console.log("Update successful", response);
+            },
+            error => {
+              console.error("Error updating duel stats", error);
+            }
+          );
         }
       );
 
@@ -299,16 +313,23 @@ export class DuellComponent implements OnInit {
         schluessel = DuellComponent.SCHLUESSEL_SELTENE_KARTEN_GEOPFERT;
         break;
     }
-    let benutzerbuchstabe = this.getBenutzerBuchstabe(+this.uuid);
+    this.duellService.getParticipants(this.duellID).subscribe(
+      (data:number[]) => {
+        this.participants = data;
+        this.benutzerbuchstabenmapping = {
+          [data[0]]:"A",
+          [data[1]]:"B",
+        }
 
-    this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, schluessel, 1) .subscribe(
-      response => {
-        console.log("Update successful", response);
-
-      },
-      error => {
-        console.error("Error updating duel stats", error);
-
+        let benutzerbuchstabe = this.benutzerbuchstabenmapping[+this.uuid];
+        this.duelstatsService.updateDuelStats(this.duellID, benutzerbuchstabe, schluessel, 1).subscribe(
+          response => {
+            console.log("Update successful", response);
+          },
+          error => {
+            console.error("Error updating duel stats", error);
+          }
+        );
       }
     );
 
