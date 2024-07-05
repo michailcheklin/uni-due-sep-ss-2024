@@ -1,0 +1,54 @@
+package com.example.backend.Clan;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+
+
+@RestController
+@CrossOrigin(origins = "http://localhost:4200")
+@RequestMapping("/clan")
+public class ClanController {
+
+    @Autowired
+    private ClanService clanService;
+
+    @PostMapping(path = "/erstelleClan", produces = "application/json", consumes = "application/json")
+    public ResponseEntity<?> erstelleClan(@RequestParam String clanName, @RequestParam long userId) {
+        try {
+            clanService.erstelleClan(clanName, userId);
+            return ResponseEntity.status(HttpStatus.CREATED).body("Clan erstellt");
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+        }
+    }
+
+    @PostMapping(path = "/benutzerHinzufuegen", produces = "application/json")
+    public ResponseEntity<?> benutzerHinzufuegen(@RequestParam long userId, @RequestParam long clandId) {
+        try {
+            clanService.benutzerHinzufuegen(userId, clandId);
+            System.out.println("Benutzer wurde dem Clan hinzugefügt");
+            return ResponseEntity.ok().build();
+        } 
+        catch (RuntimeException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
+    }    
+    
+    @GetMapping(path = "/alleClans", produces = "application/json")
+    public ResponseEntity<List<Clan>> alles() {
+        
+            List<Clan> clans = clanService.alleClans();
+            return ResponseEntity.ok(clans);
+       
+    }
+}
