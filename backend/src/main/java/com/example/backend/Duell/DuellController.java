@@ -42,7 +42,7 @@ public class DuellController {
         }
     }
 
-    @GetMapping("/get/{userId}")
+    @GetMapping(value = "/get/{userId}", produces = "application/json")
     public ResponseEntity<?> getDuel(@PathVariable("userId") long userId) {
         Duell duel = duellService.getDuellByUserId(userId);
         if (duel == null) {

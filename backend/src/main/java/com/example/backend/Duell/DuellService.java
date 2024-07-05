@@ -245,9 +245,9 @@ public class DuellService {
     @Transactional(readOnly = true)
     public Duell getDuellByUserId(long userId) {
         List<Duell> userDuells = duellRepository.findByUserId(userId);
-        Duell[] foundDuells = (Duell[]) userDuells.stream().filter(duell -> duell.isRunning()).toArray();
-        assert (foundDuells.length == 1);
-        return foundDuells[0];
+        List<Duell> foundDuells =  userDuells.stream().filter(duell -> duell.isRunning()).toList();
+        assert (foundDuells.size() == 1);
+        return foundDuells.get(0);
     }
 
     public List<Duell> getAlleDuelle() {
