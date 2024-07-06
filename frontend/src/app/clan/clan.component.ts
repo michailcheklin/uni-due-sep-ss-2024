@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { CookieService } from 'ngx-cookie-service';
 import { Messages } from '../classes/messages';
 import { ChatService } from '../service/chat.service';
+import { UserService } from '../service/user.service';
 
 @Component({
   selector: 'app-clan',
@@ -16,10 +17,11 @@ import { ChatService } from '../service/chat.service';
 })
 export class ClanComponent implements OnInit {
 
-  allClans: Clan[] = [new Clan("aids", "1"), new Clan("aids2", "2"), new Clan("aids3", "3")]
-  myClan: User[] = []
+  allClans: Clan[] = []
+  myClan: Clan = new Clan()
   newClanName: String = "";
-  uuid: String = "";
+  uuid: string = "";
+  userData: User = new User("2", "Testuser");
 
   //CLAN-CHAT
   messages: Messages[] = [];
@@ -33,20 +35,42 @@ export class ClanComponent implements OnInit {
   constructor(
     private clanService: ClanService, 
     private cookies: CookieService,
-    private chatService: ChatService){
+    private chatService: ChatService,
+    private userService: UserService
+  ){
 
   }
   ngOnInit() {
     this.uuid = this.cookies.get("UUID");
     this.refreshClanList();
+    this.refreshUserInfo()
   }
 
   refreshClanList(){
-    this.clanService.getAllClans().subscribe(allClans => this.allClans=allClans);
+    this.clanService.getAllClans().subscribe(allClans => {
+      this.allClans=allClans;
+      console.log(this.allClans)
+    })
+    
   }
 
-  joinClan(){
+  refreshUserInfo(){
+    this.userService.getUserData(this.uuid).subscribe(data => {
+      this.userData=data
+      console.log(data)
+    });
+  }
 
+  joinClan(clanId: String){
+    console.log(clanId)
+    this.clanService.benutzerHinzufuegen(this.uuid, clanId).subscribe(() => {
+      this.refreshUserInfo();
+      //this.getClanByName();
+    })
+  }
+
+  getClanByName(){
+    this.clanService.getClanByName(this.userData.clan).subscribe(clan => this.myClan=clan)
   }
 
   createClan(){

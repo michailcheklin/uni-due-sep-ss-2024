@@ -25,6 +25,10 @@ export class ClanService {
     return this.httpClient.get<Clan[]>(this.backend_url + "alleClans")
   }
 
+  public getClanByName(clanName:String){
+    return this.httpClient.get<Clan>(this.backend_url + "clanByName?clanName=" + clanName)
+  }
+
 
 
 }

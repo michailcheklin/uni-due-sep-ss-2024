@@ -2,22 +2,24 @@
    <div class="element-containerC">
         <h2>Alle Clans:</h2>
         <div class="element-sub-containerC">
-            @for(clan of allClans; track clan.clanID){
+            @for(clan of allClans; track clan.clandID){
                 <div class="element-sub-container"> 
                     {{clan.clanName}}
-                    <div class="button-div" (click)="joinClan()">
+                    @if(userData.clan===null){
+                    <div class="button-div" (click)="joinClan(clan.clandID)">
                         beitreten
                     </div>
+                }
                 </div>               
             }
         </div>
    </div>
    
-   @if(false){
+   @if(userData.clan!==null){
     <div class="element-containerC">
             <h2>Mein Clan:</h2>
             <div class="element-sub-containerC">
-                @for(member of myClan; track member.id){
+                @for(member of myClan.clan; track member.id){
                     <div class="element-sub-container"> 
                         {{member.benutzername}}
                     </div>               
