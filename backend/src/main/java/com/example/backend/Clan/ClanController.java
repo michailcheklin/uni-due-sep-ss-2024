@@ -43,11 +43,15 @@ public class ClanController {
     }
 
     @GetMapping(path = "/alleClans", produces = "application/json")
-    public ResponseEntity<List<Clan>> alles() {
-
-        List<Clan> clans = clanService.alleClans();
-        return ResponseEntity.ok(clans);
-
+    public ResponseEntity<List<Clan>> alleClans() {
+            try {
+                List<Clan> clans = clanService.alleClans();
+                return ResponseEntity.status(HttpStatus.OK).body(clans);
+            }
+            catch (RuntimeException e) {
+                System.out.println(e.getMessage());
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+            }
     }
 
     @GetMapping(path = "/clanById", produces= "application/json") 
@@ -56,10 +60,8 @@ public class ClanController {
             Clan clan = clanService.clanById(clanId);
             return ResponseEntity.status(HttpStatus.OK).body(clan);
         }
-
         catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         }
     }
-
 }
