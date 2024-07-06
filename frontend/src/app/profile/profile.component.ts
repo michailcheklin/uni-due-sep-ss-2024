@@ -96,7 +96,7 @@ export class ProfileComponent implements OnInit{
       this.userData = data;
       this.imageStyleData["background-image"] = `url(${"../../assets/" + this.userData.profilBildPfad})`;
     });
-    console.log(this.userData.id, this.uuid);
+    console.log(this.userData.id, this.uuid, this.userData.clan);
   }
 
   sendDuellRequest(userID: string) {

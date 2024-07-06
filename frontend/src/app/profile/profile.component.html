@@ -62,6 +62,14 @@
                         <td>{{ userData.sepCoins }}</td>
                     </tr>
                     <tr>
+                        <th>Clan</th>
+                        @if(userData.clan!==null){
+                        <td>{{ userData.clan }}</td>
+                        }@else{
+                            <td>kein Clan</td>
+                        }
+                    </tr>
+                    <tr>
                         <th>Link zur Duellhistorie:</th>
                         <td>
                           <a routerLink="/duel-history/{{selectedUserID}}" routerLinkActive="active" ariaCurrentWhenActive="page">
