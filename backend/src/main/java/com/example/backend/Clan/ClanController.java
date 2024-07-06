@@ -1,5 +1,6 @@
 package com.example.backend.Clan;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,8 +50,9 @@ public class ClanController {
                 return ResponseEntity.status(HttpStatus.OK).body(clans);
             }
             catch (RuntimeException e) {
+                List<Clan> clan = new ArrayList<>();
                 System.out.println(e.getMessage());
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(clan);
             }
     }
 
