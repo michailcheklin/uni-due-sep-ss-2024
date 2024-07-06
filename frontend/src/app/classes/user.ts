@@ -11,7 +11,8 @@ export class User {
   isAdmin: boolean;
   profilBildPfad: string;
   onlineStatus: string | undefined;
-  leaderboardplatz: number | undefined
+  leaderboardplatz: number | undefined;
+  clan: String;
 
   constructor(id: string, nickname: string) {
     this.id = id;
@@ -25,6 +26,7 @@ export class User {
     this.sepCoins = 0
     this.isAdmin = false
     this.profilBildPfad = ""
+    this.clan = ""
     }
 
   isOnline(id: string | undefined): string {

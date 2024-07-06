@@ -2,9 +2,8 @@ import { User } from "./user";
 
 export class Clan {
 
-
-    clanName: String;
     clanID: String;
+    clanName: String;
     clan: User[]=[];
 
     constructor(clanName: String, clanID: String){

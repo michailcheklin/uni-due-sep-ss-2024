@@ -42,7 +42,7 @@ export class ClanComponent implements OnInit {
   }
 
   refreshClanList(){
-    
+    this.clanService.getAllClans().subscribe(allClans => this.allClans=allClans);
   }
 
   joinClan(){
@@ -50,7 +50,7 @@ export class ClanComponent implements OnInit {
   }
 
   createClan(){
-
+    this.clanService.erstelleClan(this.newClanName, this.uuid).subscribe(() => this.refreshClanList())
   }
 
   //CLAN-CHAT
