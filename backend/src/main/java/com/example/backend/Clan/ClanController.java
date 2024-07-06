@@ -23,9 +23,10 @@ public class ClanController {
     private ClanService clanService;
 
     @PostMapping(path = "/erstelleClan", produces = "application/json", consumes = "application/json")
-    public ResponseEntity<?> erstelleClan(@RequestParam String clanName, @RequestParam long userId) {
+    public ResponseEntity<?> erstelleClan(@RequestParam String clanName) {
         try {
-            clanService.erstelleClan(clanName, userId);
+            clanService.erstelleClan(clanName);
+            System.out.println("Clan erstellt");
             return ResponseEntity.status(HttpStatus.CREATED).body("Clan erstellt");
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
@@ -45,10 +46,28 @@ public class ClanController {
     }    
     
     @GetMapping(path = "/alleClans", produces = "application/json")
-    public ResponseEntity<List<Clan>> alles() {
+    public ResponseEntity<List<Clan>> alleClans() {
         
+        try {
             List<Clan> clans = clanService.alleClans();
-            return ResponseEntity.ok(clans);
-       
+            return ResponseEntity.status(HttpStatus.OK).body(clans);
+        }
+
+        catch (RuntimeException e) {
+            System.out.println(e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+        }
+    }
+
+    @GetMapping(path = "/clanById", produces= "application/json") 
+    public ResponseEntity<Clan> clandById(@RequestParam long clanId) {
+        try {
+            Clan clan = clanService.clanById(clanId);
+            return ResponseEntity.status(HttpStatus.OK).body(clan);
+        }
+
+        catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        }
     }
 }
