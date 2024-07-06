@@ -12,7 +12,7 @@ export class User {
   profilBildPfad: string;
   onlineStatus: string | undefined;
   leaderboardplatz: number | undefined;
-  clan: String;
+  clan: string;
 
   constructor(id: string, nickname: string) {
     this.id = id;
