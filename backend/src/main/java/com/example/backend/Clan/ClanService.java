@@ -17,16 +17,16 @@ public class ClanService {
     @Autowired
     private Benutzer_Repository benutzerRepository;
 
-    public void erstelleClan(String clanName) {
+    public void erstelleClan(String clanName, long userId) {
+
         try {
             Clan clan = new Clan(clanName);
-            //this.benutzerHinzufuegen(userId, clan.getClandID());
+            this.benutzerHinzufuegen(userId, clan.getClandID());
             clanRepository.save(clan);
+        } catch (RuntimeException e) {
+            System.out.println("Clan konnte nicht erstellt werden!");
         }
 
-        catch (RuntimeException e) {
-            System.out.println("Clan konnte nicht erstellt werden");
-        }
     }
 
     public void benutzerHinzufuegen(long userId, long clanId) {
