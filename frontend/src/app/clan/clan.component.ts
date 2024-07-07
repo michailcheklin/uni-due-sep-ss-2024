@@ -78,6 +78,11 @@ export class ClanComponent implements OnInit {
   }
 
   //CLAN-CHAT
+
+  createNewChat(){
+    //this.chatService.createNewChat("Clan-Chat", this.uuid,  ).subscribe();
+  }
+
   sendMessage(){
     console.log(this.newMessage)
     console.log(this.selectedChat)

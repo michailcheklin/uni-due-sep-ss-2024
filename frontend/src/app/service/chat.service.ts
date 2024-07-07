@@ -36,4 +36,8 @@ export class ChatService {
   public deleteMessage(messageId: String, uuid: String){
     return this.httpClient.post("http://"+ this.backend_url + "deleteMessage/" + messageId + "?sessionId=" + uuid, {} , {responseType: "text"});
   }
+
+  public addUserToChatRoom(chatRoomId: String, uuid: String){
+    return this.httpClient.post("http://"+ this.backend_url + "addUser?chatRoomId=" + chatRoomId + "&userId=" + uuid, {})
+  }
 }
