@@ -1,8 +1,5 @@
 package com.example.backend.Chat;
 
-
-
-
 import com.example.backend.Benutzer.Benutzer;
 import com.example.backend.Benutzer.Benutzer_Repository;
 import com.example.backend.Benutzer.Benutzer_Service;
@@ -35,33 +32,37 @@ public class ChatService {
     @Autowired
     public Benutzer_Service loginService;
 
-    public ChatService(Benutzer_Service loginService){
+    public ChatService(Benutzer_Service loginService) {
         this.loginService = loginService;
     }
 
-
-    public List<Message> fetchChatRoomBySessionId(String sessionId, Long chatRoomId){
+    public List<Message> fetchChatRoomBySessionId(String sessionId, Long chatRoomId) {
         Benutzer user = loginService.getUserBySessionID(sessionId);
-        if (user == null) return null;
+        if (user == null)
+            return null;
         Optional<ChatRoom> chatRoom = chatRoomRepository.findById(chatRoomId);
-        if(chatRoom.isEmpty()) return null;
+        if (chatRoom.isEmpty())
+            return null;
         List<Message> messageListFromChatRoom = messageRepository.findByChatRoomIdOrderByMessageId(chatRoomId);
-        for(int i = 0; i < messageListFromChatRoom.size(); i++){
-            if(user.getId() != messageListFromChatRoom.get(i).getSenderId()){
+        for (int i = 0; i < messageListFromChatRoom.size(); i++) {
+            if (user.getId() != messageListFromChatRoom.get(i).getSenderId()) {
                 Message message = messageListFromChatRoom.get(i);
                 message.setRead(true);
                 messageListFromChatRoom.get(i).setRead(true);
                 messageRepository.save(message);
             }
-        }return messageListFromChatRoom;
+        }
+        return messageListFromChatRoom;
     }
 
-    public boolean addNewMessage(String sessionId, Long chatRoomId, String message){
+    public boolean addNewMessage(String sessionId, Long chatRoomId, String message) {
         Benutzer user = loginService.getUserBySessionID(sessionId);
-        if(user == null) return false;
+        if (user == null)
+            return false;
         Optional<ChatRoom> chatRoom = chatRoomRepository.findById(chatRoomId);
-        if(chatRoom.isEmpty()) return false;
-        if(chatRoom.get().isUserIdPresent(user.getId().intValue())){
+        if (chatRoom.isEmpty())
+            return false;
+        if (chatRoom.get().isUserIdPresent(user.getId().intValue())) {
             Message msg = new Message();
             msg.setMessage(message);
             msg.setSenderId(user.getId());
@@ -75,35 +76,38 @@ public class ChatService {
         return false;
     }
 
-    public List<ChatRoom> getChatRooms(String sessionId){
-        if(loginService.getUserBySessionID(sessionId) == null) return null;
+    public List<ChatRoom> getChatRooms(String sessionId) {
+        if (loginService.getUserBySessionID(sessionId) == null)
+            return null;
         int[] userChatRoomListIDS = loginService.getUserBySessionID(sessionId).getChatList();
         List<ChatRoom> userChatRoomList = chatRoomRepository.findAll();
-        for(int i = 0; i < userChatRoomList.size(); i++){
+        for (int i = 0; i < userChatRoomList.size(); i++) {
             boolean deleteFromList = true;
-            for(int j = 0; j < userChatRoomListIDS.length; j++){
-                if(!deleteFromList || userChatRoomListIDS[j] == userChatRoomList.get(i).getChatRoomId()) deleteFromList = false;
-                else continue;
+            for (int j = 0; j < userChatRoomListIDS.length; j++) {
+                if (!deleteFromList || userChatRoomListIDS[j] == userChatRoomList.get(i).getChatRoomId())
+                    deleteFromList = false;
+                else
+                    continue;
             }
-            if(deleteFromList){
+            if (deleteFromList) {
                 userChatRoomList.remove(i);
                 i--;
             }
         }
-        for(int j = 0; j < userChatRoomList.size(); j++){
+        for (int j = 0; j < userChatRoomList.size(); j++) {
             System.out.println(Arrays.toString(userChatRoomList.get(j).getParticipantList()));
         }
         return userChatRoomList;
     }
 
-
-    public boolean editMessage(Long messageId, String sessionId, String newMessage){
+    public boolean editMessage(Long messageId, String sessionId, String newMessage) {
         Benutzer user = loginService.getUserBySessionID(sessionId);
-        if(user == null) return false;
+        if (user == null)
+            return false;
         Optional<Message> messageOptional = messageRepository.findById(messageId);
-        if(messageOptional.isPresent()){
+        if (messageOptional.isPresent()) {
             Message message = messageOptional.get();
-            if(message.getSenderId() != user.getId() || message.isRead()){
+            if (message.getSenderId() != user.getId() || message.isRead()) {
                 return false;
             }
             message.setMessage(newMessage);
@@ -113,49 +117,55 @@ public class ChatService {
         return false;
     }
 
-    public boolean deleteMessage(Long messageId, String sessionId){
+    public boolean deleteMessage(Long messageId, String sessionId) {
         Benutzer user = loginService.getUserBySessionID(sessionId);
-        if(user == null) return false;
+        if (user == null)
+            return false;
         Optional<Message> messageOptional = messageRepository.findById(messageId);
         Message message = messageOptional.get();
-        if(message.getSenderId() != user.getId() || message.isRead()){
+        if (message.getSenderId() != user.getId() || message.isRead()) {
             return false;
         }
         messageRepository.deleteById(messageId);
         return true;
     }
+
     public boolean createChatRoom(String chatName, int[] participants, String sessionId) {
 
         var accId = sessionRepository.findSessionsBySessionID(sessionId).getAccID();
-        if (!userRepository.existsById(accId)){
+        if (!userRepository.existsById(accId)) {
             return false;
         }
         for (int i = 0; i < participants.length; i++) {
-            if (!userRepository.existsById((long) participants[i])) return false;
+            if (!userRepository.existsById((long) participants[i]))
+                return false;
         }
         ChatRoom chatRoom = new ChatRoom();
-        //sessionRepository.findSessionsBySessionID(sessionId).getAccID().intValue();
-        int creatorId = sessionRepository.findSessionsBySessionID(sessionId).getAccID().intValue();;
+        // sessionRepository.findSessionsBySessionID(sessionId).getAccID().intValue();
+        int creatorId = sessionRepository.findSessionsBySessionID(sessionId).getAccID().intValue();
+        ;
         boolean addCreator = true;
         for (int i = 0; i < participants.length; i++) {
-            if(participants[i] == creatorId) addCreator = false;
+            if (participants[i] == creatorId)
+                addCreator = false;
         }
-        int[] participantsList = addCreator?new int [participants.length+1]:new int[participants.length];
-        for(int i = 0; i < participants.length; i++){
+        int[] participantsList = addCreator ? new int[participants.length + 1] : new int[participants.length];
+        for (int i = 0; i < participants.length; i++) {
             participantsList[i] = participants[i];
         }
-        if(addCreator) participantsList[participants.length] = creatorId;
+        if (addCreator)
+            participantsList[participants.length] = creatorId;
 
         chatRoom.setChatName(chatName);
         chatRoom.setParticipantList(participantsList);
         chatRoomRepository.save(chatRoom);
 
-        for (int i = 0; i < participantsList.length; i++){
+        for (int i = 0; i < participantsList.length; i++) {
             Optional<Benutzer> user = Optional.ofNullable(userRepository.findById((long) participantsList[i]));
-            int[] chatList = Optional.ofNullable(user.get().getChatList()).orElse( new int[0]);
-            int[] updatedChatList = new int[chatList.length+1];
+            int[] chatList = Optional.ofNullable(user.get().getChatList()).orElse(new int[0]);
+            int[] updatedChatList = new int[chatList.length + 1];
 
-            for (int j = 0; j < chatList.length; j++){
+            for (int j = 0; j < chatList.length; j++) {
                 updatedChatList[j] = chatList[j];
             }
             updatedChatList[chatList.length] = chatRoom.getChatRoomId().intValue();
@@ -164,5 +174,16 @@ public class ChatService {
         }
         return true;
     }
-   }
 
+    public void addUserToChatRoom(Long chatRoomId, int userId) {
+        Optional<ChatRoom> chatRoomOptional = chatRoomRepository.findById(chatRoomId);
+        if (chatRoomOptional.isPresent()) {
+            ChatRoom chatRoom = chatRoomOptional.get();
+            chatRoom.addUser(userId);
+            chatRoomRepository.save(chatRoom);
+        } else {
+            throw new RuntimeException("Chat room not found");
+        }
+    }
+
+}
