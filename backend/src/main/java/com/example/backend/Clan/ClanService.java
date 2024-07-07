@@ -20,14 +20,12 @@ public class ClanService {
     public void erstelleClan(String clanName) {
         try {
             Clan clan = new Clan(clanName);
-            //this.benutzerHinzufuegen(userId, clan.getClandID());
+            // this.benutzerHinzufuegen(userId, clan.getClandID());
             clanRepository.save(clan);
-        }
-        catch (RuntimeException e) {
+        } catch (RuntimeException e) {
             System.out.println("Clan konnte nicht erstellt werden");
         }
     }
-
 
     public void benutzerHinzufuegen(long userId, long clanId) {
         Clan clan = clanRepository.findById(clanId).orElseThrow(() -> new RuntimeException("Clan nicht gefunden"));
@@ -54,5 +52,24 @@ public class ClanService {
 
     public Clan clanById(long clanId) {
         return clanRepository.findById(clanId).orElseThrow(() -> new RuntimeException("Clan nicht gefunden"));
+    }
+
+    public Clan clanByName(String clanName) {
+        if (clanName == null) {
+            return null;
+        }
+        return clanRepository.findByClanName(clanName);
+    }
+
+    public void chatClan(long chatId, long clanId) {
+
+        try {
+            Clan clan = clanRepository.findById(clanId).orElseThrow(() -> new RuntimeException("Clan nicht gefunden"));
+            clan.setClanChatId(chatId);
+            clanRepository.save(clan);
+        }
+        catch (RuntimeException e) {
+            throw new RuntimeException("Clan nicht gefunden");
+        }
     }
 }

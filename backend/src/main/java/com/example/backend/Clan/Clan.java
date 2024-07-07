@@ -27,6 +27,8 @@ public class Clan {
     @Column(unique = true)
     private String clanName;
 
+    private long clanChatId;
+
     @OneToMany(fetch = FetchType.EAGER)
     private List<Benutzer> clan = new ArrayList<>();
 

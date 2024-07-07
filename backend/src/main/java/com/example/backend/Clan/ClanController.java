@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -21,7 +22,7 @@ public class ClanController {
     @Autowired
     private ClanService clanService;
 
-    @PostMapping(path = "/erstelleClan", produces = "application/json", consumes = "application/json")
+    @PostMapping(path = "/erstelleClan", produces = "application/json")
     public ResponseEntity<?> erstelleClan(@RequestParam String clanName) {
         try {
             clanService.erstelleClan(clanName);
@@ -64,6 +65,27 @@ public class ClanController {
         }
         catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        }
+    }
+
+    @GetMapping(path = "/clanByName", produces= "application/json") 
+    public ResponseEntity<Clan> clandByName(@RequestParam String clanName) {
+        try {
+            Clan clan = clanService.clanByName(clanName);
+            return ResponseEntity.status(HttpStatus.OK).body(clan);
+        }
+        catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        }
+    }
+
+    @PostMapping(path = "chat", produces = "application/json")
+    public ResponseEntity<?> chatClan(@RequestParam long chatId,@RequestParam long clanId) {
+        try {
+            clanService.chatClan(chatId, clanId);
+            return ResponseEntity.ok().build();
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
         }
     }
 }
