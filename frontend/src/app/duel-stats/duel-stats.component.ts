@@ -2,7 +2,6 @@
 
 import {Component, OnInit} from '@angular/core';
 import {CookieService} from "ngx-cookie-service";
-import {DuelStats} from "../classes/duel-stats";
 import {DuelStatsService} from "../service/duel-stats.service";
 import {ActivatedRoute, Router} from "@angular/router";
 import {DuellService} from "../service/duell.service";

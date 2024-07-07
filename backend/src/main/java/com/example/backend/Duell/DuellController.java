@@ -1,6 +1,5 @@
 package com.example.backend.Duell;
 
-import com.example.backend.Benutzer.Benutzer;
 import com.example.backend.Benutzer.Benutzer_Service;
 import com.example.backend.Decks.Deck_Service;
 import com.example.backend.GenericWebSocket.GSocketService;

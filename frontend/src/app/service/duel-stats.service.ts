@@ -1,6 +1,5 @@
 import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
-import {DuelStats} from "../classes/duel-stats";
 import {Observable} from "rxjs";
 
 @Injectable({
