@@ -1,11 +1,3 @@
-/*
-* Info:
-* Um für den Meilenstein "Prototyp fertig" meine zugewiesenen Artefakte
-* vorzeigen zu können, habe ich bereits in einem Branch unter dem Duell-Branch
-* einen Entwurf erstellt, wie die Duellstatistiken aussehen können, aber, da die
-* Duellstatistiken direkt vom Duell abhängen, und das Duell aktuell (Stand 9. Juni 2024, 13:00 Uhr)
-* außer dem Testbutton noch nicht vorliegt, konnte ich meine Klassen nicht an das Duell abstimmen.
-* */
 
 
 import {Component, OnInit} from '@angular/core';
