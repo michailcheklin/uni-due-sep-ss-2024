@@ -81,17 +81,11 @@ export class ClanComponent implements OnInit {
 
   createClan(){
     this.clanService.erstelleClan(this.newClanName, this.uuid).pipe(
-      switchMap( async () => {
+      switchMap(async () =>{
+        return this.refreshUserInfo();
+      }),
+      switchMap(async () =>{
         return this.refreshClanList();
-      }),
-      switchMap(async () => {
-        return this.createNewChat();
-      }),
-      switchMap(async () => {
-        return this.getClanByName();
-      }),
-      switchMap(async () => {
-        return this.postChatId();
       })
     ).subscribe()
   }
