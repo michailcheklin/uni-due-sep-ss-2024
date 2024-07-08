@@ -101,8 +101,11 @@ export class ClanComponent implements OnInit {
             console.log("4.subscribe getClanByName", this.userData.clan)
             this.myClan=clan;
             this.chatService.createNewChat("Clan-Chat", this.uuid, this.initChat).subscribe(chatId => {
-              console.log("5.subscribe createNewChat")
-              this.clanService.postChatId(chatId, this.myClan.clandID).subscribe(() =>  console.log("6.subscribe postChatId"));
+              console.log("5.subscribe createNewChat", chatId)
+              this.clanService.postChatId(chatId, this.myClan.clandID).subscribe(() =>  {
+                console.log("6.subscribe postChatId", chatId, this.myClan.clandID)
+                this.clanService.getClanByName(this.userData.clan).subscribe(data=>this.myClan=data)
+              });
             })
           })
         })
@@ -123,22 +126,21 @@ export class ClanComponent implements OnInit {
 
   //CLAN-CHAT
 
-  createNewChat(){
-    this.chatService.createNewChat("Clan-Chat", this.uuid, this.initChat).subscribe();
+  getChat(){
+    this.chatService.fetchChatRoom(this.myClan.clanChatId, this.uuid).subscribe(chat => this.messages=chat);
   }
-
   sendMessage(){
     console.log(this.newMessage)
-    console.log(this.selectedChat)
-    //this.chatService.sendMessage(this.chatlist[this.selectedChat].chatRoomId ,this.uuid, this.newMessage).subscribe(() => this.getChat());
+    console.log(this.myClan.clanChatId)
+    this.chatService.sendMessage(this.myClan.clanChatId ,this.uuid, this.newMessage).subscribe(() => this.getChat());
   }
 
   editMessage(messageId: String){
-   //this.chatService.editMessage(messageId,this.uuid, this.editedMessage).subscribe(() => this.getChat());
+   this.chatService.editMessage(messageId,this.uuid, this.editedMessage).subscribe(() => this.getChat());
   }
 
   deleteMessage(messageId: String){
-    //this.chatService.deleteMessage(messageId, this.uuid).subscribe(() => this.getChat());
+    this.chatService.deleteMessage(messageId, this.uuid).subscribe(() => this.getChat());
   }
 
   addUserToChatRoom(){
