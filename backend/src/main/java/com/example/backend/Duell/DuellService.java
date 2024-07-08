@@ -509,6 +509,11 @@ public class DuellService {
             leben = duell.getLifePointsA();
         }
 
+        if( leben < 0.00) {
+            this.sendToAllPlayers(duell,
+                    new DuellMessage(DuellMessageType.FORFEIT, new ObjectMapper().writeValueAsString("Spiel beendet")));
+        }
+
         this.sendToEnemy(duell,
                 new DuellMessage(DuellMessageType.ATTACK_PLAYER, new ObjectMapper().writeValueAsString(leben)));
         duellRepository.save(duell);
