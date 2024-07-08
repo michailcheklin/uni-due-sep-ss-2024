@@ -534,14 +534,6 @@ public class DuellService {
 
         boolean spielerAHatGewonnen = duell.getBenutzerA() == duell.getWinner();
 
-        /*
-         * updateStatistik(new DuellstatistikUpdateAnfrageObjekt(
-         * duell.getDuellId(),
-         * spielerAHatGewonnen ? "A" : "B",
-         * 0, 1
-         * ));
-         */
-
         List<Integer> neueStatistikenBenutzerA = new ArrayList<>();
         List<Integer> neueStatistikenBenutzerB = new ArrayList<>();
 
@@ -563,13 +555,6 @@ public class DuellService {
          * SEP-Coins-Vergabe
          */
         this.benutzer_Service.gebeSEPCoins(duell.getBenutzerA(), 100);
-        /*
-         * updateStatistik(new DuellstatistikUpdateAnfrageObjekt(
-         * duell.getDuellId(),
-         * spielerAHatGewonnen ? "A" : "B",
-         * 1, 100
-         * ));
-         */
 
         List<Integer> neueStatistiken = new ArrayList<>();
         if (spielerAHatGewonnen) {
@@ -598,20 +583,6 @@ public class DuellService {
                 leaderboardpunktbelohnungGewinner);
         this.benutzer_Service.gebeLeaderboardpunkte(spielerAHatGewonnen ? duell.getBenutzerB() : duell.getBenutzerA(),
                 leaderboardpunktbelohnungVerlierer);
-
-        /*
-         * updateStatistik(new DuellstatistikUpdateAnfrageObjekt(
-         * duell.getDuellId(),
-         * spielerAHatGewonnen ?"A" : "B",
-         * 2, leaderboardpunktbelohnungGewinner
-         * ));
-         *
-         * updateStatistik(new DuellstatistikUpdateAnfrageObjekt(
-         * duell.getDuellId(),
-         * spielerAHatGewonnen ? "B" : "A",
-         * 2, leaderboardpunktbelohnungVerlierer
-         * ));
-         */
 
         List<Integer> neueStatistikenSpielerA = new ArrayList<>(duell.getDuellstatistikBenutzerA());
         List<Integer> neueStatistikenSpielerB = new ArrayList<>(duell.getDuellstatistikBenutzerB());
