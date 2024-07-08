@@ -1,17 +1,19 @@
 package com.example.backend.Chat;
 
-import com.example.backend.Benutzer.Benutzer;
-import com.example.backend.Benutzer.Benutzer_Repository;
-import com.example.backend.Benutzer.Benutzer_Service;
-import com.example.backend.Benutzer.SessionRepository;
-import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.example.backend.Benutzer.Benutzer;
+import com.example.backend.Benutzer.Benutzer_Repository;
+import com.example.backend.Benutzer.Benutzer_Service;
+import com.example.backend.Benutzer.SessionRepository;
+
+import jakarta.transaction.Transactional;
 
 @Service
 @Transactional
@@ -130,20 +132,17 @@ public class ChatService {
         return true;
     }
 
-    public boolean createChatRoom(String chatName, int[] participants, String sessionId) {
-
+    public Integer createChatRoom(String chatName, int[] participants, String sessionId) {
         var accId = sessionRepository.findSessionsBySessionID(sessionId).getAccID();
         if (!userRepository.existsById(accId)) {
-            return false;
+            return null;
         }
         for (int i = 0; i < participants.length; i++) {
             if (!userRepository.existsById((long) participants[i]))
-                return false;
+                return null;
         }
         ChatRoom chatRoom = new ChatRoom();
-        // sessionRepository.findSessionsBySessionID(sessionId).getAccID().intValue();
         int creatorId = sessionRepository.findSessionsBySessionID(sessionId).getAccID().intValue();
-        ;
         boolean addCreator = true;
         for (int i = 0; i < participants.length; i++) {
             if (participants[i] == creatorId)
@@ -155,16 +154,15 @@ public class ChatService {
         }
         if (addCreator)
             participantsList[participants.length] = creatorId;
-
+    
         chatRoom.setChatName(chatName);
         chatRoom.setParticipantList(participantsList);
         chatRoomRepository.save(chatRoom);
-
+    
         for (int i = 0; i < participantsList.length; i++) {
             Optional<Benutzer> user = Optional.ofNullable(userRepository.findById((long) participantsList[i]));
             int[] chatList = Optional.ofNullable(user.get().getChatList()).orElse(new int[0]);
             int[] updatedChatList = new int[chatList.length + 1];
-
             for (int j = 0; j < chatList.length; j++) {
                 updatedChatList[j] = chatList[j];
             }
@@ -172,8 +170,9 @@ public class ChatService {
             user.get().setChatList(updatedChatList);
             userRepository.save(user.get());
         }
-        return true;
+        return chatRoom.getChatRoomId().intValue();
     }
+    
 
     public void addUserToChatRoom(Long chatRoomId, int userId) {
         Optional<ChatRoom> chatRoomOptional = chatRoomRepository.findById(chatRoomId);

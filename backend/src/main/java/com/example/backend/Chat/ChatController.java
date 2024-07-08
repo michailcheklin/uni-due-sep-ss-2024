@@ -45,12 +45,14 @@ public class ChatController {
     }
 
     @PostMapping("/create/{chatName}/{sessionId}")
-    public ResponseEntity<String> createNewChat(@PathVariable String chatName, @RequestBody int[] participants, @PathVariable String sessionId) {
+    public ResponseEntity<Integer> createNewChat(@PathVariable String chatName, @RequestBody int[] participants, @PathVariable String sessionId) {
         if (this.loginService.getUserBySessionID(sessionId) == null)
-            return new ResponseEntity<>("Session abgelaufen", HttpStatus.I_AM_A_TEAPOT);
-        if (this.chatService.createChatRoom(chatName, participants, sessionId))
-            return new ResponseEntity<>("Chatroom erstellt", HttpStatus.OK);
-        return new ResponseEntity<>("Chatroom konnte nicht erstellt werden", HttpStatus.I_AM_A_TEAPOT);
+            return new ResponseEntity<>(HttpStatus.I_AM_A_TEAPOT);
+        Integer chatRoomId = this.chatService.createChatRoom(chatName, participants, sessionId);
+        if (chatRoomId != null)
+            return new ResponseEntity<>(chatRoomId, HttpStatus.OK);
+
+        return new ResponseEntity<>(HttpStatus.I_AM_A_TEAPOT);
     }
 
     @PostMapping("/editMessage/{messageId}")
