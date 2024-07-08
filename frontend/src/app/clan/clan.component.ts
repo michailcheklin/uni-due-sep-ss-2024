@@ -48,7 +48,10 @@ export class ClanComponent implements OnInit {
   ngOnInit() {
     this.uuid = this.cookies.get("UUID");
     this.refreshClanList();
-    this.refreshUserInfo()
+    this.userService.getUserData(this.uuid).subscribe(data => {
+      this.userData=data;
+      this.clanService.getClanByName(this.userData.clan).subscribe(clan => this.myClan=clan)
+    })
   }
 
   refreshClanList(){
@@ -60,6 +63,7 @@ export class ClanComponent implements OnInit {
   }
 
   refreshUserInfo(){
+    console.log("Userdaten anfragen")
     this.userService.getUserData(this.uuid).subscribe(data => {
       this.userData=data
       console.log(data)
@@ -70,24 +74,40 @@ export class ClanComponent implements OnInit {
     console.log(clanId)
     this.clanService.benutzerHinzufuegen(this.uuid, clanId).subscribe(() => {
       this.refreshUserInfo();
-      this.getClanByName();
-      console.log(this.myClan)
+
     })
   }
 
   getClanByName(){
-    this.clanService.getClanByName(this.userData.clan).subscribe(clan => this.myClan=clan)
+    console.log(this.userData.clan)
+    this.clanService.getClanByName(this.userData.clan).subscribe(clan => {
+      this.myClan=clan
+      console.log(clan)
+    })
   }
+ 
 
   createClan(){
-    this.clanService.erstelleClan(this.newClanName, this.uuid).pipe(
-      switchMap(async () =>{
-        return this.refreshUserInfo();
-      }),
-      switchMap(async () =>{
-        return this.refreshClanList();
+    console.log("erstelle clan")
+    this.clanService.erstelleClan(this.newClanName, this.uuid).subscribe(() => {
+      console.log("1.subscribe erstelle clan")
+      this.userService.getUserData(this.uuid).subscribe(data => {
+        console.log("2.subscribe getUserData")
+        this.userData=data
+        this.clanService.getAllClans().subscribe(allClans => {
+          console.log("3.subscribe getAllClans")
+          this.allClans=allClans;
+          this.clanService.getClanByName(this.userData.clan).subscribe(clan => {
+            console.log("4.subscribe getClanByName", this.userData.clan)
+            this.myClan=clan;
+            this.chatService.createNewChat("Clan-Chat", this.uuid, this.initChat).subscribe(chatId => {
+              console.log("5.subscribe createNewChat")
+              this.clanService.postChatId(chatId, this.myClan.clandID).subscribe(() =>  console.log("6.subscribe postChatId"));
+            })
+          })
+        })
       })
-    ).subscribe()
+    })
   }
 
   postChatId(){
@@ -104,11 +124,7 @@ export class ClanComponent implements OnInit {
   //CLAN-CHAT
 
   createNewChat(){
-    this.chatService.createNewChat("Clan-Chat", this.uuid, this.initChat).subscribe(() => this.refreshChatList());
-  }
-
-  refreshChatList(){ 
-    this.chatService.getChatRoomList(this.uuid).subscribe(chats => this.chatList=chats);
+    this.chatService.createNewChat("Clan-Chat", this.uuid, this.initChat).subscribe();
   }
 
   sendMessage(){
