@@ -5,11 +5,13 @@
   <br>
   
   @for(chat of chatlist;let i= $index; track chat.chatRoomId;){
+    @if(chat.chatName!=="Clan-Chat"){
       <div class="element-sub-container friend-entry">
           <div class="button-div" (click)="selectChat(i)">
               {{chat.chatName}}      
           </div>
         </div>
+      }
   }
 
 </div>
