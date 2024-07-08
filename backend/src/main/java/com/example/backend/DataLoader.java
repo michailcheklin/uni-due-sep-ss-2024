@@ -75,28 +75,29 @@ public class DataLoader implements CommandLineRunner {
         Karte card24 = new Karte("Karte 24", Seltenheit.SELTEN, 4, 2, "Beschreibung 24", "Knight.jpg");
         Karte card25 = new Karte("Karte 25", Seltenheit.LEGENDAER, 6, 3, "Beschreibung 25", "Witch.jpg");
         Karte card26 = new Karte("Karte 26", Seltenheit.NORMAL, 2, 1, "Beschreibung 26", "Peasant.jpg");
+        Karte card27 = new Karte("Karte 27", Seltenheit.NORMAL, 299, 1, "Beschreibung 27", "Knight.jpg");
 
         karteRepository.saveAll(Arrays.asList(oDeus, mage, knight, peasant, card5, card6, card7, card8, card9, card10,
                 card11, card12, card13, card14, card15, card16, card17, card18, card19, card20, card21, card22, card23,
-                card24, card25, card26));
+                card24, card25, card26, card27));
 
         // Decks
         Deck deck = new Deck();
         deck.setBenutzerID(benutzerA.getId());
         deck.setName("TestDeck");
-        deck.getKarten().addAll(Arrays.asList(oDeus, mage, knight, peasant, card5, card6, card7, card8, card9, card10));
+        deck.getKarten().addAll(Arrays.asList(oDeus, mage, knight, peasant, card5, card6, card7, card8, card9, card10, card27));
         Deck deck2 = new Deck();
         deck2.setBenutzerID(benutzerB.getId());
         deck2.setName("TestDeck2");
-        deck2.getKarten().addAll(Arrays.asList(oDeus, mage, knight, peasant, card11, card12, card13, card14, card15, card16));
+        deck2.getKarten().addAll(Arrays.asList(oDeus, mage, knight, peasant, card11, card12, card13, card14, card15, card16, card27));
         Deck deck3 = new Deck();
         deck3.setBenutzerID(benutzerA.getId());
         deck3.setName("TestDeck3");
-        deck3.getKarten().addAll(Arrays.asList(oDeus, mage, knight, peasant, card17, card18, card19, card20, card21, card11));
+        deck3.getKarten().addAll(Arrays.asList(oDeus, mage, knight, peasant, card17, card18, card19, card20, card21, card11, card27));
         Deck deck4 = new Deck();
         deck4.setBenutzerID(benutzerB.getId());
         deck4.setName("TestDeck4");
-        deck4.getKarten().addAll(Arrays.asList(oDeus, mage, knight, peasant, card23, card24, card25, card26, card22, card7));
+        deck4.getKarten().addAll(Arrays.asList(oDeus, mage, knight, peasant, card23, card24, card25, card26, card22, card7, card27));
 
         deckRepository.save(deck);
         deckRepository.save(deck2);
