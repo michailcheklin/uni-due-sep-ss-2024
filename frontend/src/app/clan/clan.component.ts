@@ -7,6 +7,8 @@ import { CookieService } from 'ngx-cookie-service';
 import { Messages } from '../classes/messages';
 import { ChatService } from '../service/chat.service';
 import { UserService } from '../service/user.service';
+import { ChatRoom } from '../classes/chat';
+import { switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-clan',
@@ -29,6 +31,9 @@ export class ClanComponent implements OnInit {
   editedMessage: String="";
   selectedChat: number=-1;
   sender = 'Kot';
+
+  chatList: ChatRoom[] = []
+  initChat: number[] = []
   //CLAN-CHAT
   
 
@@ -65,7 +70,8 @@ export class ClanComponent implements OnInit {
     console.log(clanId)
     this.clanService.benutzerHinzufuegen(this.uuid, clanId).subscribe(() => {
       this.refreshUserInfo();
-      //this.getClanByName();
+      this.getClanByName();
+      console.log(this.myClan)
     })
   }
 
@@ -74,13 +80,41 @@ export class ClanComponent implements OnInit {
   }
 
   createClan(){
-    this.clanService.erstelleClan(this.newClanName, this.uuid).subscribe(() => this.refreshClanList())
+    this.clanService.erstelleClan(this.newClanName, this.uuid).pipe(
+      switchMap( async () => {
+        return this.refreshClanList();
+      }),
+      switchMap(async () => {
+        return this.createNewChat();
+      }),
+      switchMap(async () => {
+        return this.getClanByName();
+      }),
+      switchMap(async () => {
+        return this.postChatId();
+      })
+    ).subscribe()
+  }
+
+  postChatId(){
+    let clanChatId: String="";
+    for(let i=0; i<this.chatList.length; i++){
+      if(this.chatList[i].chatName==="Clan-Chat"){
+        clanChatId=this.chatList[i].chatRoomId;
+      }
+    }
+
+    this.clanService.postChatId(clanChatId , this.myClan.clandID).subscribe()
   }
 
   //CLAN-CHAT
 
   createNewChat(){
-    //this.chatService.createNewChat("Clan-Chat", this.uuid,  ).subscribe();
+    this.chatService.createNewChat("Clan-Chat", this.uuid, this.initChat).subscribe(() => this.refreshChatList());
+  }
+
+  refreshChatList(){ 
+    this.chatService.getChatRoomList(this.uuid).subscribe(chats => this.chatList=chats);
   }
 
   sendMessage(){
@@ -95,6 +129,10 @@ export class ClanComponent implements OnInit {
 
   deleteMessage(messageId: String){
     //this.chatService.deleteMessage(messageId, this.uuid).subscribe(() => this.getChat());
+  }
+
+  addUserToChatRoom(){
+    this.chatService.addUserToChatRoom(this.myClan.clanChatId, this.uuid).subscribe();
   }
   //CLAN-CHAT
 
