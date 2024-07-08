@@ -46,41 +46,38 @@ public class ClanController {
 
     @GetMapping(path = "/alleClans", produces = "application/json")
     public ResponseEntity<List<Clan>> alleClans() {
-            try {
-                List<Clan> clans = clanService.alleClans();
-                return ResponseEntity.status(HttpStatus.OK).body(clans);
-            }
-            catch (RuntimeException e) {
-                List<Clan> clan = new ArrayList<>();
-                System.out.println(e.getMessage());
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(clan);
-            }
+        try {
+            List<Clan> clans = clanService.alleClans();
+            return ResponseEntity.status(HttpStatus.OK).body(clans);
+        } catch (RuntimeException e) {
+            List<Clan> clan = new ArrayList<>();
+            System.out.println(e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(clan);
+        }
     }
 
-    @GetMapping(path = "/clanById", produces= "application/json") 
+    @GetMapping(path = "/clanById", produces = "application/json")
     public ResponseEntity<Clan> clandById(@RequestParam long clanId) {
         try {
             Clan clan = clanService.clanById(clanId);
             return ResponseEntity.status(HttpStatus.OK).body(clan);
-        }
-        catch (RuntimeException e) {
+        } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         }
     }
 
-    @GetMapping(path = "/clanByName", produces= "application/json") 
+    @GetMapping(path = "/clanByName", produces = "application/json")
     public ResponseEntity<Clan> clandByName(@RequestParam String clanName) {
         try {
             Clan clan = clanService.clanByName(clanName);
             return ResponseEntity.status(HttpStatus.OK).body(clan);
-        }
-        catch (RuntimeException e) {
+        } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         }
     }
 
-    @PostMapping(path = "chat", produces = "application/json")
-    public ResponseEntity<?> chatClan(@RequestParam long chatId,@RequestParam long clanId) {
+    @PostMapping(path = "/chat", produces = "application/json")
+    public ResponseEntity<?> chatClan(@RequestParam long chatId, @RequestParam long clanId) {
         try {
             clanService.chatClan(chatId, clanId);
             return ResponseEntity.ok().build();
