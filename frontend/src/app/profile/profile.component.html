@@ -12,20 +12,28 @@
         </div>
         <div class="element-body">
             <h2>Menü</h2>
-            <div class="element-container profile-sidebar-menu" *ngIf="userData.id != uuid">
-                <div class="element-sub-container">
-                    Ansicht
+            @if (userData.id != uuid) {
+                <div class="element-container profile-sidebar-menu">
+                    <div class="element-sub-container">
+                        Ansicht
+                    </div>
+                    <div class="element-sub-container" >
+                        <a routerLink="/friends/{{userData.id}}">Freundesliste</a>
+                    </div>
+                    <div class="element-sub-container">
+                        Zum Duell herausfordern:
+                        <button class="button blue" (click)="sendDuellRequest(userData.id)">
+                            ⚔️
+                          </button>
+                    </div>
                 </div>
-                <div class="element-sub-container" >
-                    <a routerLink="/friends/{{userData.id}}">Freundesliste</a>
+            }
+            @else {
+                <div>
+                    <button class="button blue" (click)="startComputerDuell()">Computerduell</button>
                 </div>
-                <div class="element-sub-container">
-                    Zum Duell herausfordern:
-                    <button class="button blue" (click)="sendDuellRequest(userData.id)">
-                        ⚔️
-                      </button>
-                </div>
-            </div>
+            }
+            
         </div>
     </div>
     <div class="element-body profile-view-main">

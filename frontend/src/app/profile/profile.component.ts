@@ -3,7 +3,7 @@ import {NgIf, NgStyle} from "@angular/common";
 import {User} from "../classes/user";
 import {UserService} from "../service/user.service";
 import {CookieService} from "ngx-cookie-service";
-import {ActivatedRoute, RouterLink, RouterLinkActive} from "@angular/router";
+import {ActivatedRoute, Router, RouterLink, RouterLinkActive} from "@angular/router";
 import {
   MAT_DIALOG_DATA,
   MatDialog,
@@ -32,6 +32,7 @@ import {WebsocketService} from "../service/websocket.service";
   styleUrl: './profile.component.less'
 })
 export class ProfileComponent implements OnInit{
+
   pictureEditVisible = false;
   userData: User = new User("2", "Testuser");
   profilePicture: File | null = null;
@@ -47,7 +48,8 @@ export class ProfileComponent implements OnInit{
     private route: ActivatedRoute,
     private duellService: DuellService,
     private webSocketService: WebsocketService,
-    public dialog: MatDialog
+    public dialog: MatDialog,
+    public router: Router
   ) {
     this.webSocketService.connect().subscribe(msg => this.handleMsg(msg))
   }
@@ -122,6 +124,9 @@ export class ProfileComponent implements OnInit{
   openFile() {
     console.log("Dialog geöffnet" + this.userData)
     document.querySelector("input")?.click();
+  }
+  startComputerDuell() {
+    this.duellService.startComputerDuell(Number(this.uuid)).subscribe(() => this.router.navigate(["/duell"]))
   }
 
   selectImage(n: number): string {
