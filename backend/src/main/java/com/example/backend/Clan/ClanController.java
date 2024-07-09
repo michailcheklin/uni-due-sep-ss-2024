@@ -39,6 +39,7 @@ public class ClanController {
             System.out.println("Benutzer wurde dem Clan hinzugefügt");
             return ResponseEntity.ok().build();
         } catch (RuntimeException e) {
+            System.out.println("Fehler gefunden");
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
         }
     }

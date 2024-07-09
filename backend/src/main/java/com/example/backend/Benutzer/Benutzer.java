@@ -80,7 +80,6 @@ public class Benutzer implements Serializable {
 
     @Setter
     @Getter
-    @Column(unique = true)
     private String clan;
 
     private boolean isFriendListPrivate = false;
