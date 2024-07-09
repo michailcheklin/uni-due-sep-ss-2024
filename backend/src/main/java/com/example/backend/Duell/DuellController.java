@@ -138,7 +138,6 @@ public class DuellController {
 
     }
 
-
     @GetMapping("/get-statistik")
     public ResponseEntity<?> getStatistik(@RequestParam long duellID, @RequestParam String benutzerbuchstabe) {
         /*
@@ -152,12 +151,12 @@ public class DuellController {
 
         /*
          * Prüfe, ob man A oder B bei der Auswahl der Spalte eingegeben hat
-         * */
+         */
         if (!"AB".contains(benutzerbuchstabe)) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Ungültigen Benutzerbuchstaben eingegeben: Gültige Benutzerbuchstaben: A, B");
         }
 
-        List<Integer> duelStats = switch(benutzerbuchstabe){
+        List<Integer> duelStats = switch (benutzerbuchstabe) {
             case "A" -> duell.getDuellstatistikBenutzerA();
             case "B" -> duell.getDuellstatistikBenutzerB();
             default -> null;
@@ -167,9 +166,8 @@ public class DuellController {
 
     }
 
-
     @PostMapping(value = "/update-statistik", consumes = "application/json", produces = "application/json")
-    public ResponseEntity<?> updateStatistik(@RequestBody DuellstatistikUpdateAnfrageObjekt duellstatistikUpdateAnfrageObjekt){
+    public ResponseEntity<?> updateStatistik(@RequestBody DuellstatistikUpdateAnfrageObjekt duellstatistikUpdateAnfrageObjekt) {
         System.out.println("Received request to update the stats: " + duellstatistikUpdateAnfrageObjekt.toString());
         try {
 
@@ -184,31 +182,31 @@ public class DuellController {
             }
 
             /*
-            * Prüfe, ob man A oder B bei der Auswahl der Spalte eingegeben hat
-            * */
+             * Prüfe, ob man A oder B bei der Auswahl der Spalte eingegeben hat
+             */
             String benutzerbuchstabe = duellstatistikUpdateAnfrageObjekt.getBenutzer().toUpperCase().substring(0, 1);
             if (!"AB".contains(benutzerbuchstabe)) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Ungültigen Benutzerbuchstaben eingegeben: Gültige Benutzerbuchstaben: A, B");
             }
 
             /*
-            * Prüfe, ob der Index des Schlüssels zwischen 0 und 9 liegt (Pro Nutzer hat die Statistik 10 Items)
-            * */
+             * Prüfe, ob der Index des Schlüssels zwischen 0 und 9 liegt (Pro Nutzer hat die
+             * Statistik 10 Items)
+             */
             int schluessel = duellstatistikUpdateAnfrageObjekt.getSchluessel();
-            if(!(schluessel >= 0 && schluessel <= 10)) {
+            if (!(schluessel >= 0 && schluessel <= 10)) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Zu aktualisierende Statistik-Item-Nr. muss einen Wert im Bereich 0..9 haben");
             }
 
             this.duellService.updateStatistik(duellstatistikUpdateAnfrageObjekt);
             return ResponseEntity.ok().body(duellstatistikUpdateAnfrageObjekt);
 
-
-        }catch(Exception e){
+        } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
         }
     }
 
-    @GetMapping(value = "/teilnehmer", produces="application/json")
+    @GetMapping(value = "/teilnehmer", produces = "application/json")
     public ResponseEntity<?> getDuellteilnehmer(@RequestParam long duellID) {
         /*
          * Prüfe, ob Duell existiert
@@ -218,33 +216,39 @@ public class DuellController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Duell nicht gefunden mit ID " + duellID);
         }
 
-        return ResponseEntity.ok().body(new long[] {duell.getBenutzerA(), duell.getBenutzerB()});
+        return ResponseEntity.ok().body(new long[] { duell.getBenutzerA(), duell.getBenutzerB() });
 
     }
 
-    @GetMapping(value="/alle-duelle", produces="application/json")
+    @GetMapping(value = "/alle-duelle", produces = "application/json")
     public ResponseEntity<List<Duell>> getAlleDuelle() {
         List<Duell> alleDuelle = this.duellService.getAlleDuelle();
         return new ResponseEntity<>(alleDuelle, HttpStatus.OK);
     }
 
-    @GetMapping(value="/get-gegner")
-    public ResponseEntity<Long> getGegner(@RequestParam long duellID, @RequestParam long benutzerID){
+    @GetMapping(value = "/get-gegner")
+    public ResponseEntity<Long> getGegner(@RequestParam long duellID, @RequestParam long benutzerID) {
         Duell duell = duellService.getDuelById(duellID);
         long benutzerA = duell.getBenutzerA();
         long benutzerB = duell.getBenutzerB();
 
-        if(benutzerID == benutzerA) {
+        if (benutzerID == benutzerA) {
             return ResponseEntity.ok().body(benutzerB);
-        } else if(benutzerID == benutzerB){
+        } else if (benutzerID == benutzerB) {
             return ResponseEntity.ok().body(benutzerA);
         } else {
             return new ResponseEntity<>(-1L, HttpStatus.NOT_FOUND);
         }
-
-
-
     }
 
+    @PostMapping(value = "computerDuell")
+    public ResponseEntity<String> startComputerDuell(@RequestBody long benutzerID) {
+        try {
+            duellService.startNewDuel(benutzerID, -420);
+        } catch (JsonProcessingException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+        return ResponseEntity.ok().build();
+    }
 
 }
