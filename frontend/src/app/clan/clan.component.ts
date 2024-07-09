@@ -9,6 +9,7 @@ import { ChatService } from '../service/chat.service';
 import { UserService } from '../service/user.service';
 import { ChatRoom } from '../classes/chat';
 import { switchMap, interval, Subscription } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 
 
 @Component({
@@ -73,10 +74,15 @@ export class ClanComponent implements OnInit {
   }
 
   refreshClanList(){
-    this.clanService.getAllClans().subscribe(allClans => {
+    this.clanService.getAllClans().subscribe({
+      next: allClans => {
       this.allClans=allClans;
       console.log(this.allClans)
-    })
+    },
+    error: (err:HttpErrorResponse) => {
+      console.log(err)
+    }
+  })
     
   }
 
@@ -94,6 +100,7 @@ export class ClanComponent implements OnInit {
       this.userService.getUserData(this.uuid).subscribe(data => {
         this.userData=data;
         this.clanService.getClanByName(this.userData.clan).subscribe(clan => {
+          console.log(clan)
           this.myClan=clan;
           this.chatService.addUserToChatRoom(this.myClan.clanChatId, this.uuid).subscribe(() => {
             this.intervalSubscription = interval(1000).pipe(
@@ -115,17 +122,17 @@ export class ClanComponent implements OnInit {
  
 
   createClan(){
-    console.log("erstelle clan")
+    console.log("erstelle clan", this.myClan)
     this.clanService.erstelleClan(this.newClanName, this.uuid).subscribe(() => {
       console.log("1.subscribe erstelle clan")
       this.userService.getUserData(this.uuid).subscribe(data => {
-        console.log("2.subscribe getUserData")
+        console.log("2.subscribe getUserData", data)
         this.userData=data
         this.clanService.getAllClans().subscribe(allClans => {
           console.log("3.subscribe getAllClans")
           this.allClans=allClans;
           this.clanService.getClanByName(this.userData.clan).subscribe(clan => {
-            console.log("4.subscribe getClanByName", this.userData.clan)
+            console.log("4.subscribe getClanByName", this.userData.clan, clan)
             this.myClan=clan;
             this.chatService.createNewChat("Clan-Chat", this.uuid, this.initChat).subscribe(chatId => {
               console.log("5.subscribe createNewChat", chatId)
