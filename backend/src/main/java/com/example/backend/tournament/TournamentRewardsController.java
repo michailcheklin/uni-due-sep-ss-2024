@@ -24,18 +24,17 @@ public class TournamentRewardsController {
     private UserInternalInfoRepository userInternalInfoRepository;
 
     @Autowired
- private Benutzer_Repository benutzerRepository;
+    private Benutzer_Repository benutzerRepository;
 
     @Autowired
     private UserInternalInfoController userInternalInfoController;
 
     @PostMapping("/reward")
     public void rewardUsers(long winnerofT) {
-        Benutzer winner  = benutzerRepository.findById(winnerofT);
+        Benutzer winner = benutzerRepository.findById(winnerofT);
         Optional<Tournament> tournament = tournamentRepository.findFirstByClanIdOrderByIdDesc(1);
         if (tournament.isPresent()) {
             Tournament t = tournament.get();
-
 
             if (winner != null) {
                 // Iterate throug\h the bets and reward the users who bet on the winner
@@ -49,12 +48,14 @@ public class TournamentRewardsController {
                                 .orElseThrow(() -> new RuntimeException("User not found"));
                         Benutzer user = userInternalInfo.getUser();
                         user.setSepCoins(user.getSepCoins() + 300);
-                        UserInternalInfoController.BuyBoxRequest buyBoxRequest = new UserInternalInfoController.BuyBoxRequest();
-                        buyBoxRequest.setUserId(userId);
-                        buyBoxRequest.setRarity("gold");
-
-                        userInternalInfoController.buyBox(buyBoxRequest);
-
+                        /*
+                         * UserInternalInfoController.BuyBoxRequest buyBoxRequest = new
+                         * UserInternalInfoController.BuyBoxRequest();
+                         * buyBoxRequest.setUserId(userId);
+                         * buyBoxRequest.setRarity("gold");
+                         * 
+                         * userInternalInfoController.buyBox(buyBoxRequest);
+                         */
 
                         benutzerRepository.save(user);
                     }
