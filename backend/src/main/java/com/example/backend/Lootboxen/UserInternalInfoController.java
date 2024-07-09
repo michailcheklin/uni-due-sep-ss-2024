@@ -32,8 +32,7 @@ public class UserInternalInfoController {
         Optional<UserInternalInfo> optionalUserInternalInfo = userInternalInfoRepository.findById(buyBoxRequest.getUserId());
         if (optionalUserInternalInfo.isPresent()) {
             UserInternalInfo userInternalInfo = optionalUserInternalInfo.get();
-            // Logic to decrement user's coins and increment box count
-            // For example, check if the user has enough coins to buy the box
+
             Benutzer user = userInternalInfo.getUser();
             
         
