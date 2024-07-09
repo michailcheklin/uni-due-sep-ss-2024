@@ -15,7 +15,7 @@
         </div>
    </div>
    
-   @if(userData.clan!==null && userData.clan!==""){
+   @if(userData.clan && userData.clan!==""){
     <div class="element-containerC">
             <h2>Mein Clan:</h2>
             <div class="element-sub-containerC">
@@ -34,7 +34,7 @@
         <button (click)="createClan()">erstellen</button>
     </div>
     }
-    @if(userData.clan!==null && userData.clan!==""){
+    @if(userData.clan && userData.clan!==""){
     <div class="element-containerC">
         <h2> Clan-Chat </h2>
         <div class="element-sub-containerC">

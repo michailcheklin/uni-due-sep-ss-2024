@@ -8,7 +8,8 @@ import { Messages } from '../classes/messages';
 import { ChatService } from '../service/chat.service';
 import { UserService } from '../service/user.service';
 import { ChatRoom } from '../classes/chat';
-import { switchMap } from 'rxjs';
+import { switchMap, interval, Subscription } from 'rxjs';
+
 
 @Component({
   selector: 'app-clan',
@@ -34,6 +35,8 @@ export class ClanComponent implements OnInit {
 
   chatList: ChatRoom[] = []
   initChat: number[] = []
+
+  intervalSubscription: Subscription | null = null;
   //CLAN-CHAT
   
 
@@ -50,8 +53,23 @@ export class ClanComponent implements OnInit {
     this.refreshClanList();
     this.userService.getUserData(this.uuid).subscribe(data => {
       this.userData=data;
-      this.clanService.getClanByName(this.userData.clan).subscribe(clan => this.myClan=clan)
+      this.clanService.getClanByName(this.userData.clan).subscribe(clan => {
+        this.myClan=clan
+        if(this.myClan){
+        this.intervalSubscription = interval(1000).pipe(
+          switchMap(async () => this.getChat())
+        ).subscribe();
+      }
+      })
     })
+    
+  }
+
+  ngOnDestroy() {
+    console.log("Intervall stop")
+    if (this.intervalSubscription) {
+      this.intervalSubscription.unsubscribe();
+    }
   }
 
   refreshClanList(){
@@ -73,8 +91,17 @@ export class ClanComponent implements OnInit {
   joinClan(clanId: String){
     console.log(clanId)
     this.clanService.benutzerHinzufuegen(this.uuid, clanId).subscribe(() => {
-      this.refreshUserInfo();
-
+      this.userService.getUserData(this.uuid).subscribe(data => {
+        this.userData=data;
+        this.clanService.getClanByName(this.userData.clan).subscribe(clan => {
+          this.myClan=clan;
+          this.chatService.addUserToChatRoom(this.myClan.clanChatId, this.uuid).subscribe(() => {
+            this.intervalSubscription = interval(1000).pipe(
+              switchMap(async () => this.getChat())
+            ).subscribe();
+          })
+        })
+      })
     })
   }
 
@@ -104,7 +131,12 @@ export class ClanComponent implements OnInit {
               console.log("5.subscribe createNewChat", chatId)
               this.clanService.postChatId(chatId, this.myClan.clandID).subscribe(() =>  {
                 console.log("6.subscribe postChatId", chatId, this.myClan.clandID)
-                this.clanService.getClanByName(this.userData.clan).subscribe(data=>this.myClan=data)
+                this.clanService.getClanByName(this.userData.clan).subscribe(data=> {
+                  this.myClan=data
+                  this.intervalSubscription = interval(1000).pipe(
+                    switchMap(async () => this.getChat())
+                  ).subscribe();
+                })
               });
             })
           })
@@ -127,6 +159,7 @@ export class ClanComponent implements OnInit {
   //CLAN-CHAT
 
   getChat(){
+    console.log(this.myClan.clanChatId, this.uuid)
     this.chatService.fetchChatRoom(this.myClan.clanChatId, this.uuid).subscribe(chat => this.messages=chat);
   }
   sendMessage(){
