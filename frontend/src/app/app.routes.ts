@@ -9,6 +9,7 @@ import { DuellComponent } from "./duell/duell.component";
 import { LootboxenComponent } from './lootboxen/lootboxen.component';
 import { ChatComponent } from './chat/chat.component';
 import { LoginComponent } from './login/login.component';
+import { TournierComponent } from './tournier/tournier.component';
 import { LeaderboardComponent } from "./leaderboard/leaderboard.component";
 import { LivestreamListComponent } from './livestream-list/livestream-list.component';
 import {DuelStatsComponent} from "./duel-stats/duel-stats.component";
@@ -28,6 +29,7 @@ export const routes: Routes = [
   {path: 'lootboxen', component: LootboxenComponent},
   {path: 'chats', component: ChatComponent},
   {path: 'leaderboard', component: LeaderboardComponent},
+  {path: 'turnier', component: TournierComponent},
   {path: 'livestream', component: LivestreamListComponent },
   {path: 'duel-stats/:number', component:DuelStatsComponent},
   {path: 'clan', component: ClanComponent},
