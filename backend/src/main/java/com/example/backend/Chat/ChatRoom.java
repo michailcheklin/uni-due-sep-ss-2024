@@ -38,5 +38,12 @@ public class ChatRoom {
             participantList = newParticipantList;
         }
     }
+    public void addUser(int userId) {
+        if (!isUserIdPresent(userId)) {
+            int[] newParticipantList = Arrays.copyOf(participantList, participantList.length + 1);
+            newParticipantList[participantList.length] = userId;
+            participantList = newParticipantList;
+        }
+    }
 
 }

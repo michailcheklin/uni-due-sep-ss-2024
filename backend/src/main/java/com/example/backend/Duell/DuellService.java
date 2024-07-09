@@ -24,6 +24,8 @@ import com.example.backend.Livestream.LivestreamService;
 import com.example.backend.karten.Karte;
 import com.example.backend.karten.KarteRepository;
 import com.example.backend.karten.Seltenheit;
+import com.example.backend.tournament.TournamentController;
+import com.example.backend.tournament.TournamentRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -47,6 +49,10 @@ public class DuellService {
 
     @Autowired
     GSocketService gSocketService;
+
+    @Autowired
+    private TournamentController tournamentController;
+
 
     @Autowired
     private Benutzer_Repository benutzerRepository;
@@ -282,17 +288,28 @@ public class DuellService {
             duel.setRunning(false);
             this.sendToAllPlayers(duel, new DuellMessage(DuellMessageType.FORFEIT,
                     new ObjectMapper().writeValueAsString(duel.getWinner())));
+            try{
+                tournamentController.whoWon(duel.getBenutzerB(), duel.getBenutzerA());
+            } catch (Exception e){
+                
+            }
+            duellRepository.save(duel);
         }
 
         /* A hat gewonnen */
         if (duel.getLifePointsB() < 0) {
-            duel.setLoser(duel.getBenutzerB());
-            duel.setWinner(duel.getBenutzerA());
-
-            List<Integer> neueStatistiken = new ArrayList<>();
-            neueStatistiken.addAll(duel.getDuellstatistikBenutzerA());
-            neueStatistiken.set(Duell.SCHLUESSEL_GEWINNSTATUS, Duell.GEWINNSTATUS_GEWONNEN);
-            duel.setDuellstatistikBenutzerA(neueStatistiken);
+            duel.setLoser(duel.getBenutzerA());
+            duel.setWinner(duel.getBenutzerB());
+            duel.setRunning(false);
+            this.sendToAllPlayers(duel, new DuellMessage(DuellMessageType.FORFEIT,
+                    new ObjectMapper().writeValueAsString(duel.getWinner())));
+            try{
+                tournamentController.whoWon(duel.getBenutzerA(), duel.getBenutzerB());
+            } catch (Exception e){
+                
+            }
+        
+            duellRepository.save(duel);
         }
 
         /*

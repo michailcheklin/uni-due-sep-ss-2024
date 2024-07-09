@@ -76,6 +76,11 @@ public class Benutzer implements Serializable {
 
     @Setter
     @Getter
+    @Column(unique = true)
+    private String clan;
+
+    @Setter
+    @Getter
     private String profilBildPfad;
 
     @Setter
@@ -86,7 +91,6 @@ public class Benutzer implements Serializable {
 
     @Getter
     @Setter
-
     private int[] chatList;
 
     public Benutzer() {
