@@ -1,5 +1,6 @@
 package com.example.backend.Chat;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
@@ -82,6 +83,9 @@ public class ChatService {
         if (loginService.getUserBySessionID(sessionId) == null)
             return null;
         int[] userChatRoomListIDS = loginService.getUserBySessionID(sessionId).getChatList();
+        if (userChatRoomListIDS == null) {
+            return new ArrayList<ChatRoom>();
+        }
         List<ChatRoom> userChatRoomList = chatRoomRepository.findAll();
         for (int i = 0; i < userChatRoomList.size(); i++) {
             boolean deleteFromList = true;
@@ -154,11 +158,11 @@ public class ChatService {
         }
         if (addCreator)
             participantsList[participants.length] = creatorId;
-    
+
         chatRoom.setChatName(chatName);
         chatRoom.setParticipantList(participantsList);
         chatRoomRepository.save(chatRoom);
-    
+
         for (int i = 0; i < participantsList.length; i++) {
             Optional<Benutzer> user = Optional.ofNullable(userRepository.findById((long) participantsList[i]));
             int[] chatList = Optional.ofNullable(user.get().getChatList()).orElse(new int[0]);
@@ -172,7 +176,6 @@ public class ChatService {
         }
         return chatRoom.getChatRoomId().intValue();
     }
-    
 
     public void addUserToChatRoom(Long chatRoomId, int userId) {
         Optional<ChatRoom> chatRoomOptional = chatRoomRepository.findById(chatRoomId);
