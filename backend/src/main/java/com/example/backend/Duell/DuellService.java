@@ -217,6 +217,9 @@ public class DuellService {
         this.sendToAllPlayers(duel,
                 new DuellMessage(DuellMessageType.END_TURN, new ObjectMapper().writeValueAsString(playerID)));
         this.duellRepository.save(duel);
+        if (playerID == -420) {
+            // Hier Computerlogik einfügen
+        }
     }
 
     public Duell startNewDuel(long requesterID, long challengedID) throws JsonProcessingException {
@@ -245,7 +248,7 @@ public class DuellService {
     @Transactional(readOnly = true)
     public Duell getDuellByUserId(long userId) {
         List<Duell> userDuells = duellRepository.findByUserId(userId);
-        List<Duell> foundDuells =  userDuells.stream().filter(duell -> duell.isRunning()).toList();
+        List<Duell> foundDuells = userDuells.stream().filter(duell -> duell.isRunning()).toList();
         assert (foundDuells.size() == 1);
         return foundDuells.get(0);
     }
@@ -294,12 +297,12 @@ public class DuellService {
 
         /*
          * SEP-Coins-Vergabe
-         * */
-        boolean spielerAHatGewonnen = duel.getWinner()==duel.getBenutzerA();
+         */
+        boolean spielerAHatGewonnen = duel.getWinner() == duel.getBenutzerA();
         this.benutzer_Service.gebeSEPCoins(duel.getBenutzerA(), Duell.FESTE_SEP_COIN_BELOHNUNG_NACH_AUFGABENSTELLUNG);
 
         List<Integer> neueStatistiken = new ArrayList<>();
-        if(spielerAHatGewonnen) {
+        if (spielerAHatGewonnen) {
             neueStatistiken.addAll(duel.getDuellstatistikBenutzerA());
             neueStatistiken.set(Duell.SCHLUESSEL_SEP_COIN_BELOHNUNG, Duell.FESTE_SEP_COIN_BELOHNUNG_NACH_AUFGABENSTELLUNG);
             duel.setDuellstatistikBenutzerA(neueStatistiken);
@@ -311,11 +314,11 @@ public class DuellService {
 
         /*
          * Leaderboardpunktevergabe
-         * */
+         */
         int playerALeaderboardPunkte = this.benutzer_Service.findeBenutzerById(duel.getBenutzerA()).getLeaderboardPunkte();
         int playerBLeaderboardPunkte = this.benutzer_Service.findeBenutzerById(duel.getBenutzerB()).getLeaderboardPunkte();
-        int leaderboardpunktbelohnungGewinner = Math.max(50, playerBLeaderboardPunkte-playerALeaderboardPunkte);
-        int leaderboardpunktbelohnungVerlierer = - Math.max(50, playerBLeaderboardPunkte-playerALeaderboardPunkte) / 2;
+        int leaderboardpunktbelohnungGewinner = Math.max(50, playerBLeaderboardPunkte - playerALeaderboardPunkte);
+        int leaderboardpunktbelohnungVerlierer = -Math.max(50, playerBLeaderboardPunkte - playerALeaderboardPunkte) / 2;
 
         this.benutzer_Service.gebeLeaderboardpunkte(duel.getBenutzerA(), leaderboardpunktbelohnungGewinner);
         this.benutzer_Service.gebeLeaderboardpunkte(duel.getBenutzerB(), leaderboardpunktbelohnungVerlierer);
@@ -323,7 +326,7 @@ public class DuellService {
         List<Integer> neueStatistikenSpielerA = new ArrayList<>(duel.getDuellstatistikBenutzerA());
         List<Integer> neueStatistikenSpielerB = new ArrayList<>(duel.getDuellstatistikBenutzerB());
 
-        if(spielerAHatGewonnen) {
+        if (spielerAHatGewonnen) {
             neueStatistikenSpielerA.set(Duell.SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG, leaderboardpunktbelohnungGewinner);
             neueStatistikenSpielerB.set(Duell.SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG, leaderboardpunktbelohnungVerlierer);
         } else {
@@ -336,7 +339,6 @@ public class DuellService {
 
         duel.setRunning(false);
 
-
         duel.setRunning(false);
         this.sendToAllPlayers(duel, new DuellMessage(DuellMessageType.FORFEIT,
                 new ObjectMapper().writeValueAsString(duel.getWinner())));
@@ -345,13 +347,18 @@ public class DuellService {
 
     public void sendToAllPlayers(Duell duell, DuellMessage msg) {
         String sessionIdA = this.userIdToSessionId.get(duell.getBenutzerA());
-        String sessionIdB = this.userIdToSessionId.get(duell.getBenutzerB());
+        String sessionIdB = "";
+        if (duell.getBenutzerB() != -420) {
+            sessionIdB = this.userIdToSessionId.get(duell.getBenutzerB());
+        }
         if (sessionIdA == null || sessionIdB == null) {
             throw new NoSuchElementException(
                     "Einer der Spieler besitzt keine SessionID - A: " + sessionIdA + " B: " + sessionIdB);
         }
         messageHandler.sendMessage(sessionIdA, msg);
-        messageHandler.sendMessage(sessionIdB, msg);
+        if (sessionIdB != "") {
+            messageHandler.sendMessage(sessionIdB, msg);
+        }
     }
 
     public void sendToPlayer(Duell duell, DuellMessage msg) {
@@ -364,21 +371,25 @@ public class DuellService {
             messageHandler.sendMessage(sessionIdA, msg);
         }
         if (duell.getTurn() == 1) {
-            String sessionIdB = this.userIdToSessionId.get(duell.getBenutzerB());
-            if (sessionIdB == null) {
-                throw new NoSuchElementException("Benutzer B besitzt keine SessionID");
+            if (duell.getBenutzerB() != -420) {
+                String sessionIdB = this.userIdToSessionId.get(duell.getBenutzerB());
+                if (sessionIdB == null) {
+                    throw new NoSuchElementException("Benutzer B besitzt keine SessionID");
+                }
+                messageHandler.sendMessage(sessionIdB, msg);
             }
-            messageHandler.sendMessage(sessionIdB, msg);
         }
     }
 
     public void sendToEnemy(Duell duell, DuellMessage msg) {
         if (duell.getTurn() == 0) {
-            String sessionIdB = this.userIdToSessionId.get(duell.getBenutzerB());
-            if (sessionIdB == null) {
-                throw new NoSuchElementException("Benutzer B besitzt keine SessionID");
+            if (duell.getBenutzerB() != -420) {
+                String sessionIdB = this.userIdToSessionId.get(duell.getBenutzerB());
+                if (sessionIdB == null) {
+                    throw new NoSuchElementException("Benutzer B besitzt keine SessionID");
+                }
+                messageHandler.sendMessage(sessionIdB, msg);
             }
-            messageHandler.sendMessage(sessionIdB, msg);
         }
         if (duell.getTurn() == 1) {
             String sessionIdA = this.userIdToSessionId.get(duell.getBenutzerA());
@@ -509,12 +520,11 @@ public class DuellService {
             leben = duell.getLifePointsA();
         }
 
-        if( leben < 0.00) {
+        if (leben < 0.00) {
             System.out.printf("Benutzer mit der ID %d hat das Duell mit der ID %d gewonnen.\nDas Duell wurde regulär beendet.", userId,
                     duell.getDuellId());
 
             double hoeheDesLetztenAngriffsVorBeendigungDesSpiels = angreiferKarte.getAngriffspunkte();
-
 
             duell.setLoser(duell.getLifePointsA() < 0.00 ? duell.getBenutzerA() : duell.getBenutzerB());
             long winnerID = duell.getBenutzerA() != duell.getLoser() ? duell.getBenutzerA() : duell.getBenutzerB();
@@ -528,15 +538,13 @@ public class DuellService {
             neueStatistikenBenutzerA.addAll(duell.getDuellstatistikBenutzerA());
             neueStatistikenBenutzerB.addAll(duell.getDuellstatistikBenutzerB());
 
-
-            if(spielerAHatGewonnen) {
+            if (spielerAHatGewonnen) {
                 long bisherigerVerursachterSchaden = duell.getDuellstatistikBenutzerA().get(Duell.SCHLUESSEL_SCHADEN_VERURSACHT);
                 neueStatistikenBenutzerA.set(Duell.SCHLUESSEL_SCHADEN_VERURSACHT, (int) (hoeheDesLetztenAngriffsVorBeendigungDesSpiels + bisherigerVerursachterSchaden));
             } else {
                 long bisherigerVerursachterSchaden = duell.getDuellstatistikBenutzerB().get(Duell.SCHLUESSEL_SCHADEN_VERURSACHT);
                 neueStatistikenBenutzerB.set(Duell.SCHLUESSEL_SCHADEN_VERURSACHT, (int) (hoeheDesLetztenAngriffsVorBeendigungDesSpiels + bisherigerVerursachterSchaden));
             }
-
 
             if (spielerAHatGewonnen) {
                 neueStatistikenBenutzerA.set(Duell.SCHLUESSEL_GEWINNSTATUS, Duell.GEWINNSTATUS_GEWONNEN);
@@ -607,8 +615,6 @@ public class DuellService {
 
             this.duellRepository.save(duell);
             this.endDuel(duell.getDuellId());
-
-
 
         }
 
