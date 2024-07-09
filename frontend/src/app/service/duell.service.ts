@@ -92,4 +92,8 @@ export class DuellService {
     return this.httpClient.get<number>("http://" + this.backend_url + "get-gegner"
     + "?duellID=" + duellID + "&benutzerID=" + benutzerID);
   }
+
+  public startComputerDuell(benutzerID: number) {
+    return this.httpClient.post("http://" + this.backend_url + "computerDuell", benutzerID);
+  }
 }
