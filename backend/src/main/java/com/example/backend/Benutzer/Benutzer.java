@@ -76,11 +76,6 @@ public class Benutzer implements Serializable {
 
     @Setter
     @Getter
-    @Column(unique = true)
-    private String clan;
-
-    @Setter
-    @Getter
     private String profilBildPfad;
 
     @Setter

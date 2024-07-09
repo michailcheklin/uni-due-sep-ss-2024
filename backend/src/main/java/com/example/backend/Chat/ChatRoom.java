@@ -1,13 +1,13 @@
 package com.example.backend.Chat;
 
+import java.util.Arrays;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.util.Arrays;
 
 @Entity
 @Getter
@@ -31,13 +31,6 @@ public class ChatRoom {
         return false;
     }
 
-    public void addUser(int userId) {
-        if (!isUserIdPresent(userId)) {
-            int[] newParticipantList = Arrays.copyOf(participantList, participantList.length + 1);
-            newParticipantList[participantList.length] = userId;
-            participantList = newParticipantList;
-        }
-    }
     public void addUser(int userId) {
         if (!isUserIdPresent(userId)) {
             int[] newParticipantList = Arrays.copyOf(participantList, participantList.length + 1);
