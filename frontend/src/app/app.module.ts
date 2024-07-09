@@ -8,13 +8,15 @@ import { SignUpComponent } from './sign-up/sign-up.component';
 import { LoginComponent } from './login/login.component';
 import { LoginService } from './service/login.service';
 import { LootboxenComponent } from './lootboxen/lootboxen.component';
+import { TournierComponent } from './tournier/tournier.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     LoginComponent,
     SignUpComponent,
-    LootboxenComponent
+    LootboxenComponent,
+    TournierComponent
   ],
   imports: [
     BrowserModule,

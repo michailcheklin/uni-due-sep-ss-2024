@@ -10,22 +10,5 @@ export class LootboxService {
     silver: 250,
     gold: 500
   };
-  /*
 
-  constructor() { }wd
-  
-
-  buyBox(user: User, rarity: string): boolean {
-    const price = this.boxPrices[rarity];
-    if (user.coins >= price) {
-      user.coins -= price;
-      return true;
-    }
-    return false;
-  }
-
-  getBoxPrice(rarity: string): number {
-    return this.boxPrices[rarity];
-  }
-  */
 }

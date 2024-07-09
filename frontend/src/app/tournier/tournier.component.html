@@ -1,0 +1,32 @@
+<div class="tournament-box" *ngIf="!showActions && !showBetting && !showTurnier && message!='Warten auf andere Mitglieder, um die Einladung anzunehmen'">
+  <button type="button" class="suggest-button" (click)="suggestTournament()">Tournier vorschlagen</button>
+</div>
+
+<div *ngIf="showActions">
+  <button (click)="acceptTournament()">Annehmen</button>
+  <button (click)="declineTournament()">Ablehnen</button>
+</div>
+
+<div *ngIf="message">{{ message }}</div>
+
+<div *ngIf="showBetting">
+  <h3>Teilnehmer:</h3>
+  <ul>
+    <li *ngFor="let participant of participants">
+      {{ participant }}
+      <button (click)="placeBet(participant)">Wetten</button>
+    </li>
+  </ul>
+  <button (click)="placeBet(null)">Wette überspringen</button>
+</div>
+
+<div *ngIf="showTurnier">
+  <div *ngIf="!eliminated">
+    <p>Gegner ID: {{ opponentId }}</p>
+    <ng-container *ngIf="opponentId !== null; else waitNextRound">
+      <button (click)="startDuel(opponentId)">Duel starten</button>
+    </ng-container>
+    <ng-template #waitNextRound>
+      <p>Warten Sie auf der nächsten Runde</p>
+    </ng-template>
+  </div></div>
