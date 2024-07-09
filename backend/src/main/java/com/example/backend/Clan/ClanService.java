@@ -28,7 +28,6 @@ public class ClanService {
     }
 
     public void benutzerHinzufuegen(long userId, long clanId) {
-        System.out.println("Fehler");
         Clan clan = clanRepository.findById(clanId).orElseThrow(() -> new RuntimeException("Clan nicht gefunden"));
         Benutzer benutzer = benutzerRepository.findById(userId);
         if (benutzer == null) {
