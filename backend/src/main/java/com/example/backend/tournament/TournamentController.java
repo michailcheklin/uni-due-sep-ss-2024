@@ -75,7 +75,7 @@ public class TournamentController {
             if(winner != null){
                 // .get() had to be used to change optional user to user
                 winner.get().setSepCoins(winner.get().getSepCoins() + 700);
-                 tournamentRewardsController.rewardUsers(winner.get().getId());
+               //  tournamentRewardsController.rewardUsers(winner.get().getId());
             }
             System.out.println("\n\nWe have a winner!" + tournament.getParticipants() + "\n\n");
         }
