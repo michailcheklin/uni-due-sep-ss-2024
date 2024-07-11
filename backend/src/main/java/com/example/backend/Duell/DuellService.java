@@ -273,13 +273,6 @@ public class DuellService {
             duel.setLoser(duel.getBenutzerA());
             duel.setWinner(duel.getBenutzerB());
 
-            /*
-             * updateStatistik(new DuellstatistikUpdateAnfrageObjekt(
-             * duel.getDuellId(),
-             * "B",
-             * 0, 1
-             * ));
-             */
             List<Integer> neueStatistiken = new ArrayList<>();
             neueStatistiken.addAll(duel.getDuellstatistikBenutzerB());
             neueStatistiken.set(Duell.SCHLUESSEL_GEWINNSTATUS, Duell.GEWINNSTATUS_GEWONNEN);
