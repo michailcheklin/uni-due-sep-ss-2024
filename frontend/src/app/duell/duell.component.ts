@@ -167,7 +167,7 @@ export class DuellComponent implements OnInit {
       case DuellMessageType.ATTACK_CARD:
         const card: Karte = JSON.parse(msg.content);
         const indexInOwnArray = this.ownCards.findIndex(otherCard => otherCard.karteID === card.karteID);
-        if (card.verteidigungspunkte <= 0) {
+        if (card.verteidigungspunkte < 0) {
           this.ownCards.splice(indexInOwnArray, 1);
         } else {
           this.ownCards[indexInOwnArray] = card;
@@ -252,7 +252,7 @@ export class DuellComponent implements OnInit {
       const index = this.enemyCards.findIndex(card => card.karteID == cardID);
       const card = this.enemyCards[index];
       card.verteidigungspunkte -= this.ownCards.find(card => card.karteID == Number(result))?.angriffspunkte ?? 0
-      if (card.verteidigungspunkte <= 0) this.enemyCards.splice(index, 1);
+      if (card.verteidigungspunkte < 0) this.enemyCards.splice(index, 1);
     })
     this.hasAttacked = true;
   }
