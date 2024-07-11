@@ -1,10 +1,14 @@
 package com.example.backend.Duell;
 
 import java.io.IOException;
+import java.lang.reflect.Array;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.stream.Collectors;
 import java.util.ArrayList;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,7 +56,6 @@ public class DuellService {
 
     @Autowired
     private TournamentController tournamentController;
-
 
     @Autowired
     private Benutzer_Repository benutzerRepository;
@@ -225,6 +228,62 @@ public class DuellService {
         this.duellRepository.save(duel);
         if (playerID == -420) {
             // Hier Computerlogik einfügen
+            // Karte Ziehen
+            this.onDrawCard(Long.valueOf(-420));
+            boolean cardPlayed = false;
+            // Wenn Seltenheit Normal: Karte spielen
+            for (Karte karte : duel.getBenutzerBHand()) {
+                if (karte.getSeltenheit() == Seltenheit.NORMAL) {
+                    playCard(playerID, karte.getKarteID(), new Long[0]);
+                    cardPlayed = true;
+                    break;
+                }
+            }
+            // Sonst check, ob genug Karten niedrigerer Seltenheit zum opfern -> Karten
+            // opfern und seltenere Karte spielen
+            if (!cardPlayed) {
+                Map<Seltenheit, Long> haeufigkeitenSpielfeld = duel.getBenutzerBSpielfeld().stream().collect(Collectors.groupingBy(Karte::getSeltenheit, Collectors.counting()));
+                Map<Seltenheit, Long> haeufigkeitenHandkarten = duel.getBenutzerBHand().stream().collect(Collectors.groupingBy(Karte::getSeltenheit, Collectors.counting()));
+                List<Long> sacrificedCards = new ArrayList<Long>();
+                if (haeufigkeitenSpielfeld.get(Seltenheit.NORMAL) > 1) {
+                    if (haeufigkeitenHandkarten.get(Seltenheit.SELTEN) > 0) {
+                        for (Karte karte : duel.getBenutzerBSpielfeld()) {
+                            if (karte.getSeltenheit() == Seltenheit.NORMAL) {
+                                this.onSacrificeCard(playerID, karte.getKarteID());
+                                sacrificedCards.add(karte.getKarteID());
+                            }
+                            if (sacrificedCards.size() > 1) {
+                                break;
+                            }
+                        }
+                        this.playCard(playerID, duel.getBenutzerBHand().stream().filter(karte -> karte.getSeltenheit() == Seltenheit.SELTEN).map(karte -> karte.getKarteID()).findFirst().get(), sacrificedCards.toArray(new Long[sacrificedCards.size()]));
+                        cardPlayed = true;
+                    } else if (haeufigkeitenHandkarten.get(Seltenheit.LEGENDAER) > 0 && haeufigkeitenSpielfeld.get(Seltenheit.NORMAL) + haeufigkeitenSpielfeld.get(Seltenheit.SELTEN) > 2) {
+                        for (Karte karte : duel.getBenutzerBSpielfeld()) {
+                            if (karte.getSeltenheit() == Seltenheit.NORMAL || karte.getSeltenheit() == Seltenheit.SELTEN) {
+                                this.onSacrificeCard(playerID, karte.getKarteID());
+                                sacrificedCards.add(karte.getKarteID());
+                            }
+                            if (sacrificedCards.size() > 2) {
+                                break;
+                            }
+                        }
+                        this.playCard(playerID, duel.getBenutzerBHand().stream().filter(karte -> karte.getSeltenheit() == Seltenheit.LEGENDAER).map(karte -> karte.getKarteID()).findFirst().get(), sacrificedCards.toArray(new Long[sacrificedCards.size()]));
+                        cardPlayed = true;
+                    }
+                }
+            }
+            // Dann angreifen, erst Karten, sonst Spieler
+            if (duel.getBenutzerBSpielfeld().size() > 0) {
+                Karte angriffsKarte = duel.getBenutzerBSpielfeld().stream().max(Comparator.comparingDouble(Karte::getAngriffspunkte)).get();
+                if (duel.getBenutzerASpielfeld().size() > 0) {
+                    this.attackCard(playerID, angriffsKarte.getKarteID(), duel.getBenutzerASpielfeld().get(0).getKarteID());
+                } else {
+                    this.attackPlayer(playerID, angriffsKarte.getKarteID());
+                }
+            }
+            // Dann Zug beenden
+            this.onEndTurn(duellId);
         }
     }
 
@@ -281,10 +340,10 @@ public class DuellService {
             duel.setRunning(false);
             this.sendToAllPlayers(duel, new DuellMessage(DuellMessageType.FORFEIT,
                     new ObjectMapper().writeValueAsString(duel.getWinner())));
-            try{
+            try {
                 tournamentController.whoWon(duel.getBenutzerB(), duel.getBenutzerA());
-            } catch (Exception e){
-                
+            } catch (Exception e) {
+
             }
             duellRepository.save(duel);
         }
@@ -296,12 +355,12 @@ public class DuellService {
             duel.setRunning(false);
             this.sendToAllPlayers(duel, new DuellMessage(DuellMessageType.FORFEIT,
                     new ObjectMapper().writeValueAsString(duel.getWinner())));
-            try{
+            try {
                 tournamentController.whoWon(duel.getBenutzerA(), duel.getBenutzerB());
-            } catch (Exception e){
-                
+            } catch (Exception e) {
+
             }
-        
+
             duellRepository.save(duel);
         }
 
