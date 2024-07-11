@@ -112,7 +112,11 @@ export class ChatwindowComponent {
     
   //FRIENDLIST
   createNewChat(){
+    if(this.chat.chatName==="Clan-Chat"){
+      alert("Reservierter Name, bitte verwende einen anderen Namen!")
+    }else{
     this.chatService.createNewChat(this.chat.chatName, this.uuid, this.chat.participantList).subscribe(() => this.refreshChatList());
+    }
   }
 
   refreshFriendList(){
