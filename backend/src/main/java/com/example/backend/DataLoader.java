@@ -44,8 +44,11 @@ public class DataLoader implements CommandLineRunner {
         benutzerRepository.save(benutzerD);
         benutzerA.getFriendList().add(benutzerB);
         benutzerB.getFriendList().add(benutzerA);
+        benutzerA.getFriendList().add(benutzerC);
+        benutzerC.getFriendList().add(benutzerA);
         benutzerRepository.save(benutzerA);
         benutzerRepository.save(benutzerB);
+        benutzerRepository.save(benutzerC);
 
         // Karten
         Karte oDeus = new Karte("O Deus Klaus", Seltenheit.LEGENDAER, POSITIVE_INFINITY, 0, gedicht, "ODeusKlaus.jpg");
