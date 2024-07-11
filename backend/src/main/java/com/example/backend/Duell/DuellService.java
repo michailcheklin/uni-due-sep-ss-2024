@@ -570,7 +570,7 @@ public class DuellService {
             /*
              * SEP-Coins-Vergabe
              */
-            this.benutzer_Service.gebeSEPCoins(duell.getBenutzerA(), 100);
+            this.benutzer_Service.gebeSEPCoins(duell.getBenutzerA(), Duell.FESTE_SEP_COIN_BELOHNUNG_NACH_AUFGABENSTELLUNG);
 
             List<Integer> neueStatistiken = new ArrayList<>();
             if (spielerAHatGewonnen) {
@@ -668,7 +668,7 @@ public class DuellService {
         /*
          * SEP-Coins-Vergabe
          */
-        this.benutzer_Service.gebeSEPCoins(duell.getBenutzerA(), 100);
+        this.benutzer_Service.gebeSEPCoins(duell.getBenutzerA(), Duell.FESTE_SEP_COIN_BELOHNUNG_NACH_AUFGABENSTELLUNG);
 
         List<Integer> neueStatistiken = new ArrayList<>();
         if (spielerAHatGewonnen) {
