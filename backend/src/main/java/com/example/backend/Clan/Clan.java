@@ -33,11 +33,9 @@ public class Clan {
     private List<Benutzer> clan = new ArrayList<>();
 
     public Clan() {
-        clan = new ArrayList<>();
     }
 
     public Clan(String clanName) {
-        this();
         this.clanName = clanName;
     }
 }
