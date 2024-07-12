@@ -1,7 +1,6 @@
 package com.example.backend.Duell;
 
 import java.io.IOException;
-import java.lang.reflect.Array;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -29,7 +28,6 @@ import com.example.backend.karten.Karte;
 import com.example.backend.karten.KarteRepository;
 import com.example.backend.karten.Seltenheit;
 import com.example.backend.tournament.TournamentController;
-import com.example.backend.tournament.TournamentRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

@@ -142,6 +142,8 @@ export class DuellComponent implements OnInit {
       case DuellMessageType.END_TURN:
         this.refreshPlayfield()
         break;
+      case DuellMessageType.FORFEIT:
+        alert("Duell wurde beendet. Der Gewinner ist " + duellmsg.content)
       default:
         console.log("Did not refresh anything because:\n" + duellmsg.type + ": " + duellmsg.content);
     }
