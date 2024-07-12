@@ -1,10 +1,8 @@
 package com.example.backend;
 
-import com.example.backend.Benutzer.Benutzer;
 import com.example.backend.Duell.Duell;
 import com.example.backend.Duell.DuellController;
 import com.example.backend.Duell.DuellService;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -12,6 +10,7 @@ import org.mockito.MockitoAnnotations;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
+
 public class GegnerFuerDieDuellhistorieErmittlungTest {
 
 
