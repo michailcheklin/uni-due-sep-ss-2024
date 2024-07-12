@@ -27,11 +27,14 @@ public class LivestreamService {
     }
 
     public Livestream findByDuellId(Long duellId) {
-        return this.livestreamRepository.findById(duellId).get();
+        return this.livestreamRepository.findById(duellId).orElse(null);
     }
 
     public void broadcast(Long duellId, DuellMessage duellMessage) {
-        List<String> viewers = this.findByDuellId(duellId).viewerSessionIds;
+        var livestream = this.findByDuellId(duellId);
+        if (livestream == null)
+            return;
+        List<String> viewers = livestream.viewerSessionIds;
         if (viewers == null)
             return;
         for (String viewer : viewers) {

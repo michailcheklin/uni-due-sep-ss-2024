@@ -211,8 +211,7 @@ public class DuellService {
         System.out.println("Hello from Player " + msg.content);
         this.userIdToSessionId.put(Long.valueOf(msg.content), sessionId);
         Duell duell = getDuellByUserId(Long.parseLong(msg.content));
-        this.sendToAllPlayers(duell, new DuellMessage(DuellMessageType.END_TURN,
-                new ObjectMapper().writeValueAsString(duell.getBenutzerA())));
+        this.messageHandler.sendMessage(sessionId, new DuellMessage(DuellMessageType.END_TURN, new ObjectMapper().writeValueAsString(duell.getBenutzerA())));
     }
 
     private void onEndTurn(Long duellId) throws JsonProcessingException {
@@ -537,16 +536,21 @@ public class DuellService {
             return;
         }
 
-        Karte angreiferKarte = karteRepository.findById(attackID)
-                .orElseThrow(() -> new IllegalArgumentException("Angreiferkarte nicht gefunden"));
+        // Karte angreiferKarte = karteRepository.findById(attackID)
+        // .orElseThrow(() -> new IllegalArgumentException("Angreiferkarte nicht
+        // gefunden"));
 
-        Karte verteidigerKarte = karteRepository.findById(defendID)
-                .orElseThrow(() -> new IllegalArgumentException("Verteidigerkarte nicht gefunden"));
+        // Karte verteidigerKarte = karteRepository.findById(defendID)
+        // .orElseThrow(() -> new IllegalArgumentException("Verteidigerkarte nicht
+        // gefunden"));
 
         List<Karte> angreiferSpielfeld = duell.getTurn() == 0 ? duell.getBenutzerASpielfeld()
                 : duell.getBenutzerBSpielfeld();
         List<Karte> verteidigerSpielfeld = duell.getTurn() == 0 ? duell.getBenutzerBSpielfeld()
                 : duell.getBenutzerASpielfeld();
+
+        Karte angreiferKarte = angreiferSpielfeld.stream().filter(karte -> karte.getKarteID() == attackID).findFirst().orElseThrow(() -> new IllegalArgumentException("Angreiferkarte nicht gefunden"));
+        Karte verteidigerKarte = verteidigerSpielfeld.stream().filter(karte -> karte.getKarteID() == defendID).findFirst().orElseThrow(() -> new IllegalArgumentException("Verteidigerkarte nicht gefunden"));
 
         if (!angreiferSpielfeld.contains(angreiferKarte)) {
             throw new IllegalArgumentException("Angreiferkarte ist nicht auf dem Spielfeld des Angreifers");
@@ -562,7 +566,7 @@ public class DuellService {
 
         // Prüfen, ob die Verteidigerkarte zerstört wird
         if (verteidigerKarte.getVerteidigungspunkte() <= 0) {
-            verteidigerSpielfeld.remove(verteidigerKarte);
+            System.out.println("Karte entfernen: " + verteidigerSpielfeld.remove(verteidigerKarte));
         } else {
             // Wenn Verteidigerkarte nicht zerstört wird, werden die Angriffspunkte von C2
             // von den Verteidigungspunkten von C1 abgezogen
@@ -571,7 +575,7 @@ public class DuellService {
 
             // Prüfen, ob die Angreiferkarte zerstört wird
             if (angreiferKarte.getVerteidigungspunkte() <= 0) {
-                angreiferSpielfeld.remove(angreiferKarte);
+                System.out.println("Karte entfernen: " + angreiferSpielfeld.remove(angreiferKarte));
             }
         }
         this.sendToPlayer(duell,
