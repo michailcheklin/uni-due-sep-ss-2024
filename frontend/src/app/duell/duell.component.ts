@@ -144,6 +144,7 @@ export class DuellComponent implements OnInit {
         break;
       case DuellMessageType.FORFEIT:
         alert("Duell wurde beendet. Der Gewinner ist " + duellmsg.content)
+        break;
       default:
         console.log("Did not refresh anything because:\n" + duellmsg.type + ": " + duellmsg.content);
     }
