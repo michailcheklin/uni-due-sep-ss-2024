@@ -20,6 +20,9 @@ import org.springframework.web.socket.WebSocketSession;
 
 import com.example.backend.Benutzer.Benutzer_Repository;
 import com.example.backend.Benutzer.Benutzer_Service;
+import com.example.backend.Decks.Deck;
+import com.example.backend.Decks.Deck_Repository;
+import com.example.backend.Decks.Deck_Service;
 import com.example.backend.GenericWebSocket.GSocketMessage;
 import com.example.backend.GenericWebSocket.GSocketMessageType;
 import com.example.backend.GenericWebSocket.GSocketService;
@@ -59,6 +62,8 @@ public class DuellService {
     private Benutzer_Repository benutzerRepository;
     @Autowired
     private KarteRepository karteRepository;
+    @Autowired
+    private Deck_Service deck_Service;
 
     @Autowired
     public DuellService(@Lazy @Qualifier("messageHandlerDuell") DuellMessageHandler messageHandler,
@@ -68,7 +73,7 @@ public class DuellService {
     }
 
     public void handleDuellMessage(DuellMessage msg, WebSocketSession session)
-            throws NoSuchElementException, IOException {
+            throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         JsonNode root = mapper.readTree("{}");
         if (!EnumSet.of(DuellMessageType.HELLO).contains(msg.type)) {
@@ -207,8 +212,7 @@ public class DuellService {
         System.out.println("Hello from Player " + msg.content);
         this.userIdToSessionId.put(Long.valueOf(msg.content), sessionId);
         Duell duell = getDuellByUserId(Long.parseLong(msg.content));
-        this.sendToAllPlayers(duell, new DuellMessage(DuellMessageType.END_TURN,
-                new ObjectMapper().writeValueAsString(duell.getBenutzerA())));
+        this.messageHandler.sendMessage(sessionId, new DuellMessage(DuellMessageType.END_TURN, new ObjectMapper().writeValueAsString(duell.getBenutzerA())));
     }
 
     private void onEndTurn(Long duellId) throws JsonProcessingException {
@@ -228,11 +232,13 @@ public class DuellService {
             // Hier Computerlogik einfügen
             // Karte Ziehen
             this.onDrawCard(Long.valueOf(-420));
+            System.out.println("Computer zieht Karte");
             boolean cardPlayed = false;
             // Wenn Seltenheit Normal: Karte spielen
             for (Karte karte : duel.getBenutzerBHand()) {
                 if (karte.getSeltenheit() == Seltenheit.NORMAL) {
                     playCard(playerID, karte.getKarteID(), new Long[0]);
+                    System.out.println("Computer hat Normale Karte gespielt");
                     cardPlayed = true;
                     break;
                 }
@@ -242,6 +248,10 @@ public class DuellService {
             if (!cardPlayed) {
                 Map<Seltenheit, Long> haeufigkeitenSpielfeld = duel.getBenutzerBSpielfeld().stream().collect(Collectors.groupingBy(Karte::getSeltenheit, Collectors.counting()));
                 Map<Seltenheit, Long> haeufigkeitenHandkarten = duel.getBenutzerBHand().stream().collect(Collectors.groupingBy(Karte::getSeltenheit, Collectors.counting()));
+                for (Seltenheit seltenheit : Seltenheit.values()) {
+                    haeufigkeitenSpielfeld.putIfAbsent(seltenheit, (long) 0);
+                    haeufigkeitenHandkarten.putIfAbsent(seltenheit, (long) 0);
+                }
                 List<Long> sacrificedCards = new ArrayList<Long>();
                 if (haeufigkeitenSpielfeld.get(Seltenheit.NORMAL) > 1) {
                     if (haeufigkeitenHandkarten.get(Seltenheit.SELTEN) > 0) {
@@ -289,18 +299,26 @@ public class DuellService {
         System.out.println("Requester: " + requesterID + " Challenged: " + challengedID);
         boolean userAExists = benutzerRepository.existsById(requesterID);
         boolean userBExists = benutzerRepository.existsById(challengedID);
-        if (!userAExists || !userBExists) {
+        if (!userAExists || !userBExists && challengedID != -420) {
             throw new IllegalArgumentException("Einer oder beide Benutzer nicht gefunden");
         }
         // DUELL HERAUSFORDERUNG
         String userName = benutzer_Service.findeBenutzerById(challengedID).getBenutzername();
-        gSocketService.sendMessage(requesterID, new GSocketMessage(GSocketMessageType.DUELL_ACCEPT, userName));
-        System.out.println("DUELL AKZEPTIEREN GESENDET");
-        // DUELL HERAUSFORDERUNG
+        if (challengedID != 420) {
+            gSocketService.sendMessage(requesterID, new GSocketMessage(GSocketMessageType.DUELL_ACCEPT, userName));
+            System.out.println("DUELL AKZEPTIEREN GESENDET");
 
+        }
         Duell duel = new Duell(requesterID, challengedID);
         // this.sendToAllPlayers(duel, new DuellMessage(DuellMessageType.START_DUEL, new
         // ObjectMapper().writeValueAsString(duel)));
+        duellRepository.save(duel);
+        System.out.println("Duell gestartet: " + requesterID + challengedID);
+        if (challengedID == -420) {
+            List<Karte> deck = new ArrayList<Karte>(this.deck_Service.userDecks(-420L).get(0).getKarten());
+            this.setUserDeck(-420L, deck);
+            System.out.println("Computer hat Deck ausgewählt");
+        }
         return duellRepository.save(duel);
     }
 
@@ -523,16 +541,21 @@ public class DuellService {
             return;
         }
 
-        Karte angreiferKarte = karteRepository.findById(attackID)
-                .orElseThrow(() -> new IllegalArgumentException("Angreiferkarte nicht gefunden"));
+        // Karte angreiferKarte = karteRepository.findById(attackID)
+        // .orElseThrow(() -> new IllegalArgumentException("Angreiferkarte nicht
+        // gefunden"));
 
-        Karte verteidigerKarte = karteRepository.findById(defendID)
-                .orElseThrow(() -> new IllegalArgumentException("Verteidigerkarte nicht gefunden"));
+        // Karte verteidigerKarte = karteRepository.findById(defendID)
+        // .orElseThrow(() -> new IllegalArgumentException("Verteidigerkarte nicht
+        // gefunden"));
 
         List<Karte> angreiferSpielfeld = duell.getTurn() == 0 ? duell.getBenutzerASpielfeld()
                 : duell.getBenutzerBSpielfeld();
         List<Karte> verteidigerSpielfeld = duell.getTurn() == 0 ? duell.getBenutzerBSpielfeld()
                 : duell.getBenutzerASpielfeld();
+
+        Karte angreiferKarte = angreiferSpielfeld.stream().filter(karte -> karte.getKarteID() == attackID).findFirst().orElseThrow(() -> new IllegalArgumentException("Angreiferkarte nicht gefunden"));
+        Karte verteidigerKarte = verteidigerSpielfeld.stream().filter(karte -> karte.getKarteID() == defendID).findFirst().orElseThrow(() -> new IllegalArgumentException("Verteidigerkarte nicht gefunden"));
 
         if (!angreiferSpielfeld.contains(angreiferKarte)) {
             throw new IllegalArgumentException("Angreiferkarte ist nicht auf dem Spielfeld des Angreifers");
@@ -548,7 +571,7 @@ public class DuellService {
 
         // Prüfen, ob die Verteidigerkarte zerstört wird
         if (verteidigerKarte.getVerteidigungspunkte() <= 0) {
-            verteidigerSpielfeld.remove(verteidigerKarte);
+            System.out.println("Karte entfernen: " + verteidigerSpielfeld.remove(verteidigerKarte));
         } else {
             // Wenn Verteidigerkarte nicht zerstört wird, werden die Angriffspunkte von C2
             // von den Verteidigungspunkten von C1 abgezogen
@@ -557,7 +580,7 @@ public class DuellService {
 
             // Prüfen, ob die Angreiferkarte zerstört wird
             if (angreiferKarte.getVerteidigungspunkte() <= 0) {
-                angreiferSpielfeld.remove(angreiferKarte);
+                System.out.println("Karte entfernen: " + angreiferSpielfeld.remove(angreiferKarte));
             }
         }
         this.sendToPlayer(duell,
