@@ -17,19 +17,15 @@ public class ClanService {
     @Autowired
     private Benutzer_Repository benutzerRepository;
 
-    public void erstelleClan(String clanName, long userId) {
-        try {
-           Clan existingClan = clanRepository.findByClanName(clanName);
-            if (existingClan != null) {
-                throw new RuntimeException("Clan mit diesem Namen existiert bereits");
-            }
-        
-            Clan clan = new Clan(clanName);
-            clanRepository.save(clan);
-            this.benutzerHinzufuegen(userId, clan.getClandID());
-        } catch (RuntimeException e) {
-            System.out.println("Clan konnte nicht erstellt werden: " + e.getMessage());
+    public void erstelleClan(String clanName, long userId) throws RuntimeException {
+
+        Clan existingClan = clanRepository.findByClanName(clanName);
+        if (existingClan != null) {
+            throw new RuntimeException("Clan mit diesem Namen existiert bereits");
         }
+        Clan clan = new Clan(clanName);
+        clanRepository.save(clan);
+        this.benutzerHinzufuegen(userId, clan.getClandID());
     }
 
     public void benutzerHinzufuegen(long userId, long clanId) {
@@ -72,8 +68,7 @@ public class ClanService {
             Clan clan = clanRepository.findById(clanId).orElseThrow(() -> new RuntimeException("Clan nicht gefunden"));
             clan.setClanChatId(chatId);
             clanRepository.save(clan);
-        }
-        catch (RuntimeException e) {
+        } catch (RuntimeException e) {
             throw new RuntimeException("Clan nicht gefunden");
         }
     }
