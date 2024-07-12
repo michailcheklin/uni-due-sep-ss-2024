@@ -1,11 +1,9 @@
 package com.example.backend;
 
 
-import com.example.backend.Clan.Clan;
 import com.example.backend.Clan.ClanRepository;
 import com.example.backend.Clan.ClanService;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
