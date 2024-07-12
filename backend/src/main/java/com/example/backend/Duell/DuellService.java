@@ -20,6 +20,7 @@ import org.springframework.web.socket.WebSocketSession;
 
 import com.example.backend.Benutzer.Benutzer_Repository;
 import com.example.backend.Benutzer.Benutzer_Service;
+import com.example.backend.Decks.Deck;
 import com.example.backend.Decks.Deck_Repository;
 import com.example.backend.Decks.Deck_Service;
 import com.example.backend.GenericWebSocket.GSocketMessage;
@@ -230,13 +231,14 @@ public class DuellService {
         if (playerID == -420) {
             // Hier Computerlogik einfügen
             // Karte Ziehen
-            System.out.println("Computer zieht Karte");
             this.onDrawCard(Long.valueOf(-420));
+            System.out.println("Computer zieht Karte");
             boolean cardPlayed = false;
             // Wenn Seltenheit Normal: Karte spielen
             for (Karte karte : duel.getBenutzerBHand()) {
                 if (karte.getSeltenheit() == Seltenheit.NORMAL) {
                     playCard(playerID, karte.getKarteID(), new Long[0]);
+                    System.out.println("Computer hat Normale Karte gespielt");
                     cardPlayed = true;
                     break;
                 }
@@ -310,10 +312,13 @@ public class DuellService {
         Duell duel = new Duell(requesterID, challengedID);
         // this.sendToAllPlayers(duel, new DuellMessage(DuellMessageType.START_DUEL, new
         // ObjectMapper().writeValueAsString(duel)));
-        if (challengedID == -420) {
-            duel.setBenutzerBDeck(deck_Service.userDecks((long) -420).get(0).getKarten().stream().toList());
-        }
+        duellRepository.save(duel);
         System.out.println("Duell gestartet: " + requesterID + challengedID);
+        if (challengedID == -420) {
+            List<Karte> deck = new ArrayList<Karte>(this.deck_Service.userDecks(-420L).get(0).getKarten());
+            this.setUserDeck(-420L, deck);
+            System.out.println("Computer hat Deck ausgewählt");
+        }
         return duellRepository.save(duel);
     }
 

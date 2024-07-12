@@ -102,7 +102,7 @@ public class DataLoader implements CommandLineRunner {
         deck4.setName("TestDeck4");
         deck4.getKarten().addAll(Arrays.asList(oDeus, mage, knight, peasant, card23, card24, card25, card26, card22, card7, card27));
         Deck computerDeck = new Deck();
-        computerDeck.setBenutzerID((long) -420);
+        computerDeck.setBenutzerID(-420L);
         computerDeck.setName("Computerdeck");
         computerDeck.getKarten().addAll(Arrays.asList(oDeus, mage, knight, peasant, card5, card6, card7, card8, card9, card10, card11, card12, card13, card14, card15, card16, card17, card18, card19, card20));
 
