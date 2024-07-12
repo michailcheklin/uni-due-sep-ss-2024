@@ -737,9 +737,19 @@ public class DuellService {
         if (spielerAHatGewonnen) {
             neueStatistikenBenutzerA.set(Duell.SCHLUESSEL_GEWINNSTATUS, Duell.GEWINNSTATUS_GEWONNEN);
             neueStatistikenBenutzerB.set(Duell.SCHLUESSEL_GEWINNSTATUS, Duell.GEWINNSTATUS_AUFGEGEBEN);
+            try {
+                tournamentController.whoWon(duell.getBenutzerA(), duell.getBenutzerB());
+            } catch (Exception e) {
+                System.out.print("Error: " + e);
+            }
         } else {
             neueStatistikenBenutzerB.set(Duell.SCHLUESSEL_GEWINNSTATUS, Duell.GEWINNSTATUS_GEWONNEN);
             neueStatistikenBenutzerA.set(Duell.SCHLUESSEL_GEWINNSTATUS, Duell.GEWINNSTATUS_AUFGEGEBEN);
+            try {
+                tournamentController.whoWon(duell.getBenutzerB(), duell.getBenutzerA());
+            } catch (Exception e) {
+                System.out.print("Error: " + e);
+            }
         }
 
         duell.setDuellstatistikBenutzerA(neueStatistikenBenutzerA);
