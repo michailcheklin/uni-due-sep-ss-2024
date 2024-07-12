@@ -1,6 +1,5 @@
 package com.example.backend.Benutzer;
 
-
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -25,7 +24,6 @@ import java.io.IOException;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.List;
-
 
 @Service
 public class Benutzer_Service {
@@ -76,16 +74,16 @@ public class Benutzer_Service {
     }
 
     @Autowired
-    public Benutzer_Service(@Lazy @Qualifier("messageHandlerBenutzerOnlineStatus") BenutzerOnlineStatusMessageHandler messageHandler){
+    public Benutzer_Service(@Lazy @Qualifier("messageHandlerBenutzerOnlineStatus") BenutzerOnlineStatusMessageHandler messageHandler) {
         this.messageHandler = messageHandler;
     }
 
     public void handleBenutzerOnlineStatusMessage(BenutzerOnlineMessage msg, WebSocketSession session)
-            throws NoSuchElementException, JsonProcessingException{
+            throws NoSuchElementException, JsonProcessingException {
 
         /*
-        * Versuche Nachrichtentyp zuzuordnen
-        * */
+         * Versuche Nachrichtentyp zuzuordnen
+         */
         JsonNode root = new ObjectMapper().readTree("{}");
         try {
             root = new ObjectMapper().readTree(msg.content);
@@ -102,9 +100,9 @@ public class Benutzer_Service {
         }
 
         /*
-        * Mache Aktionen basierend auf den Nachrichtentypen
-        * */
-        switch(msg.type){
+         * Mache Aktionen basierend auf den Nachrichtentypen
+         */
+        switch (msg.type) {
             case EINGELOGGT -> {
                 System.out.println("Jemand hat sich eingeloggt: " + msg.content);
 
@@ -129,14 +127,16 @@ public class Benutzer_Service {
             }
         }
 
-
     }
 
-    private void onLogin(){
+    private void onLogin() {
 
     }
 
     public Benutzer findeBenutzerById(Long id) {
+        if (id == -420) {
+            return new Benutzer();
+        }
         Optional<Benutzer> optionalBenutzer = benutzerRepository.findById(id);
         if (optionalBenutzer.isPresent()) {
             return optionalBenutzer.get();
@@ -144,6 +144,7 @@ public class Benutzer_Service {
             throw new RuntimeException("Benutzer nicht gefunden");
         }
     }
+
     public List<Benutzer> alleBenutzer() {
         return benutzerRepository.findAll();
     }
@@ -153,8 +154,7 @@ public class Benutzer_Service {
             Benutzer benutzer = benutzerRepository.findById(id);
             benutzer.setProfilBildPfad(profilBildPfad);
             benutzerRepository.save(benutzer);
-        }
-        catch (RuntimeException e) {
+        } catch (RuntimeException e) {
             throw new RuntimeException("Benutzer nicht gefunden");
         }
     }
@@ -170,7 +170,7 @@ public class Benutzer_Service {
     }
 
     public void gebeLeaderboardpunkte(long id, int leaderboardpunktbelohnung) {
-        try{
+        try {
             Benutzer benutzer = benutzerRepository.findById(id);
             benutzer.setLeaderboardPunkte(Math.max(0, benutzer.getLeaderboardPunkte() + leaderboardpunktbelohnung));
             benutzerRepository.save(benutzer);
@@ -180,7 +180,7 @@ public class Benutzer_Service {
     }
 
     public void gebeSEPCoins(long id, int sepCoinBelohnung) {
-        try{
+        try {
             Benutzer benutzer = benutzerRepository.findById(id);
             benutzer.setSepCoins(benutzer.getSepCoins() + sepCoinBelohnung);
             benutzerRepository.save(benutzer);

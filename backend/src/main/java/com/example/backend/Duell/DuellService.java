@@ -20,6 +20,8 @@ import org.springframework.web.socket.WebSocketSession;
 
 import com.example.backend.Benutzer.Benutzer_Repository;
 import com.example.backend.Benutzer.Benutzer_Service;
+import com.example.backend.Decks.Deck_Repository;
+import com.example.backend.Decks.Deck_Service;
 import com.example.backend.GenericWebSocket.GSocketMessage;
 import com.example.backend.GenericWebSocket.GSocketMessageType;
 import com.example.backend.GenericWebSocket.GSocketService;
@@ -59,6 +61,8 @@ public class DuellService {
     private Benutzer_Repository benutzerRepository;
     @Autowired
     private KarteRepository karteRepository;
+    @Autowired
+    private Deck_Service deck_Service;
 
     @Autowired
     public DuellService(@Lazy @Qualifier("messageHandlerDuell") DuellMessageHandler messageHandler,
@@ -68,7 +72,7 @@ public class DuellService {
     }
 
     public void handleDuellMessage(DuellMessage msg, WebSocketSession session)
-            throws NoSuchElementException, IOException {
+            throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         JsonNode root = mapper.readTree("{}");
         if (!EnumSet.of(DuellMessageType.HELLO).contains(msg.type)) {
@@ -227,6 +231,7 @@ public class DuellService {
         if (playerID == -420) {
             // Hier Computerlogik einfügen
             // Karte Ziehen
+            System.out.println("Computer zieht Karte");
             this.onDrawCard(Long.valueOf(-420));
             boolean cardPlayed = false;
             // Wenn Seltenheit Normal: Karte spielen
@@ -242,6 +247,10 @@ public class DuellService {
             if (!cardPlayed) {
                 Map<Seltenheit, Long> haeufigkeitenSpielfeld = duel.getBenutzerBSpielfeld().stream().collect(Collectors.groupingBy(Karte::getSeltenheit, Collectors.counting()));
                 Map<Seltenheit, Long> haeufigkeitenHandkarten = duel.getBenutzerBHand().stream().collect(Collectors.groupingBy(Karte::getSeltenheit, Collectors.counting()));
+                for (Seltenheit seltenheit : Seltenheit.values()) {
+                    haeufigkeitenSpielfeld.putIfAbsent(seltenheit, (long) 0);
+                    haeufigkeitenHandkarten.putIfAbsent(seltenheit, (long) 0);
+                }
                 List<Long> sacrificedCards = new ArrayList<Long>();
                 if (haeufigkeitenSpielfeld.get(Seltenheit.NORMAL) > 1) {
                     if (haeufigkeitenHandkarten.get(Seltenheit.SELTEN) > 0) {
@@ -289,18 +298,23 @@ public class DuellService {
         System.out.println("Requester: " + requesterID + " Challenged: " + challengedID);
         boolean userAExists = benutzerRepository.existsById(requesterID);
         boolean userBExists = benutzerRepository.existsById(challengedID);
-        if (!userAExists || !userBExists) {
+        if (!userAExists || !userBExists && challengedID != -420) {
             throw new IllegalArgumentException("Einer oder beide Benutzer nicht gefunden");
         }
         // DUELL HERAUSFORDERUNG
         String userName = benutzer_Service.findeBenutzerById(challengedID).getBenutzername();
-        gSocketService.sendMessage(requesterID, new GSocketMessage(GSocketMessageType.DUELL_ACCEPT, userName));
-        System.out.println("DUELL AKZEPTIEREN GESENDET");
-        // DUELL HERAUSFORDERUNG
+        if (challengedID != 420) {
+            gSocketService.sendMessage(requesterID, new GSocketMessage(GSocketMessageType.DUELL_ACCEPT, userName));
+            System.out.println("DUELL AKZEPTIEREN GESENDET");
 
+        }
         Duell duel = new Duell(requesterID, challengedID);
         // this.sendToAllPlayers(duel, new DuellMessage(DuellMessageType.START_DUEL, new
         // ObjectMapper().writeValueAsString(duel)));
+        if (challengedID == -420) {
+            duel.setBenutzerBDeck(deck_Service.userDecks((long) -420).get(0).getKarten().stream().toList());
+        }
+        System.out.println("Duell gestartet: " + requesterID + challengedID);
         return duellRepository.save(duel);
     }
 
