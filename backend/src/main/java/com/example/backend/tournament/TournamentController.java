@@ -29,8 +29,12 @@ public class TournamentController {
 
     @Autowired
     private Benutzer_Repository benutzer_Repository;
+
     @Autowired
     private TournamentRewardsController tournamentRewardsController;
+
+    @Autowired
+    private ClanRepository clanRepository;
 
     @PostMapping
     public Tournament createTournament(@RequestBody ClanIdRequest clanIdRequest) {
