@@ -368,7 +368,7 @@ public class DuellService {
          * SEP-Coins-Vergabe
          */
         boolean spielerAHatGewonnen = duel.getWinner() == duel.getBenutzerA();
-        this.benutzer_Service.gebeSEPCoins(duel.getBenutzerA(), Duell.FESTE_SEP_COIN_BELOHNUNG_NACH_AUFGABENSTELLUNG);
+        this.benutzer_Service.gebeSEPCoins(duel.getWinner(), Duell.FESTE_SEP_COIN_BELOHNUNG_NACH_AUFGABENSTELLUNG);
 
         List<Integer> neueStatistiken = new ArrayList<>();
         if (spielerAHatGewonnen) {
@@ -389,8 +389,8 @@ public class DuellService {
         int leaderboardpunktbelohnungGewinner = Math.max(50, playerBLeaderboardPunkte - playerALeaderboardPunkte);
         int leaderboardpunktbelohnungVerlierer = -Math.max(50, playerBLeaderboardPunkte - playerALeaderboardPunkte) / 2;
 
-        this.benutzer_Service.gebeLeaderboardpunkte(duel.getBenutzerA(), leaderboardpunktbelohnungGewinner);
-        this.benutzer_Service.gebeLeaderboardpunkte(duel.getBenutzerB(), leaderboardpunktbelohnungVerlierer);
+        this.benutzer_Service.gebeLeaderboardpunkte(duel.getWinner(), leaderboardpunktbelohnungGewinner);
+        this.benutzer_Service.gebeLeaderboardpunkte(duel.getLoser(), leaderboardpunktbelohnungVerlierer);
 
         List<Integer> neueStatistikenSpielerA = new ArrayList<>(duel.getDuellstatistikBenutzerA());
         List<Integer> neueStatistikenSpielerB = new ArrayList<>(duel.getDuellstatistikBenutzerB());
@@ -629,7 +629,7 @@ public class DuellService {
             /*
              * SEP-Coins-Vergabe
              */
-            this.benutzer_Service.gebeSEPCoins(duell.getBenutzerA(), Duell.FESTE_SEP_COIN_BELOHNUNG_NACH_AUFGABENSTELLUNG);
+            this.benutzer_Service.gebeSEPCoins(duell.getWinner(), Duell.FESTE_SEP_COIN_BELOHNUNG_NACH_AUFGABENSTELLUNG);
 
             List<Integer> neueStatistiken = new ArrayList<>();
             if (spielerAHatGewonnen) {
@@ -725,9 +725,8 @@ public class DuellService {
         duell.setDuellstatistikBenutzerB(neueStatistikenBenutzerB);
 
         /*
-         * SEP-Coins-Vergabe
+         * SEP-Coins-Statistiken
          */
-        this.benutzer_Service.gebeSEPCoins(duell.getBenutzerA(), Duell.FESTE_SEP_COIN_BELOHNUNG_NACH_AUFGABENSTELLUNG);
 
         List<Integer> neueStatistiken = new ArrayList<>();
         if (spielerAHatGewonnen) {
@@ -743,7 +742,7 @@ public class DuellService {
         }
 
         /*
-         * Leaderboardpunktevergabe
+         * Leaderboardpunkte-Statistiken
          */
         int playerALeaderboardPunkte = this.benutzer_Service.findeBenutzerById(duell.getBenutzerA())
                 .getLeaderboardPunkte();
@@ -751,11 +750,6 @@ public class DuellService {
                 .getLeaderboardPunkte();
         int leaderboardpunktbelohnungGewinner = Math.max(50, playerBLeaderboardPunkte - playerALeaderboardPunkte);
         int leaderboardpunktbelohnungVerlierer = -Math.max(50, playerBLeaderboardPunkte - playerALeaderboardPunkte) / 2;
-
-        this.benutzer_Service.gebeLeaderboardpunkte(spielerAHatGewonnen ? duell.getBenutzerA() : duell.getBenutzerB(),
-                leaderboardpunktbelohnungGewinner);
-        this.benutzer_Service.gebeLeaderboardpunkte(spielerAHatGewonnen ? duell.getBenutzerB() : duell.getBenutzerA(),
-                leaderboardpunktbelohnungVerlierer);
 
         List<Integer> neueStatistikenSpielerA = new ArrayList<>(duell.getDuellstatistikBenutzerA());
         List<Integer> neueStatistikenSpielerB = new ArrayList<>(duell.getDuellstatistikBenutzerB());
