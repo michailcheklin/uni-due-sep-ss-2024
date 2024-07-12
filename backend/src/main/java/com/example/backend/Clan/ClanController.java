@@ -25,9 +25,9 @@ public class ClanController {
     public ResponseEntity<?> erstelleClan(@RequestParam String clanName, @RequestParam long userId) {
         try {
             clanService.erstelleClan(clanName, userId);
-            System.out.println("Clan wurde erfolgreich erstellt");
             return ResponseEntity.status(HttpStatus.CREATED).body("Clan erstellt");
         } catch (RuntimeException e) {
+            System.out.println("Clan konnte nicht erstellt werden");
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
         }
     }

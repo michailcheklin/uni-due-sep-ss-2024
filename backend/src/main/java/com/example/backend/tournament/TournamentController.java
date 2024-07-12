@@ -29,9 +29,8 @@ public class TournamentController {
 
     @Autowired
     private Benutzer_Repository benutzer_Repository;
-
     @Autowired
-    private ClanRepository clanRepository;
+    private TournamentRewardsController tournamentRewardsController;
 
     @PostMapping
     public Tournament createTournament(@RequestBody ClanIdRequest clanIdRequest) {
@@ -79,8 +78,7 @@ public class TournamentController {
             if (winner != null) {
                 // .get() had to be used to change optional user to user
                 winner.get().setSepCoins(winner.get().getSepCoins() + 700);
-                // tournamentRewardsController.rewardUsers(winner.get().getId(),
-                // tournament.getClanId());
+                tournamentRewardsController.rewardUsers(winner.get().getId(), tournament.getClanId());
             }
             System.out.println("\n\nWe have a winner!" + tournament.getParticipants() + "\n\n");
         }

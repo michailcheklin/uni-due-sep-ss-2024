@@ -1,4 +1,5 @@
 package com.example.backend.tournament;
+package com.example.backend.tournament;
 
 import com.example.backend.Benutzer.Benutzer;
 import com.example.backend.Benutzer.Benutzer_Repository;

@@ -169,7 +169,7 @@ public class UserInternalInfoController {
         }
     }
 
-    static class BuyBoxRequest {
+    public static class BuyBoxRequest {
         private Long userId;
         private String rarity;
     
