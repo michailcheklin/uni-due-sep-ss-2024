@@ -5,6 +5,10 @@ import org.springframework.web.bind.annotation.*;
 
 import com.example.backend.Benutzer.Benutzer;
 import com.example.backend.Benutzer.Benutzer_Repository;
+import com.example.backend.Clan.ClanRepository;
+// import com.example.backend.tournament.TournamentController.BetRequest;
+// import com.example.backend.tournament.TournamentController.ClanIdRequest;
+// import com.example.backend.tournament.TournamentController.UserClanRequest;
 
 import java.util.*;
 
@@ -14,7 +18,6 @@ import java.util.*;
 
 // Simulate a userid accepting a tournament invite
 // curl -X POST   -H "Content-Type: application/json"   -d '{"userId":"7", "clanId":1}'   http://localhost:8080/backend/tournaments/accept
-
 
 @RestController
 @RequestMapping("/backend/tournaments")
@@ -26,8 +29,12 @@ public class TournamentController {
 
     @Autowired
     private Benutzer_Repository benutzer_Repository;
+
     @Autowired
-    private TournamentRewardsController tournamentRewardsController ;
+    private TournamentRewardsController tournamentRewardsController;
+
+    @Autowired
+    private ClanRepository clanRepository;
 
     @PostMapping
     public Tournament createTournament(@RequestBody ClanIdRequest clanIdRequest) {
@@ -50,7 +57,6 @@ public class TournamentController {
         List<List<Long>> matches = new ArrayList<>();
         System.out.println("\n\n\n\nStarting next round!");
 
-    
         for (int i = 0; i < participants.size(); i += 2) {
             List<Long> match = new ArrayList<>();
             match.add(participants.get(i));
@@ -63,38 +69,43 @@ public class TournamentController {
             System.out.println("Match added: " + match);
         }
         tournament.setMatches(matches);
-        
+
         System.out.println("Rounds left initially: " + tournament.getRoundsLeft());
-        
-            tournament.setRoundsLeft(tournament.getRoundsLeft()-1);
-            System.out.println("Rounds left after: " + tournament.getRoundsLeft());
-        
-        if(tournament.getRoundsLeft() == 0)
-        {
+
+        tournament.setRoundsLeft(tournament.getRoundsLeft() - 1);
+        System.out.println("Rounds left after: " + tournament.getRoundsLeft());
+
+        if (tournament.getRoundsLeft() == 0) {
             tournament.setActive(false);
             tournament.setStarted(false);
             Optional<Benutzer> winner = benutzer_Repository.findById(tournament.getParticipants().get(0));
-            if(winner != null){
+            if (winner != null) {
                 // .get() had to be used to change optional user to user
                 winner.get().setSepCoins(winner.get().getSepCoins() + 700);
-                tournamentRewardsController.rewardUsers(winner.get().getId() , tournament.getClanId());
+                tournamentRewardsController.rewardUsers(winner.get().getId(), tournament.getClanId());
             }
             System.out.println("\n\nWe have a winner!" + tournament.getParticipants() + "\n\n");
         }
         tournamentRepository.save(tournament);
     }
 
-    private List<Long> getMembersId(int clanId) {
-        // Hardcoded list of member IDs for now
-        return Arrays.asList(3L, 4L, 5L, 6L, 7L);
+    private List<Long> getMembersId(long clanId) {
+        List<Benutzer> benutzerList = clanRepository.findById(clanId).get().getClan();
+        List<Long> userIds = new ArrayList<>();
+        for (Benutzer benutzer : benutzerList) {
+            userIds.add(benutzer.getId());
+        }
+        return userIds;
     }
 
     private int calculateRoundsLeft(int numberOfParticipants) {
         // System.out.println("log participants: " + Math.log(numberOfParticipants));
         // System.out.println("log 2: " + Math.log(2));
         // System.out.println("divided: " + Math.log(numberOfParticipants)/Math.log(2));
-        // System.out.println("Ceiled: " + Math.ceil(Math.log(numberOfParticipants)/Math.log(2)));
-        // System.out.println("inted: " + (int) Math.ceil(Math.log(numberOfParticipants)/Math.log(2)));
+        // System.out.println("Ceiled: " +
+        // Math.ceil(Math.log(numberOfParticipants)/Math.log(2)));
+        // System.out.println("inted: " + (int)
+        // Math.ceil(Math.log(numberOfParticipants)/Math.log(2)));
 
         return (int) Math.ceil(Math.log(numberOfParticipants) / Math.log(2)) + 1;
         // +1 because the initial setup will substract one round
@@ -107,10 +118,14 @@ public class TournamentController {
 
         if (tournament.isPresent()) {
             Tournament t = tournament.get();
-            // Long userIdLong = Long.parseLong(userId);
+            List<Long> participants = t.getParticipants();
             ArrayList<String> players = new ArrayList<>();
-            players.add("pllp");  // hardcoded names for now
-            players.add("admin");  // TODO: get usernames by userId
+
+            for (Long participantId : participants) {
+                Benutzer benutzer = benutzer_Repository.findById(participantId).get();
+                players.add(benutzer.getBenutzername());
+            }
+
             response.put("participants", t.getParticipants());
             response.put("active", t.isActive());
             response.put("started", t.isStarted());
@@ -165,35 +180,46 @@ public class TournamentController {
             Long userIdLong = Long.parseLong(request.getUserId());
             String bettingOn = request.getBetOnUsername();
             Long bettedId;
-            if(bettingOn != null)
-            {
+            if (bettingOn != null) {
                 bettedId = benutzer_Repository.findByBenutzername(request.getBetOnUsername()).getId();
-                // Long betOnUserId = request.getBetOnUsername() != null ? bettedId : -1L;
-            }
-            else
-            {
+            } else {
                 bettedId = -1L;
             }
             // TODO: replace it with get userId by username
             t.getPendingRequests().remove(userIdLong);
             t.getBets().put(userIdLong, bettedId);
             // if (t.getPendingRequests().isEmpty()) {
-            //     t.setPendingRequests(new ArrayList<>(t.getParticipants()));
+            // t.setPendingRequests(new ArrayList<>(t.getParticipants()));
             // }
             tournamentRepository.save(t);
         }
     }
 
     public void whoWon(Long winnerid, Long loserid) {
-        int clanId = 1; // Hardcoded clanId
+
+        Optional<Benutzer> winnerUser = benutzer_Repository.findById(winnerid);
+        Benutzer actualUser = winnerUser.get();
+        long winnerCID = clanRepository.findByClanName(actualUser.getClan()).getClandID();
+
+        Optional<Benutzer> loserUser = benutzer_Repository.findById(winnerid);
+        Benutzer actualUser_2 = loserUser.get();
+        long loserCID = clanRepository.findByClanName(actualUser_2.getClan()).getClandID();
+
+        long clanId;
+        if (winnerCID == loserCID) {
+            clanId = winnerCID;
+        } else {
+            return;
+        }
+
         Optional<Tournament> optionalTournament = tournamentRepository.findFirstByClanIdOrderByIdDesc(clanId);
-    
+
         if (optionalTournament.isPresent()) {
             Tournament t = optionalTournament.get();
-    
+
             if (t.isActive()) {
                 List<List<Long>> matches = t.getMatches();
-    
+
                 for (List<Long> match : matches) {
                     if (match.contains(winnerid) && match.contains(loserid)) {
                         List<Long> participants = t.getParticipants();
@@ -219,11 +245,28 @@ public class TournamentController {
         }
     }
 
-    // For testing purposes and if you're too lazy to actually play the tournament. Trigger it using:
-    // curl -X POST "http://localhost:8080/backend/tournaments/whoWon" -d "winnerid=3&loserid=4"
+    // For testing purposes and if you're too lazy to actually play the tournament.
+    // Trigger it using:
+    // curl -X POST "http://localhost:8080/backend/tournaments/whoWon" -d
+    // "winnerid=3&loserid=4"
     @PostMapping("/whoWon")
     public void whoWon_simulate(@RequestParam Long winnerid, @RequestParam Long loserid) {
-        int clanId = 1; // Hardcoded clanId
+
+        Optional<Benutzer> winnerUser = benutzer_Repository.findById(winnerid);
+        Benutzer actualUser = winnerUser.get();
+        long winnerCID = clanRepository.findByClanName(actualUser.getClan()).getClandID();
+
+        Optional<Benutzer> loserUser = benutzer_Repository.findById(winnerid);
+        Benutzer actualUser_2 = loserUser.get();
+        long loserCID = clanRepository.findByClanName(actualUser_2.getClan()).getClandID();
+
+        long clanId;
+        if (winnerCID == loserCID) {
+            clanId = winnerCID;
+        } else {
+            return;
+        }
+
         Optional<Tournament> optionalTournament = tournamentRepository.findFirstByClanIdOrderByIdDesc(clanId);
 
         if (optionalTournament.isPresent()) {
@@ -257,7 +300,6 @@ public class TournamentController {
             }
         }
     }
-    
 
     public static class ClanIdRequest {
         private int clanId;

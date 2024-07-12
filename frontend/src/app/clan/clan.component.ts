@@ -123,7 +123,8 @@ export class ClanComponent implements OnInit {
 
   createClan(){
     console.log("erstelle clan", this.myClan)
-    this.clanService.erstelleClan(this.newClanName, this.uuid).subscribe(() => {
+    this.clanService.erstelleClan(this.newClanName, this.uuid).subscribe({
+      next: () => {
       console.log("1.subscribe erstelle clan")
       this.userService.getUserData(this.uuid).subscribe(data => {
         console.log("2.subscribe getUserData", data)
@@ -149,7 +150,10 @@ export class ClanComponent implements OnInit {
           })
         })
       })
-    })
+    },
+    error: (err: HttpErrorResponse) => {
+      alert("Dieser Name ist bereits vergeben! Bitte wähle einen anderen Namen für deinen Clan.");
+    }})
   }
 
   postChatId(){

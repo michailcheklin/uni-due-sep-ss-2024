@@ -27,6 +27,7 @@ public class ClanController {
             clanService.erstelleClan(clanName, userId);
             return ResponseEntity.status(HttpStatus.CREATED).body("Clan erstellt");
         } catch (RuntimeException e) {
+            System.out.println("Clan konnte nicht erstellt werden");
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
         }
     }
