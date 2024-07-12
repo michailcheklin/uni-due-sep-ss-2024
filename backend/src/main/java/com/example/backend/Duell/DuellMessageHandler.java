@@ -37,11 +37,7 @@ public class DuellMessageHandler extends TextWebSocketHandler {
     @Override
     protected void handleTextMessage(@NonNull WebSocketSession session, TextMessage message) throws Exception {
         System.out.println("DuellMessageHandler received: " + message.getPayload());
-        try {
-            this.duellService.handleDuellMessage(new ObjectMapper().readValue(message.getPayload(), DuellMessage.class), session);
-        } catch (NoSuchElementException e) {
-            System.out.println("User session " + session.getId() + " has no active duell. The Repository returned " + e.getMessage());
-        }
+        this.duellService.handleDuellMessage(new ObjectMapper().readValue(message.getPayload(), DuellMessage.class), session);
     }
 
     @Override
