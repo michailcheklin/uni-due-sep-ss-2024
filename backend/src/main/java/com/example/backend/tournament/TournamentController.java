@@ -87,9 +87,13 @@ public class TournamentController {
         tournamentRepository.save(tournament);
     }
 
-    private List<Long> getMembersId(int clanId) {
-        // Hardcoded list of member IDs for now
-        return Arrays.asList(3L, 4L, 5L, 6L, 7L);
+    private List<Long> getMembersId(long clanId) {
+        List<Benutzer> benutzerList = clanRepository.findById(clanId).get().getClan();
+        List<Long> userIds = new ArrayList<>();
+        for (Benutzer benutzer : benutzerList) {
+            userIds.add(benutzer.getId());
+        }
+        return userIds;
     }
 
     private int calculateRoundsLeft(int numberOfParticipants) {
@@ -112,10 +116,14 @@ public class TournamentController {
 
         if (tournament.isPresent()) {
             Tournament t = tournament.get();
-            // Long userIdLong = Long.parseLong(userId);
+            List<Long> participants = t.getParticipants();
             ArrayList<String> players = new ArrayList<>();
-            players.add("pllp"); // hardcoded names for now
-            players.add("admin"); // TODO: get usernames by userId
+
+            for (Long participantId : participants) {
+                Benutzer benutzer = benutzer_Repository.findById(participantId).get();
+                players.add(benutzer.getBenutzername());
+            }
+
             response.put("participants", t.getParticipants());
             response.put("active", t.isActive());
             response.put("started", t.isStarted());
@@ -172,7 +180,6 @@ public class TournamentController {
             Long bettedId;
             if (bettingOn != null) {
                 bettedId = benutzer_Repository.findByBenutzername(request.getBetOnUsername()).getId();
-                // Long betOnUserId = request.getBetOnUsername() != null ? bettedId : -1L;
             } else {
                 bettedId = -1L;
             }
