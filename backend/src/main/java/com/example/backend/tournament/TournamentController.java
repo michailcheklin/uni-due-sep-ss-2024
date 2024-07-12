@@ -1,5 +1,6 @@
 package com.example.backend.tournament;
 
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -9,6 +10,8 @@ import com.example.backend.Clan.ClanRepository;
 // import com.example.backend.tournament.TournamentController.BetRequest;
 // import com.example.backend.tournament.TournamentController.ClanIdRequest;
 // import com.example.backend.tournament.TournamentController.UserClanRequest;
+
+import jakarta.transaction.Transactional;
 
 import java.util.*;
 
@@ -195,29 +198,52 @@ public class TournamentController {
         }
     }
 
+    // If it's not transactional, matches and participants will not be able to be
+    // fetched after the session closes
+    // this way, the transaction stays open and allows the retrieval of these
+    // attributes
+    @Transactional
     public void whoWon(Long winnerid, Long loserid) {
+        System.out.println("_____who won started");
 
         Optional<Benutzer> winnerUser = benutzer_Repository.findById(winnerid);
-        Benutzer actualUser = winnerUser.get();
-        long winnerCID = clanRepository.findByClanName(actualUser.getClan()).getClandID();
+        System.out.println("_____fetched winning user");
 
-        Optional<Benutzer> loserUser = benutzer_Repository.findById(winnerid);
+        Benutzer actualUser = winnerUser.get();
+        System.out.println("_____got the user object");
+
+        long winnerCID = clanRepository.findByClanName(actualUser.getClan()).getClandID();
+        System.out.println("_____found clan by name");
+
+        Optional<Benutzer> loserUser = benutzer_Repository.findById(loserid);
         Benutzer actualUser_2 = loserUser.get();
+        System.out.println("_____got the user 2 object");
+
         long loserCID = clanRepository.findByClanName(actualUser_2.getClan()).getClandID();
+        System.out.println("_____found clan 2 by name");
 
         long clanId;
         if (winnerCID == loserCID) {
             clanId = winnerCID;
         } else {
+            System.out.println("_____Not a tournament match");
+
             return;
         }
 
         Optional<Tournament> optionalTournament = tournamentRepository.findFirstByClanIdOrderByIdDesc(clanId);
+        System.out.println("_____got the tournament");
 
         if (optionalTournament.isPresent()) {
+            System.out.println("_____tournament is there");
+
             Tournament t = optionalTournament.get();
 
             if (t.isActive()) {
+
+                t = tournamentRepository.fetchMatchesById(t.getId());
+                t = tournamentRepository.fetchParticipantsById(t.getId());
+
                 List<List<Long>> matches = t.getMatches();
 
                 for (List<Long> match : matches) {
@@ -249,6 +275,7 @@ public class TournamentController {
     // Trigger it using:
     // curl -X POST "http://localhost:8080/backend/tournaments/whoWon" -d
     // "winnerid=3&loserid=4"
+
     @PostMapping("/whoWon")
     public void whoWon_simulate(@RequestParam Long winnerid, @RequestParam Long loserid) {
 
