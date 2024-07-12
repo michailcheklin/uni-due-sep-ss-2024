@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { CookieService } from 'ngx-cookie-service';
 import { CommonModule } from '@angular/common';
 import { ProfileComponent } from '../profile/profile.component';
+import { switchMap } from 'rxjs';
 
 // curl comands:
 // simulate a game being played (the game is not counted as played for the rest of the components)
@@ -25,6 +26,8 @@ export class TournierComponent implements OnInit {
   showBetting = false;
   showTurnier = false;
   userId: string = '';
+  clanId: number = 0;
+  clanName: string = '';
   participants: any[] = [];
   playersLeft: any[] = [];
   pendingRequests: any[] = [];
@@ -40,13 +43,32 @@ export class TournierComponent implements OnInit {
     ) {}
 
   ngOnInit() {
-    this.userId = this.cookies.get('UUID');
-    this.checkTournamentStatus();
-  }
+    this.userId = this.cookies.get('UUID'); 
+    console.log('User ID is: ', this.userId);
+    
+    this.http.get(`http://localhost:8080/benutzer/suchen/${this.userId}`)
+      .pipe(
+        switchMap((response: any) => {
+          this.clanName = response.clan;
+          console.log('Clan name is: ', this.clanName);
+          if (this.clanName == null){
+            this.message = 'Trete zuerst einem Clan bei!';
+          }
+          return this.http.get(`http://localhost:8080/clan/clanByName`, { params: { clanName: this.clanName } });
+        })
+      )
+      .subscribe((response: any) => {
+        this.clanId = response.clandID;
+        console.log('Clan ID is: ', this.clanId);
+        this.checkTournamentStatus();
+      }, (error) => {
+        console.error('Error:', error);
+      });
+    }
 
   suggestTournament() {
     const tournamentRequest = {
-      clanId: 1  // Hardcoded clanId
+      clanId: this.clanId
     };
 
     this.http.post('http://localhost:8080/backend/tournaments', tournamentRequest)
@@ -59,7 +81,7 @@ export class TournierComponent implements OnInit {
   acceptTournament() {
     const request = {
       userId: this.userId,
-      clanId: 1  // Hardcoded clanId
+      clanId: this.clanId
     };
 
     this.http.post('http://localhost:8080/backend/tournaments/accept', request)
@@ -73,7 +95,7 @@ export class TournierComponent implements OnInit {
   declineTournament() {
     const request = {
       userId: this.userId,
-      clanId: 1  // Hardcoded clanId
+      clanId: this.clanId
     };
 
     this.http.post('http://localhost:8080/backend/tournaments/decline', request)
@@ -86,7 +108,7 @@ export class TournierComponent implements OnInit {
   placeBet(betOnUsername: string | null) {
     const request = {
       userId: this.userId,
-      clanId: 1,  // Hardcoded clanId
+      clanId: this.clanId,
       betOnUsername: betOnUsername
     };
     console.log('Betting now on: ', betOnUsername);
@@ -105,7 +127,7 @@ export class TournierComponent implements OnInit {
   }
 
   checkTournamentStatus() {
-    this.http.get<any>(`http://localhost:8080/backend/tournaments/status?userId=${this.userId}&clanId=1`)
+      this.http.get<any>(`http://localhost:8080/backend/tournaments/status?userId=${this.userId}&clanId=${this.clanId}`)
       .subscribe(response => {
         const active = response.active;
         const started = response.started;
@@ -134,10 +156,10 @@ export class TournierComponent implements OnInit {
                   case 2:
                       this.message = "Halbfinale";
                       break;
-                  case 3:
+                      case 3:
                       this.message = "Viertelfinale";
                       break;
-                  default:
+                      default:
                     this.message = "Mehr als 3 Runden übrig";
               }
               }
@@ -148,10 +170,11 @@ export class TournierComponent implements OnInit {
             this.message = 'Warten auf andere Mitglieder, um die Einladung anzunehmen';
           }
         } else {
-          this.message = 'Tournier vorschlagen';
+          this.message = '';
         }
       });
   }
+
 
   determineOpponent() {
     this.matches.forEach(match => {

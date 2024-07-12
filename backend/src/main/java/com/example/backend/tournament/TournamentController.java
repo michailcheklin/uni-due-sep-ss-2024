@@ -42,6 +42,11 @@ public class TournamentController {
     @PostMapping
     public Tournament createTournament(@RequestBody ClanIdRequest clanIdRequest) {
         List<Long> participants = getMembersId(clanIdRequest.getClanId());
+        if (participants.size() < 2) {
+            System.out.print("Not enough members to start a tournament!");
+            Tournament tournament = new Tournament();
+            return tournamentRepository.save(tournament);
+        }
         int roundsLeft = calculateRoundsLeft(participants.size());
 
         Tournament tournament = new Tournament();

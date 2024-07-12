@@ -37,13 +37,14 @@ public class TournamentRewardsController {
             Tournament t = tournament.get();
 
             if (winner != null) {
-                // Iterate throug\h the bets and reward the users who bet on the winner
+                // Iterate through the bets and reward the users who bet on the winner
                 Map<Long, Long> bets = t.getBets();
                 for (Map.Entry<Long, Long> bet : bets.entrySet()) {
                     Long userId = bet.getKey();
                     Long betOnUserId = bet.getValue();
 
-                    if (betOnUserId.equals(winner)) {
+                    if (betOnUserId.equals(winner.getId())) {
+                        System.out.print("User " + userId + " won the bet!");
                         UserInternalInfo userInternalInfo = userInternalInfoRepository.findById(userId)
                                 .orElseThrow(() -> new RuntimeException("User not found"));
                         Benutzer user = userInternalInfo.getUser();
