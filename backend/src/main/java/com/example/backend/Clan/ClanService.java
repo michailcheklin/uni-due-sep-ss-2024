@@ -19,11 +19,16 @@ public class ClanService {
 
     public void erstelleClan(String clanName, long userId) {
         try {
+           Clan existingClan = clanRepository.findByClanName(clanName);
+            if (existingClan != null) {
+                throw new RuntimeException("Clan mit diesem Namen existiert bereits");
+            }
+        
             Clan clan = new Clan(clanName);
             clanRepository.save(clan);
             this.benutzerHinzufuegen(userId, clan.getClandID());
         } catch (RuntimeException e) {
-            System.out.println("Clan konnte nicht erstellt werden");
+            System.out.println("Clan konnte nicht erstellt werden: " + e.getMessage());
         }
     }
 
