@@ -240,6 +240,10 @@ public class DuellService {
                     playCard(playerID, karte.getKarteID(), new Long[0]);
                     System.out.println("Computer hat Normale Karte gespielt");
                     cardPlayed = true;
+                    int schluessel = Seltenheit.schluesselFuerGespielteKartenStatistik(karte.getSeltenheit());
+                    int bisherigeGespielteKartenDerGespieltenSeltenheit = duel.getDuellstatistikBenutzerB().get(schluessel);
+                    duel.getDuellstatistikBenutzerB().set(schluessel, bisherigeGespielteKartenDerGespieltenSeltenheit + 1);
+                    duellRepository.save(duel);
                     break;
                 }
             }
@@ -258,6 +262,10 @@ public class DuellService {
                         for (Karte karte : duel.getBenutzerBSpielfeld()) {
                             if (karte.getSeltenheit() == Seltenheit.NORMAL) {
                                 this.onSacrificeCard(playerID, karte.getKarteID());
+                                int schluessel = Seltenheit.schluesselFuerGeopferteKartenStatistik(karte.getSeltenheit());
+                                int bisherigeGeopferteKartenDerGespieltenSeltenheit = duel.getDuellstatistikBenutzerB().get(schluessel);
+                                duel.getDuellstatistikBenutzerB().set(schluessel, bisherigeGeopferteKartenDerGespieltenSeltenheit + 1);
+                                duellRepository.save(duel);
                                 sacrificedCards.add(karte.getKarteID());
                             }
                             if (sacrificedCards.size() > 1) {
@@ -265,11 +273,20 @@ public class DuellService {
                             }
                         }
                         this.playCard(playerID, duel.getBenutzerBHand().stream().filter(karte -> karte.getSeltenheit() == Seltenheit.SELTEN).map(karte -> karte.getKarteID()).findFirst().get(), sacrificedCards.toArray(new Long[sacrificedCards.size()]));
+                        int schluessel = Seltenheit.schluesselFuerGespielteKartenStatistik(Seltenheit.SELTEN);
+                        int bisherigeGespielteKartenDerGespieltenSeltenheit = duel.getDuellstatistikBenutzerB().get(schluessel);
+                        duel.getDuellstatistikBenutzerB().set(schluessel, bisherigeGespielteKartenDerGespieltenSeltenheit + 1);
+
                         cardPlayed = true;
                     } else if (haeufigkeitenHandkarten.get(Seltenheit.LEGENDAER) > 0 && haeufigkeitenSpielfeld.get(Seltenheit.NORMAL) + haeufigkeitenSpielfeld.get(Seltenheit.SELTEN) > 2) {
                         for (Karte karte : duel.getBenutzerBSpielfeld()) {
                             if (karte.getSeltenheit() == Seltenheit.NORMAL || karte.getSeltenheit() == Seltenheit.SELTEN) {
                                 this.onSacrificeCard(playerID, karte.getKarteID());
+                                int schluessel = Seltenheit.schluesselFuerGeopferteKartenStatistik(karte.getSeltenheit());
+                                int bisherigeGeopferteKartenDerGespieltenSeltenheit = duel.getDuellstatistikBenutzerB().get(schluessel);
+                                duellRepository.save(duel);
+                                duel.getDuellstatistikBenutzerB().set(schluessel, bisherigeGeopferteKartenDerGespieltenSeltenheit + 1);
+
                                 sacrificedCards.add(karte.getKarteID());
                             }
                             if (sacrificedCards.size() > 2) {
@@ -277,6 +294,11 @@ public class DuellService {
                             }
                         }
                         this.playCard(playerID, duel.getBenutzerBHand().stream().filter(karte -> karte.getSeltenheit() == Seltenheit.LEGENDAER).map(karte -> karte.getKarteID()).findFirst().get(), sacrificedCards.toArray(new Long[sacrificedCards.size()]));
+                        int schluessel = Seltenheit.schluesselFuerGespielteKartenStatistik(Seltenheit.LEGENDAER);
+                        int bisherigeGespielteKartenDerGespieltenSeltenheit = duel.getDuellstatistikBenutzerB().get(schluessel);
+                        duellRepository.save(duel);
+                        duel.getDuellstatistikBenutzerB().set(schluessel, bisherigeGespielteKartenDerGespieltenSeltenheit + 1);
+
                         cardPlayed = true;
                     }
                 }
@@ -288,9 +310,13 @@ public class DuellService {
                     this.attackCard(playerID, angriffsKarte.getKarteID(), duel.getBenutzerASpielfeld().get(0).getKarteID());
                 } else {
                     this.attackPlayer(playerID, angriffsKarte.getKarteID());
+                    int bisherVerursachterSchaden = duel.getDuellstatistikBenutzerB().get(Duell.SCHLUESSEL_SCHADEN_VERURSACHT);
+                    duel.getDuellstatistikBenutzerB().set(Duell.SCHLUESSEL_SCHADEN_VERURSACHT, (int)( bisherVerursachterSchaden + angriffsKarte.getAngriffspunkte()));
+                    duellRepository.save(duel);
                 }
             }
             // Dann Zug beenden
+            duellRepository.save(duel);
             this.onEndTurn(duellId);
         }
     }
@@ -645,8 +671,9 @@ public class DuellService {
                 neueStatistikenBenutzerB.set(Duell.SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG, leaderboardpunktbelohnungVerlierer);
             } else {
                 long bisherigerVerursachterSchaden = duell.getDuellstatistikBenutzerB().get(Duell.SCHLUESSEL_SCHADEN_VERURSACHT);
-                neueStatistikenBenutzerB.set(Duell.SCHLUESSEL_SCHADEN_VERURSACHT, (int) (hoeheDesLetztenAngriffsVorBeendigungDesSpiels + bisherigerVerursachterSchaden));
-
+                if(duell.getBenutzerB()!=-420) {
+                    neueStatistikenBenutzerB.set(Duell.SCHLUESSEL_SCHADEN_VERURSACHT, (int) (hoeheDesLetztenAngriffsVorBeendigungDesSpiels + bisherigerVerursachterSchaden));
+                }
                 neueStatistikenBenutzerB.set(Duell.SCHLUESSEL_GEWINNSTATUS, Duell.GEWINNSTATUS_GEWONNEN);
                 neueStatistikenBenutzerA.set(Duell.SCHLUESSEL_GEWINNSTATUS, Duell.GEWINNSTATUS_VERLOREN);
 
