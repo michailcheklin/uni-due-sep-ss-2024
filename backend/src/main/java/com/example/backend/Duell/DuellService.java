@@ -315,7 +315,7 @@ public class DuellService {
                     this.attackPlayer(playerID, angriffsKarte.getKarteID());
                     double bisherVerursachterSchaden = 50 - duel.getLifePointsA();
                     duel.getDuellstatistikBenutzerB().set(Duell.SCHLUESSEL_SCHADEN_VERURSACHT, (int)( bisherVerursachterSchaden + angriffsKarte.getAngriffspunkte()));
-                    duellRepository.save(duel);
+                    //duellRepository.save(duel);
                 }
             }
             // Dann Zug beenden
