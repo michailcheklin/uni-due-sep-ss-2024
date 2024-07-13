@@ -93,14 +93,18 @@ export class DuellHistoryComponent implements OnInit, AfterViewInit{
         this.duellservice.getGegner(duell.duellId ?? -1, this.currentUserID).subscribe(
           (x: number) => {
             gegnerID = x;
-            let gegner: User = new User("-1", "");
-            this.userservice.getUserData(gegnerID.toString()).subscribe(
-              (data: User) => {
-                gegner = data;
-                displayEntry.push(gegner.benutzername)
+            if(x != -420){
+              let gegner: User = new User("-1", "");
+              this.userservice.getUserData(gegnerID.toString()).subscribe(
+                (data: User) => {
+                  gegner = data;
+                  displayEntry.push(gegner.benutzername)
 
-              }
-            )
+                }
+              );
+            } else {
+              displayEntry.push("[COMPUTER]")
+            }
           }
         )
 
