@@ -70,18 +70,14 @@ export class DuellHistoryComponent implements OnInit, AfterViewInit{
       this.alleDuelle = this.alleDuelle.reverse();
       this.lastpage = Math.max(1, Math.ceil(this.alleDuelle.length / eintraegeProSeite));
       console.log(this.alleDuelle);
-      this.updateDisplayedEntries();
-      debugger;
-      this.updateButtonStates();
-      debugger;
-    })
+            this.updateDisplayedEntries();
+            this.updateButtonStates();
+          })
   }
 
   updateDisplayedEntries(){
-    debugger;
-    for(let i = 0; i < this.displayedValues.length; i++){
-      debugger;
-      const index = (eintraegeProSeite) * (this.page - 1) + i;
+        for(let i = 0; i < this.displayedValues.length; i++){
+            const index = (eintraegeProSeite) * (this.page - 1) + i;
       const duell:Duell = this.alleDuelle[index];
 
       console.log(duell)
@@ -149,15 +145,11 @@ export class DuellHistoryComponent implements OnInit, AfterViewInit{
 
   private updateButtonStates(): void {
     if (this.zurueckblaetternButton) {
-      debugger;
       this.zurueckblaetternButton.nativeElement.disabled = this.page === 1;
-      debugger;
     }
 
     if (this.vorblaetternButton) {
-      debugger;
       this.vorblaetternButton.nativeElement.disabled = this.page === this.lastpage;
-      debugger;
     }
   }
 
