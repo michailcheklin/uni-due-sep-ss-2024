@@ -6,6 +6,7 @@ import {DuelStatsService} from "../service/duel-stats.service";
 import {ActivatedRoute, Router} from "@angular/router";
 import {DuellService} from "../service/duell.service";
 import {UserService} from "../service/user.service";
+import {User} from "../classes/user";
 
 @Component({
   templateUrl: "./duel-stats.component.html",
@@ -64,6 +65,7 @@ export class DuelStatsComponent implements OnInit{
       .subscribe((duelstats: number[]) => this.duelstatsBenutzerA = duelstats);
 
     this.userService.getAlleBenutzer().subscribe(data => {
+      data.push(User.COMPUTER)
       this.benutzernameA =  data.filter(x => +x.id == this.participants[0])[0].benutzername
     })
 
@@ -71,6 +73,7 @@ export class DuelStatsComponent implements OnInit{
       .subscribe((duelstats: number[]) => this.duelstatsBenutzerB = duelstats);
 
     this.userService.getAlleBenutzer().subscribe(data => {
+      data.push(User.COMPUTER)
       this.benutzernameB =  data.filter(x => +x.id == this.participants[1])[0].benutzername
     })
 

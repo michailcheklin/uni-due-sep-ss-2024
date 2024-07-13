@@ -1,4 +1,7 @@
 export class User {
+
+  public static readonly COMPUTER = new User("-420", "[COMPUTER]")
+
   id: string;
   benutzername: string;
   vorname: string;
