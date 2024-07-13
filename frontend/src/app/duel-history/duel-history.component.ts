@@ -70,14 +70,18 @@ export class DuellHistoryComponent implements OnInit, AfterViewInit{
       this.alleDuelle = this.alleDuelle.reverse();
       this.lastpage = Math.max(1, Math.ceil(this.alleDuelle.length / eintraegeProSeite));
       console.log(this.alleDuelle);
-            this.updateDisplayedEntries();
-            this.updateButtonStates();
-          })
+      this.updateDisplayedEntries();
+      debugger;
+      this.updateButtonStates();
+      debugger;
+    })
   }
 
   updateDisplayedEntries(){
-        for(let i = 0; i < this.displayedValues.length; i++){
-            const index = (eintraegeProSeite) * (this.page - 1) + i;
+    debugger;
+    for(let i = 0; i < this.displayedValues.length; i++){
+      debugger;
+      const index = (eintraegeProSeite) * (this.page - 1) + i;
       const duell:Duell = this.alleDuelle[index];
 
       console.log(duell)
@@ -89,18 +93,14 @@ export class DuellHistoryComponent implements OnInit, AfterViewInit{
         this.duellservice.getGegner(duell.duellId ?? -1, this.currentUserID).subscribe(
           (x: number) => {
             gegnerID = x;
-            if(x != -420){
-              let gegner: User = new User("-1", "");
-              this.userservice.getUserData(gegnerID.toString()).subscribe(
-                (data: User) => {
-                  gegner = data;
-                  displayEntry.push(gegner.benutzername)
+            let gegner: User = new User("-1", "");
+            this.userservice.getUserData(gegnerID.toString()).subscribe(
+              (data: User) => {
+                gegner = data;
+                displayEntry.push(gegner.benutzername)
 
-                }
-              );
-            } else {
-              displayEntry.push("[COMPUTER]")
-            }
+              }
+            )
           }
         )
 
@@ -145,11 +145,15 @@ export class DuellHistoryComponent implements OnInit, AfterViewInit{
 
   private updateButtonStates(): void {
     if (this.zurueckblaetternButton) {
+      debugger;
       this.zurueckblaetternButton.nativeElement.disabled = this.page === 1;
+      debugger;
     }
 
     if (this.vorblaetternButton) {
+      debugger;
       this.vorblaetternButton.nativeElement.disabled = this.page === this.lastpage;
+      debugger;
     }
   }
 
