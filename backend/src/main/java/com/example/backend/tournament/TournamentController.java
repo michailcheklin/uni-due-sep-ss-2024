@@ -190,15 +190,15 @@ public class TournamentController {
             Long bettedId;
             if (bettingOn != null) {
                 bettedId = benutzer_Repository.findByBenutzername(request.getBetOnUsername()).getId();
+                Benutzer better = benutzer_Repository.findById(userIdLong).get();
+                better.setSepCoins(benutzer_Repository.findById(userIdLong).get().getSepCoins() - 50); // cost for a bet
+                benutzer_Repository.save(better);
+
             } else {
                 bettedId = -1L;
             }
-            // TODO: replace it with get userId by username
             t.getPendingRequests().remove(userIdLong);
             t.getBets().put(userIdLong, bettedId);
-            // if (t.getPendingRequests().isEmpty()) {
-            // t.setPendingRequests(new ArrayList<>(t.getParticipants()));
-            // }
             tournamentRepository.save(t);
         }
     }
