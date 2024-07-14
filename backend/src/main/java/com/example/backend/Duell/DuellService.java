@@ -666,7 +666,7 @@ public class DuellService {
             int playerBLeaderboardPunkte = this.benutzer_Service.findeBenutzerById(duell.getBenutzerB())
                     .getLeaderboardPunkte();
             int leaderboardpunktbelohnungGewinner = Math.max(50, playerBLeaderboardPunkte - playerALeaderboardPunkte);
-            int leaderboardpunktbelohnungVerlierer = -Math.max(50, playerBLeaderboardPunkte - playerALeaderboardPunkte) / 2;
+            int leaderboardpunktbelohnungVerlierer = -Math.max(50, playerBLeaderboardPunkte - playerALeaderboardPunkte / 2) ;
 
             if (spielerAHatGewonnen) {
                 long bisherigerVerursachterSchaden = duell.getDuellstatistikBenutzerA().get(Duell.SCHLUESSEL_SCHADEN_VERURSACHT);
@@ -737,7 +737,7 @@ public class DuellService {
         int playerBLeaderboardPunkte = this.benutzer_Service.findeBenutzerById(duell.getBenutzerB())
                 .getLeaderboardPunkte();
         int leaderboardpunktbelohnungGewinner = Math.max(50, playerBLeaderboardPunkte - playerALeaderboardPunkte);
-        int leaderboardpunktbelohnungVerlierer = -Math.max(50, playerBLeaderboardPunkte - playerALeaderboardPunkte) / 2;
+        int leaderboardpunktbelohnungVerlierer = -Math.max(50, playerBLeaderboardPunkte - playerALeaderboardPunkte/ 2) ;
 
         if (spielerAHatGewonnen) {
             neueStatistikenBenutzerA.set(Duell.SCHLUESSEL_GEWINNSTATUS, Duell.GEWINNSTATUS_GEWONNEN);
