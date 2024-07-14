@@ -513,6 +513,7 @@ public class DuellService {
         }
     }
 
+    @Transactional
     public void playCard(long playerId, long karteId, Long[] sacrificeKarten) throws JsonProcessingException {
         Duell duell = getDuellByUserId(playerId);
         Karte karte = karteRepository.findById(karteId)
