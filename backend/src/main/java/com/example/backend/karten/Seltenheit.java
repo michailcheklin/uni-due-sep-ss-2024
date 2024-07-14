@@ -1,5 +1,6 @@
 package com.example.backend.karten;
 
+import com.example.backend.Duell.Duell;
 import com.fasterxml.jackson.annotation.JsonCreator;
 
 public enum Seltenheit {
@@ -35,4 +36,21 @@ public enum Seltenheit {
             default -> NORMAL;
         };
     }
+
+    public static int schluesselFuerGeopferteKartenStatistik(Seltenheit seltenheit){
+        return switch (seltenheit) {
+            case NORMAL -> Duell.SCHLUESSEL_NORMALE_KARTEN_GEOPFERT;
+            case SELTEN -> Duell.SCHLUESSEL_SELTENE_KARTEN_GEOPFERT;
+            case LEGENDAER -> Duell.SCHLUESSEL_LEGENDAERE_KARTEN_GEOPFERT;
+        };
+    }
+
+    public static int schluesselFuerGespielteKartenStatistik(Seltenheit seltenheit){
+        return switch (seltenheit) {
+            case NORMAL -> Duell.SCHLUESSEL_NORMALE_KARTEN_GESPIELT;
+            case SELTEN -> Duell.SCHLUESSEL_SELTENE_KARTEN_GESPIELT;
+            case LEGENDAER -> Duell.SCHLUESSEL_LEGENDAERE_KARTEN_GESPIELT;
+        };
+    }
+
 }

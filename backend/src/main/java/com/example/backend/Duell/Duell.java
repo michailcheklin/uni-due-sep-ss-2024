@@ -47,21 +47,44 @@ public class Duell {
 
     private int turn = 0; // 0 für Spieler A, 1 für Spieler B
 
-    @OneToMany(fetch = FetchType.EAGER)
+    @ManyToMany(cascade = CascadeType.PERSIST, fetch = FetchType.EAGER)
+    @JoinTable(name = "duell_benutzeraspielfeld",
+            joinColumns = @JoinColumn(name = "duell_id"),
+            inverseJoinColumns = @JoinColumn(name = "karte_id"))
     private List<Karte> benutzerASpielfeld = new ArrayList<>();
-    @OneToMany(fetch = FetchType.EAGER)
+
+    @ManyToMany(cascade = CascadeType.PERSIST, fetch = FetchType.EAGER)
+    @JoinTable(name = "duell_benutzerbspielfeld",
+            joinColumns = @JoinColumn(name = "duell_id"),
+            inverseJoinColumns = @JoinColumn(name = "karte_id"))
     private List<Karte> benutzerBSpielfeld = new ArrayList<>();
-    @OneToMany(fetch = FetchType.EAGER)
+
+    @ManyToMany(cascade = CascadeType.PERSIST, fetch = FetchType.EAGER)
+    @JoinTable(name = "duell_benutzerahand",
+            joinColumns = @JoinColumn(name = "duell_id"),
+            inverseJoinColumns = @JoinColumn(name = "karte_id"))
     private List<Karte> benutzerAHand = new ArrayList<>();
-    @OneToMany(fetch = FetchType.EAGER)
+
+    @ManyToMany(cascade = CascadeType.PERSIST, fetch = FetchType.EAGER)
+    @JoinTable(name = "duell_benutzerbhand",
+            joinColumns = @JoinColumn(name = "duell_id"),
+            inverseJoinColumns = @JoinColumn(name = "karte_id"))
     private List<Karte> benutzerBHand = new ArrayList<>();
+
     @Getter
     @Setter
-    @OneToMany(fetch = FetchType.EAGER)
+    @ManyToMany(cascade = CascadeType.PERSIST, fetch = FetchType.EAGER)
+    @JoinTable(name = "duell_benutzeradeck",
+            joinColumns = @JoinColumn(name = "duell_id"),
+            inverseJoinColumns = @JoinColumn(name = "karte_id"))
     private List<Karte> benutzerADeck = new ArrayList<>();
+
     @Getter
     @Setter
-    @OneToMany(fetch = FetchType.EAGER)
+    @ManyToMany(cascade = CascadeType.PERSIST, fetch = FetchType.EAGER)
+    @JoinTable(name = "duell_benutzerbdeck",
+            joinColumns = @JoinColumn(name = "duell_id"),
+            inverseJoinColumns = @JoinColumn(name = "karte_id"))
     private List<Karte> benutzerBDeck = new ArrayList<>();
 
     @Setter
