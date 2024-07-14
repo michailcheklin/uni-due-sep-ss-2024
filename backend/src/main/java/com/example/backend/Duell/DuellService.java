@@ -284,7 +284,7 @@ public class DuellService {
                                 break;
                             }
                         }
-                        Karte zuSpielendeKarte = duel.getBenutzerBHand().stream().filter(karte -> karte.getSeltenheit() == Seltenheit.SELTEN).findFirst().get();
+                        Karte zuSpielendeKarte = duel.getBenutzerBHand().stream().filter(karte -> karte.getSeltenheit() == Seltenheit.LEGENDAER).findFirst().get();
                         this.playCard(playerID, duel.getBenutzerBHand().stream().filter(karte -> karte.getSeltenheit() == Seltenheit.LEGENDAER).map(karte -> karte.getKarteID()).findFirst().get(), sacrificedCards.toArray(new Long[sacrificedCards.size()]));
                         gespielteKarten.add(zuSpielendeKarte);
                         cardPlayed = true;
