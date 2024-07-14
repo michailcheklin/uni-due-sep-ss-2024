@@ -171,9 +171,11 @@ public class Benutzer_Service {
 
     public void gebeLeaderboardpunkte(long id, int leaderboardpunktbelohnung) {
         try {
-            Benutzer benutzer = benutzerRepository.findById(id);
-            benutzer.setLeaderboardPunkte(Math.max(0, benutzer.getLeaderboardPunkte() + leaderboardpunktbelohnung));
-            benutzerRepository.save(benutzer);
+            if(id != -420) {
+                Benutzer benutzer = benutzerRepository.findById(id);
+                benutzer.setLeaderboardPunkte(Math.max(0, benutzer.getLeaderboardPunkte() + leaderboardpunktbelohnung));
+                benutzerRepository.save(benutzer);
+            }
         } catch (RuntimeException e) {
             throw new RuntimeException("Benutzer nicht gefunden");
         }
@@ -181,9 +183,11 @@ public class Benutzer_Service {
 
     public void gebeSEPCoins(long id, int sepCoinBelohnung) {
         try {
-            Benutzer benutzer = benutzerRepository.findById(id);
-            benutzer.setSepCoins(benutzer.getSepCoins() + sepCoinBelohnung);
-            benutzerRepository.save(benutzer);
+            if(id != -420) {
+                Benutzer benutzer = benutzerRepository.findById(id);
+                benutzer.setSepCoins(benutzer.getSepCoins() + sepCoinBelohnung);
+                benutzerRepository.save(benutzer);
+            }
         } catch (RuntimeException e) {
             throw new RuntimeException("Benutzer nicht gefunden");
         }

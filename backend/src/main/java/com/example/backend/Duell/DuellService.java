@@ -389,7 +389,7 @@ public class DuellService {
             } catch (Exception e) {
 
             }
-            duellRepository.save(duel);
+            //duellRepository.save(duel);
         }
 
         /* A hat gewonnen */
@@ -405,7 +405,7 @@ public class DuellService {
 
             }
 
-            duellRepository.save(duel);
+            //duellRepository.save(duel);
         }
 
         /*
@@ -413,6 +413,7 @@ public class DuellService {
          */
         boolean spielerAHatGewonnen = duel.getWinner() == duel.getBenutzerA();
         this.benutzer_Service.gebeSEPCoins(duel.getWinner(), Duell.FESTE_SEP_COIN_BELOHNUNG_NACH_AUFGABENSTELLUNG);
+        System.out.println("SEP-Coins vergeben an " + duel.getWinner());
 
         List<Integer> neueStatistiken = new ArrayList<>();
         if (spielerAHatGewonnen) {
@@ -434,7 +435,9 @@ public class DuellService {
         int leaderboardpunktbelohnungVerlierer = -Math.max(50, (playerBLeaderboardPunkte - playerALeaderboardPunkte / 2)) ;
 
         this.benutzer_Service.gebeLeaderboardpunkte(duel.getWinner(), leaderboardpunktbelohnungGewinner);
+        System.out.printf("%d Leaderboardpunkte an Benutzer %d gegeben", leaderboardpunktbelohnungGewinner, duel.getWinner());
         this.benutzer_Service.gebeLeaderboardpunkte(duel.getLoser(), leaderboardpunktbelohnungVerlierer);
+        System.out.printf("%d Leaderboardpunkte an Benutzer %d gegeben", leaderboardpunktbelohnungVerlierer, duel.getLoser());
 
         List<Integer> neueStatistikenSpielerA = new ArrayList<>(duel.getDuellstatistikBenutzerA());
         List<Integer> neueStatistikenSpielerB = new ArrayList<>(duel.getDuellstatistikBenutzerB());
@@ -456,6 +459,10 @@ public class DuellService {
         this.sendToAllPlayers(duel, new DuellMessage(DuellMessageType.FORFEIT,
                 new ObjectMapper().writeValueAsString(duel.getWinner())));
         duellRepository.save(duel);
+        this.benutzerRepository.save(this.benutzerRepository.findById(duel.getBenutzerA()));
+        if(duel.getBenutzerB() != -420) {
+            this.benutzerRepository.save(this.benutzerRepository.findById(duel.getBenutzerB()));
+        }
     }
 
     public void sendToAllPlayers(Duell duell, DuellMessage msg) {
@@ -695,6 +702,7 @@ public class DuellService {
 
             this.sendToAllPlayers(duell,
                     new DuellMessage(DuellMessageType.FORFEIT, new ObjectMapper().writeValueAsString("Spiel beendet")));
+
 
             this.duellRepository.save(duell);
             this.endDuel(duell.getDuellId());
