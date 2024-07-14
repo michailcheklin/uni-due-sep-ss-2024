@@ -431,7 +431,7 @@ public class DuellService {
         int playerALeaderboardPunkte = this.benutzer_Service.findeBenutzerById(duel.getBenutzerA()).getLeaderboardPunkte();
         int playerBLeaderboardPunkte = this.benutzer_Service.findeBenutzerById(duel.getBenutzerB()).getLeaderboardPunkte();
         int leaderboardpunktbelohnungGewinner = Math.max(50, playerBLeaderboardPunkte - playerALeaderboardPunkte);
-        int leaderboardpunktbelohnungVerlierer = -Math.max(50, playerBLeaderboardPunkte - playerALeaderboardPunkte) / 2;
+        int leaderboardpunktbelohnungVerlierer = -Math.max(50, (playerBLeaderboardPunkte - playerALeaderboardPunkte / 2)) ;
 
         this.benutzer_Service.gebeLeaderboardpunkte(duel.getWinner(), leaderboardpunktbelohnungGewinner);
         this.benutzer_Service.gebeLeaderboardpunkte(duel.getLoser(), leaderboardpunktbelohnungVerlierer);
