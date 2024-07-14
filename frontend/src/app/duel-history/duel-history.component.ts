@@ -85,8 +85,8 @@ export class DuellHistoryComponent implements OnInit, AfterViewInit{
       const duell:Duell = this.alleDuelle[index];
 
       console.log(duell)
-      let displayEntry:any[] = [];
-      displayEntry.push(index+1);
+      let displayEntry:any[] = new Array(4).fill("");
+      displayEntry[0] = (index+1);
 
       if(duell) {
         let gegnerID: number = -1;
@@ -97,7 +97,7 @@ export class DuellHistoryComponent implements OnInit, AfterViewInit{
             this.userservice.getUserData(gegnerID.toString()).subscribe(
               (data: User) => {
                 gegner = data;
-                displayEntry.push(gegner.benutzername)
+                displayEntry[1] = (gegner.benutzername)
 
               }
             )
@@ -110,11 +110,11 @@ export class DuellHistoryComponent implements OnInit, AfterViewInit{
           (data: number[]) => {
             teilnehmer = data;
             if (this.currentUserID === teilnehmer[0]) {
-              displayEntry.push(duell.duellstatistikBenutzerA[DuellComponent.SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG]);
-              displayEntry.push(this.verbalizeWinningStatus(duell.duellstatistikBenutzerA[DuellComponent.SCHLUESSEL_GEWINNSTATUS]))
+              displayEntry[2] = (duell.duellstatistikBenutzerA[DuellComponent.SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG]);
+              displayEntry[3] = (this.verbalizeWinningStatus(duell.duellstatistikBenutzerA[DuellComponent.SCHLUESSEL_GEWINNSTATUS]))
             } else if (this.currentUserID === teilnehmer[1]) {
-              displayEntry.push(duell.duellstatistikBenutzerB[DuellComponent.SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG]);
-              displayEntry.push(this.verbalizeWinningStatus(duell.duellstatistikBenutzerB[DuellComponent.SCHLUESSEL_GEWINNSTATUS]))
+              displayEntry[2] = (duell.duellstatistikBenutzerB[DuellComponent.SCHLUESSEL_LEADERBOARDPUNKTE_BELOHNUNG]);
+              displayEntry[3] = (this.verbalizeWinningStatus(duell.duellstatistikBenutzerB[DuellComponent.SCHLUESSEL_GEWINNSTATUS]))
             }
           }
         )
