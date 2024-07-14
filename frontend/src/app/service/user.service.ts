@@ -29,6 +29,8 @@ export class UserService {
   public getUserData(id: string): Observable<User> {
     if (id == "666") {
       return new Observable<User>(subscriber => subscriber.next(new User("666", "Franz")))
+    } else if(id=="-420") {
+      return new Observable<User>(subscriber => subscriber.next(new User("-420", "[COMPUTER]")))
     }
     return this.httpClient.get<User>(this.backend_url + "/suchen/" + id);
   }
