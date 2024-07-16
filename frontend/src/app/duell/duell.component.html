@@ -21,7 +21,7 @@
       }
     </div>
     <button *ngIf="!isViewer" class="button red align-right" (click)="forfeit()">Aufgeben</button>
-    <div class="element-sub-container align-right">{{ timer }}</div>
+    <div *ngIf="!isViewer" class="element-sub-container align-right">{{ timer }}</div>
   </div>
   <div class="element-container">
     <div class="card-container">
